@@ -1685,3 +1685,140 @@ VirtualBox's PulseAudio driver with input on, the media volume raised over Pulse
 `com.Meego.MainVolume2` (it starts at step 0, and the emulator has no volume keys), and the window
 through X11 (`VBoxManage startvm … --type gui -E QT_QPA_PLATFORM=xcb`): on Wayland the separate
 window flickered and the normal one took no mouse.
+
+Confirmed on a second phone on 2026-11-29 (issue 26; a Jolla Phone 2026, Sailfish OS 5.2, a
+Sennheiser Momentum 4): the built-in version puts the call into the headset. The silence in the
+first tries there was the volume: with card, route, profile and port all as they should be, the
+`phone` role's volume on the hands-free route stood at 0 %, and the volume keys on the call's page
+brought it to 100 % and the sound with it. What the app should do about a volume that is zero
+when such a call starts is open (user decision 2026-11-10: zero is zero).
+
+## Reaction notifications as in Android 6.6.1 (2026-11-18)
+
+Android 6.6.1 (`6.6.1-1240`; nothing in libthreema or the protocol files changed, the reference
+submodule stays at 6.6.0) turned on "Receive a notification when someone reacts to your message".
+Ported: the core says so with a `reaction` event when someone else's reaction changes a message of
+ours (chat or group, new or legacy, given or taken back, also when another device received it
+first), and the window keeps one notification per chat beside the one for its messages: Android's
+wording about the message reacted to last (what, in a group who; "%n new reactions" with message
+content off and for private chats, which share one without names), a tap opens the chat at that
+message (D-Bus `openMessage`). It follows a reaction taken back, an edit and a deletion, and goes
+when the chat is opened or read anywhere. None while the lock is on, for the chat on the screen,
+for a muted chat ("mentions only" too), or with the switch off: Settings → Notifications has one
+under Chats and one under Groups, both on by default like Android's, device-local.
+
+Differences from Android: a reaction has no read state here, so the notification counts what came
+since it was last cleared, in memory (after a restart a notification still showing is taken over
+and replaced by the next reaction); names are display names, not first names. 6.6.1's other
+change to the receive path (queue-dry and leader states as ordered tasks) needs nothing here: the
+connection handles them in order already. Tests: `providers::tests` (the event, muting, the lock)
+and six `reaction*` scenarios in `tests/lockstate`. In the emulator (ECHOECHO can't react, so
+with a build that took an echoed emoji for a reaction, not committed): the banner, the icon on the
+lock screen and the entry in Events read "Reacted 😍 to: “reaction test”" under the contact's
+name, from a run without a window as well, and the tap opened the chat; the two switches are on
+the settings page. Not seen there: a group, the update on a second reaction, a long chat's jump.
+Not tried on a phone (device checklist, "Notifications and alerts"). German, French and Finnish
+are in (2026-11-18), with the About page's shortened licence line and disclaimers that had been
+waiting: no text is unfinished.
+## A new launcher icon, and the cover as a sea (2026-11-18)
+
+A contributor proposed the launcher icon faint behind the cover's text (pull request 27). Tried
+in the emulator, the coloured icon turned into an olive disc on a red ambience and its dots sat
+behind the count, so the idea was taken further with the user instead of merged: a new icon (a
+leaning speech bubble afloat in a sea of three waves, lime to green like Jolla's gradients after a
+dark forest green sank into dark wallpapers, `scripts/make-icons.py`), and the cover drawing
+that picture in one colour as its layout (`qml/components/CoverSea.qml`, a Canvas): the count up
+left, the chats that wait on the wave under it, the cover actions on the last wave, the bubble
+afloat at the right. The two upper waves rise a row for every chat listed and change their shape a
+little with it; with nothing unread the sea is at its lowest. The colouring (the ambience's
+highlight background colour, layers of 0.30 / 0.55 / 1.0 that add up, the whole at
+`Theme.opacityLow`) is Harpoon's.
+
+The core tells the cover up to five waiting chats (`unreadChats` in `conversations` and
+`unreadSummary`: name, count, last message), never a private or an archived one. Each chat's last
+message shows only with Settings → Privacy → "Show messages on the cover" (the bridge's
+`coverPreviews`, device-local, off by default); "Hide content on the cover" and the app lock still
+leave only the count.
+
+Open, for the phone: the waves' strength on light and on pale ambiences (the drafts were judged on
+one dark red ambience, composited by hand because the emulator blends translucency wrongly), the
+glide when the number of waiting chats changes, and whether the rising level stays or is pinned to
+its highest (one value in `CoverPage.qml`, `tide`).
+
+## Reference submodule at 6.6.1 (2026-11-18)
+
+`third_party/threema-android` is at `6.6.1-1240` (`895c101e`), by hand: `scripts/update-libthreema.sh`
+would merge `vendor/libthreema`, which ADR 0036 holds back. `domain/libthreema` and
+`domain/protocol` are the same in 6.6.0 and 6.6.1, so the vendored libthreema, its protocol files
+and `vendor/libthreema` stay as they are, and the TLS pins are unchanged (`scripts/check-pins.py`).
+Looked at for the full merge, as ADR 0036 asks with every tag: nothing has moved, upstream's
+message layer is where it was. What 6.6.1 changed in the app: notifications for reactions to one's
+own messages, now on for everyone (ported on its own branch, `feat/reaction-notifications`); the
+queue-dry and leader states as ordered tasks, which the connection loop here already is; and
+Android-only work (call notification fallback, a Samsung audio sink, the HMS licence check, error
+reports, WebRTC 149).
+
+## Dependencies brought up to date (2026-11-18)
+
+Before the next release, everything pinned was compared with its upstream. Updated: the lockfile's
+compatible versions (57 crates, among them rustls-webpki 0.103.17, rustls-pki-types 1.16,
+webpki-roots 1.0.12, zeroize 1.9.2), the exact pins with a newer release of the same line (bytes
+1.12.2, rustix 1.1.6, zip 9.7.0, rcgen 0.14.10 for the tests), opus-pure 0.2.3 from crates.io (it
+builds for i686 now, so the vendored copy with our patch is gone), mapbox-gl-qml 3.2.2 (a Qt 6
+change only) and the reference submodule (above). Already current: webrtc-audio-processing v2.1,
+rinigus' maplibre packaging 3.0.0+git2, protoc, the Rust toolchain for the libthreema we vendor.
+
+Left on purpose: hmac 0.12, sha2 0.10, scrypt 0.11, aes-gcm 0.10, rand 0.8 and prost 0.14.4 stay
+on the versions libthreema uses (one crypto stack, CLAUDE.md §4); tokio-tungstenite 0.29 is the
+version libthreema's examples use; rusqlite 0.43 waits, the store having just moved to 0.42 and
+SQLCipher 4.20. `cargo audit` was not run here (not installed on this machine): the weekly CI job
+and the push's own run say whether anything is open.
+
+## 0.4.0 prepared (2026-11-18, for 2026-11-19)
+
+Version 0.4.0 in the spec, the workspace and the project file, and its CHANGELOG section. Every
+text has its German, French and Finnish (the Finnish written here, not by a native speaker: the
+About page's disclaimer is the part worth a look by one). The store's schema is still the one of
+0.3.0, so there is no new fixture. Nobody is new among the contributors.
+
+In it since 0.3.1: the new launcher icon and the cover as a sea that lists who waits, with the
+last messages as a setting; notifications for reactions to our messages (Android 6.6.1); spam
+groups reported in the background and no new groups from unknown senders with "Block unknown
+senders" (Android 6.6.0); the shorter About page and README with Harpoon as the way to install;
+release files named with the flavour after the architecture; rusqlite 0.42 with SQLCipher 4.20,
+the lockfile's updates, opus-pure from crates.io and mapbox-gl-qml 3.2.2; voice messages on
+Bluetooth headphones; and the stall probe only while the app is in front.
+
+Found while checking `main` for it: the merge of `main` into the reactions' branch had left an
+entry open in all four `.ts` files (not well-formed XML; repaired in pull request 32).
+
+Retaken: the cover and the launcher icon (`08`, `09`). The other pictures are from 0.2.0.
+
+## Settings → Cover (2026-11-19)
+
+On the phone the cover's sea in the ambience's colour was too strong. It is now at half that
+strength (`CoverSea.intensity`), and the cover's settings have a page of their own: "Hide content
+on the cover" and "Show messages on the cover" (both were under Privacy), the waves' colour
+("Ambient", the ambience's highlight background colour, or "Static", the text's colour as a pale
+haze) and their level ("Rising" as before, "Leveled" always low, "Always risen" always at the
+highest). Both choices are device-local (`coverColour`, `coverWaves` in the bridge's QSettings).
+
+## Voice messages as AAC through droidaenc (2026-11-29)
+
+An iPhone user got our voice messages as files: Threema iOS shows a voice message only for AAC
+in MP4 (and a few other types), never for `audio/ogg`. On the maintainer's phone Qt's recorder
+offers no AAC, so every message had been Opus, but GStreamer has gst-droid's `droidaenc`,
+`aacparse` and `mp4mux`. The Full flavour now keeps recording PCM in memory and, at sending,
+makes AAC-LC in MP4 (mono, 32 kbit/s, like Android) through those elements into a memfd
+(`bridge/voicetranscoder.cpp`, a worker thread counted among the files on their way), sent as
+`audio/aac`; any failure (no element, an error, no output for 10 s, too long, the app ending, an
+incomplete file) sends that message as Opus. Lite is unchanged. ADR 0038; what gst-droid's source
+says about the encoder is in docs/protocol-notes.md.
+
+Tested: the sanity check, the fallbacks and the stall, and the pipeline with `opusenc` in place of
+`droidaenc`, in `tests/voicetranscoder` (scripts/test-voicetranscoder.sh) — written, **not yet
+run** in the SDK; the code is uncompiled there (a syntax-only check against Qt 5.15 and
+GStreamer 1.26 headers passed). Open: everything on the phone
+(docs/voice-video-device-checklist.md, "AAC voice messages through droidaenc"), above all
+whether `droidaenc` runs inside Sailjail, whether iOS shows the message, and whether the phone
+plays our own AAC back.

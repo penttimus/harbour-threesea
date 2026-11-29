@@ -44,6 +44,18 @@ Page {
                 onClicked: backend.notificationPreview = !checked
             }
 
+            // A watch's companion app (e.g. Amazfish) reads the picture by its path (ADR 0037).
+            TextSwitch {
+                automaticCheck: false
+                enabled: backend.notificationsEnabled && backend.notificationPreview
+                checked: backend.notificationPictures
+                //% "Pictures for a watch"
+                text: qsTrId("threesea-la-notification-pictures")
+                //% "So that a connected watch can show a received picture, it stays unencrypted in the phone's memory while its notification is shown. Never for private chats."
+                description: qsTrId("threesea-la-notification-pictures-description")
+                onClicked: backend.notificationPictures = !checked
+            }
+
             // Android's sound and vibration, for chats and for groups.
             SectionHeader {
                 //% "Chats"
@@ -78,6 +90,18 @@ Page {
                 onClicked: backend.vibrateChats = !checked
             }
 
+            // Android's "Emoji reaction notifications", for chats and for groups.
+            TextSwitch {
+                automaticCheck: false
+                enabled: backend.notificationsEnabled
+                checked: backend.reactionsChats
+                //% "Reactions"
+                text: qsTrId("threesea-la-notification-reactions")
+                //% "Notify when someone reacts to one of your messages in a chat."
+                description: qsTrId("threesea-la-notification-reactions-chats-description")
+                onClicked: backend.reactionsChats = !checked
+            }
+
             SectionHeader {
                 //% "Groups"
                 text: qsTrId("threesea-se-notifications-groups")
@@ -105,6 +129,16 @@ Page {
                 checked: backend.vibrateGroups
                 text: qsTrId("threesea-la-notification-vibrate")
                 onClicked: backend.vibrateGroups = !checked
+            }
+
+            TextSwitch {
+                automaticCheck: false
+                enabled: backend.notificationsEnabled
+                checked: backend.reactionsGroups
+                text: qsTrId("threesea-la-notification-reactions")
+                //% "Notify when someone reacts to one of your messages in a group."
+                description: qsTrId("threesea-la-notification-reactions-groups-description")
+                onClicked: backend.reactionsGroups = !checked
             }
 
             // The tone and vibration of an incoming call; they ring with notifications off too.

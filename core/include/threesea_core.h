@@ -59,6 +59,11 @@ void threesea_buffer_free(uint8_t *buffer, size_t len);
  * QuickTime). False if it can't be told. Any thread, no core needed. */
 bool threesea_video_size(const char *path, uint32_t *width, uint32_t *height);
 
+/* Whether the picture at `path` may go as a sticker: one still PNG or WebP with transparent pixels.
+ * False if it can't be read. Any thread, no core needed; reads and decodes the file, so not on the
+ * GUI thread. */
+bool threesea_sticker_candidate(const char *path);
+
 /* Database key encryption with the app lock passphrase (ADR 0009); scrypt, so slow: call off the
  * GUI thread. Buffers are freed with threesea_buffer_free; NULL on failure (wrong passphrase). */
 uint8_t *threesea_key_wrap(const uint8_t *key, size_t key_len, const char *passphrase, bool keyboard,

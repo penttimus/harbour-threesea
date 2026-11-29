@@ -89,7 +89,6 @@ harbour-threesea/
     threema-android/        git submodule of upstream (read-only reference)
     libthreema/             vendored upstream domain/libthreema + our commits (ADR 0006;
                             pristine imports on branch vendor/libthreema)
-    opus-pure/              vendored Opus encoder/decoder (voice fallback), one patch
     webrtc-audio-processing/  submodule: echo cancellation for calls (Full)
   core/                     Rust crate `threesea-core`: our application core (see §4); SQLCipher
                             comes bundled through rusqlite (pinned in Cargo.lock)
@@ -107,7 +106,8 @@ harbour-threesea/
   translations/             id-based .ts files
   tests/                    tests run in the SDK/emulator, each by a scripts/test-*.sh:
                             callengine (calls; CI only builds it), models, gifdecoder,
-                            secretstore, notificationtokens, lifecycle, voicerecorder, callroute,
+                            secretstore, notificationtokens, lifecycle, voicerecorder,
+                            voicetranscoder (the AAC step, Full), callroute,
                             mediaroute, pageload (every page opened; any
                             QML warning fails), lockstate (the window's QML on
                             real Silica, no window system)
@@ -138,7 +138,8 @@ harbour-threesea/
 the upstream repository is a pristine submodule for reference. Update both together with
 `scripts/update-libthreema.sh <tag>` and record the version in `docs/build.md`. Since 6.6.0 the
 two differ: libthreema's code stays on 6.5.3 (only 6.6.0's protocol files came over) until
-upstream's new message layer covers ours, the submodule is at 6.6.0 (ADR 0036).
+upstream's new message layer covers ours, the submodule is at 6.6.1, whose libthreema is
+6.6.0's (ADR 0036).
 
 ---
 
@@ -158,7 +159,7 @@ Responsibilities, roughly mirroring what Android keeps outside `libthreema`:
 - **Storage:** all persistence in one SQLCipher `Store` (`core/src/store.rs`, a concrete type,
   not a trait: there is one backend), via `rusqlite`'s bundled-sqlcipher; schema migrations are
   versioned. Media files are encrypted separately (`media.rs`). Device-local preferences that
-  aren't secret (log level, the notification sounds of all chats, background running) live in the
+  aren't secret (log level, the notification sounds of all chats, background running, previews on the cover) live in the
   bridge's QSettings in the sandboxed config directory; never message content, keys or who one
   chats with: per-chat tones are in the store, notification action tokens under a salted hash
   (against casual reading only: all IDs can be tried offline) and only while their notification
@@ -209,7 +210,7 @@ Rules:
 - **Read `docs/ui-guidelines.md` first.** Only Harbour-allowed imports (Jolla Store rules), in both flavours.
 - Follow Silica conventions: `ApplicationWindow` + `pageStack`, `PullDownMenu` for primary
   actions, `RemorseItem` for destructive ones, `SilicaListView`, `Theme.*` for all spacing,
-  colours and fonts (no hard-coded sizes), cover page showing the unread count and who wrote (not the text; it can be hidden too).
+  colours and fonts (no hard-coded sizes), cover page showing the unread count and who waits (their last message only if the user asks for it in Settings → Cover, off by default; all of it can be hidden; never a private chat).
 - Pages (initial set): Onboarding/License, ID setup/restore, Conversation list, Chat,
   Contact details, Group details, New chat/group, Settings, Backup (ID + Safe), About/Licenses.
 - Keep QML dumb: it binds to models and calls backend slots. No crypto, no persistence, no
@@ -217,14 +218,15 @@ Rules:
 - Everything the user sees must be translatable — id-based like Jolla's apps:
   `qsTrId("threesea-<kind>-<name>")` with a `//%` engineering-English comment; `.ts` files in
   `translations/`, refreshed with `scripts/update-translations.sh` after UI text changes; German
-  texts live in `scripts/translations-de.py` and the French in `scripts/translations-fr.py`,
-  which are always the **last** step (they fill the texts and write the files in the
-  repository's layout; running lupdate afterwards reformats every line). New and reworded
-  texts get their German and French at the very end, after all features and UI polish (user
-  decision 2026-10-22); until then they stay unfinished. Each entry keeps the English it was
-  translated from: a text whose English changed (a reworded text keeps its id) stays unfinished
-  until it is translated again, and `scripts/check.sh --release` fails on any unfinished text.
-  Plurals: `qsTrId(id, n)` with `%n`, forms in both files. The few texts the core writes itself
+  texts live in `scripts/translations-de.py`, the French in `scripts/translations-fr.py` and the
+  Finnish in `scripts/translations-fi.py`, which are always the **last** step (they fill the
+  texts and write the files in the repository's layout; running lupdate afterwards reformats
+  every line). New and reworded texts get their German, French and Finnish before the work is
+  pushed, never later (user decision 2026-11-18, replacing "at the very end" of 2026-10-22).
+  Each entry keeps the English it was translated from: a text whose English changed (a reworded
+  text keeps its id) stays unfinished until it is translated again, and
+  `scripts/check.sh --release` fails on any unfinished text. Plurals: `qsTrId(id, n)` with
+  `%n`, forms in all three files. The few texts the core writes itself
   (Threema Web's status lines) have their own small table in `core/src/app_web_data.rs`.
 
 ---
@@ -236,16 +238,33 @@ Rules:
    key in memory to start the core and to (un)wrap it; the Full call engines generate a per-call
    DTLS key in C++ for WebRTC: the engine's own copy is wiped when the call ends, GStreamer's
    copies of it are freed but not cleared; decrypted media pass through the UI's readers in
-   memory only (wiped buffers). Share (ADR 0031; user decision 2026-11-06: what is
+   memory only (wiped buffers). A voice message on its way out (Full, ADR 0038; user decision
+   2026-11-29): the recording passes, in memory only, through GStreamer and the phone's Android
+   AAC encoder to become the file that is sent. Our own copies and the in-memory file are wiped;
+   GStreamer's buffers and the codec's are freed but not cleared, and an encoder that hangs can
+   keep its part of the recording in the process's memory until the process ends. Share (ADR 0031; user decision 2026-11-06: what is
    shared goes unencrypted to the other app anyway): on the user's word, the core writes a
-   decrypted copy of the chosen files into a tmpfs folder (the system's temporary folder or
-   `/dev/shm`, never the flash), owner only, private chats' files as `file.<ext>`, all copies
+   decrypted copy of the chosen files into a tmpfs folder (`/dev/shm`, the system's temporary
+   folder only without it; never the flash), owner only, private chats' files as `file.<ext>`, all copies
    within one maximum-size file; it goes 10 minutes later by the wall clock (sleep counted;
    checked every 30 s awake, on wake-up and when the app comes to the front), and at once when a
    chat is marked private (here or on a linked device), at "Delete ID and data", at the end of the
    process and when the app starts again, not at the lock. Its limits: until that deadline the
-   user's other apps can read it, since Sailjail gives no private `/tmp`; after a crash or kill
-   it stays until the app starts again or the device restarts.
+   user's other apps can read it: `/dev/shm` is the same inside Sailjail and outside (the
+   sandbox's `/tmp` is the system's on Sailfish OS 5.1 and its own on 5.2, where nothing outside
+   found a file there; issue #39, 2026-11-29); after a crash or kill it stays until the app
+   starts again or the device restarts.
+   Pictures for a watch (Settings → Notifications, off by default; ADR 0037; user decision
+   2026-11-29, issue #39): with it and the notification previews on, the core writes the
+   thumbnail of a received image message, decrypted, into the same tmpfs folder as Share,
+   owner only, under a random name, one per chat, for the chat notification's `image-path` hint
+   (a watch's companion app, e.g. Amazfish, reads it by its path); never for a private chat, nor
+   while the app lock is on. It goes when the notification closes or shows another message, when
+   the chat is read, deleted or marked private (here or on a linked device), when its message is
+   deleted, at the app lock, when the setting, the previews or the notifications go off, at
+   "Delete ID and data", at the end of the process and when the app starts again. Its limits:
+   while it is there the user's other apps can read it; after a crash or kill it stays until
+   the app starts again or the device restarts.
    Keep pictures in memory (Settings → Media and storage, off by default, the user's choice):
    Qt's image cache may keep decoded pictures of non-private chats, unwiped, while the app
    runs; a private chat's bubbles never ask for it. `purgeImageCache` empties it of every
@@ -306,9 +325,11 @@ Work phase by phase. Each phase ends with: it builds in the SDK, tests pass, `RE
 `docs/` updated, a short status note in `docs/STATUS.md`. Do not start the next phase while the
 current one has known-broken core functionality.
 
-Status 2026-11-11: Phases 0–4.5 done (phone tests collected for the end), Phase 5 in progress:
-0.3.0 is out with the fixes of the audit of 2026-11-04, and 0.3.1 is prepared (the earpiece, the
-volume keys and video calls after the first tries on a phone); details in `docs/STATUS.md`.
+Status 2026-11-29: Phases 0–4.5 done (phone tests collected for the end), Phase 5 in progress:
+0.4.0 is out (2026-11-19: a new icon, the cover as a sea listing who waits, notifications for
+reactions, spam groups as in Android 6.6.0/6.6.1). Since then, not yet released: the fixes of the
+audit of 2026-11-20, voice messages as AAC through the phone's encoder (Full), stickers, and
+pictures for a watch; details in `docs/STATUS.md` and the CHANGELOG's "Unreleased".
 
 ### Phase 0 — Toolchain and skeleton (highest risk, do first)
 - Add upstream as submodule; pin `libthreema`.
@@ -416,12 +437,23 @@ volume keys and video calls after the first tries on a phone); details in `docs/
   - Own emoji picker like Android (user 2026-10-26): a smiley left of the input swaps
     the keyboard for a panel: recently used, Threema's categories, skin tones on long press,
     backspace, and a GIF tab with the favourite GIFs (add from the device, long press to
-    remove; replaces the chat pulley's "Send GIF" page). Styled like the keyboard (tint, top
+    remove; replaces the chat pulley's "Send GIF" page), and beside it a sticker tab with the
+    favourite stickers, the same in every way (user 2026-11-29; a tap sends it as a sticker,
+    "Add to favourite stickers" on a sticker message). Styled like the keyboard (tint, top
     line, tabs as keys); tab icons from the theme where one fits (history, contact, game
     controller, car, the keyboard's backspace), else ours in the theme's style with its dimmed
     element (`scripts/make-ui-icons.py`); skin tones in a context menu like a bubble's (user); swipe down closes it like the
     keyboard, the chat's pulleys are off while it is open (user). *(done)*
   - Emoji in the chat input with some room on both sides, every emoji equally wide (user). *(done)*
+  - Launcher icon and cover (user 2026-11-18, after a contributor's idea to show the icon on the
+    cover): the icon is a leaning bubble afloat in a sea of three waves, lime to green, layered with
+    gradients like Jolla's icons (a dark forest green sank into dark wallpapers); the cover is that picture in the ambience's colour as its layout
+    (`CoverSea.qml`): count up left, the chats that wait on the wave under it, the actions on the
+    last wave, the water rising a row per chat, the bubble afloat at the right. Settings → Cover
+    (user 2026-11-19: at full strength the ambience's colour glowed on the phone) has the last
+    messages, the waves' colour ("Ambient", at half the first strength, or "Static", the text's
+    colour) and their level ("Rising", "Leveled", "Always risen"). *(done; the phone has seen
+    the first colouring only)*
   - Reactions under a bubble: small, nearly round chips with the emoji's picture, always in the
     highlight colour; the top corner under the bubble square (incoming left, outgoing right),
     the others round (user). *(done)*
@@ -545,7 +577,7 @@ volume keys and video calls after the first tries on a phone); details in `docs/
 Facts:
 - Upstream is AGPL-3.0; Threema is a paid app and an ID must be registered with a license. A
   third-party client works with a valid license but has no official support.
-- Pinned upstream: the reference submodule at `6.6.0-1237` (`097cc6b8`), libthreema's code at
+- Pinned upstream: the reference submodule at `6.6.1-1240` (`895c101e`), libthreema's code at
   `6.5.3-1216` (`d44a2b53`) with 6.6.0's protocol files (ADR 0036). libthreema is pure Rust (no libsodium/C deps),
   sans-I/O, not `Send`. It covers CSP transport, part of CSP-E2E, D2M, D2D rendezvous, ID backup,
   identity creation, parts of the directory API. Upstream does **not** cover groups, PFS, blobs,
@@ -557,15 +589,15 @@ Facts:
 - Threema told us (November 2026) it doesn't actively block third-party clients that cause no
   stability issues or high server load, are clearly unofficial, use no "Threema" branding without
   authorization and don't circumvent the licensing. We send our own `client-info`, as it suggested
-  (ADR 0015), and the launcher icon is our own (green bubble over three waves). Threema is fine with
+  (ADR 0015), and the launcher icon is our own (a pale bubble leaning in a green sea of three waves). Threema is fine with
   our platform code `S` and our user agent, "Threema compatible" included (November 2026).
 - SFOS 5.1/5.2: Qt 5.6.3, glibc 2.41, Rust 1.75, OpenSSL 3.5, SQLCipher 4.5.0 in the repos.
 - Jolla's Messages/People/Email/Phone UIs are closed source; Notes, Gallery, Camera, Weather are
   open (BSD). Whisperfish (AGPL, Rust) is the closest reference app.
 - Phase 0 RPMs pass `mb2 check` (Harbour validator) on all three architectures; CI runs Jolla's
   validator on the Lite RPMs on every push (`scripts/validate-rpm.sh`).
-- Released: 0.1.0 (2026-10-27), 0.2.0 (2026-11-03) and 0.3.0 (2026-11-08), on GitHub. 0.3.1 is
-  prepared on `main` (2026-11-11) and goes out with its merge into `release`.
+- Released: 0.1.0 (2026-10-27), 0.2.0 (2026-11-03), 0.3.0 (2026-11-08), 0.3.1 (2026-11-11) and
+  0.4.0 (2026-11-19), on GitHub.
 - Our only hosts outside Threema's are GitHub for the opt-in update check and self-hosted
   Threema Web servers the user allows (§7.6); places come from Threema's `poi.threema.ch`
   (ADR 0030), the map from `map.threema.ch`, drawn by a bundled MapLibre held to that origin

@@ -5,8 +5,129 @@ All notable changes. Versions follow `MAJOR.MINOR.PATCH`; each release is built 
 
 ## [Unreleased]
 
+Added:
+
+- Settings → Notifications → "Pictures for a watch": the notification of a received picture also
+  carries the picture, so that a connected watch (through Amazfish) can show it. Lipstick doesn't
+  draw it, so the phone looks the same. Off by default and only with "Show message content"; never
+  for private chats. The picture is the message's thumbnail, kept unencrypted in the phone's memory
+  only while its notification is shown, under a name that says nothing. The idea is
+  [jmpx448](https://github.com/jmpx448)'s
+  ([#39](https://github.com/penttimus/harbour-threesea/issues/39)), by
+  [penttimus](https://github.com/penttimus).
+- "Send as sticker" for a picked PNG or WebP picture with transparent pixels: it goes out as a
+  sticker, as Threema for Android sends one from the keyboard, so the other side shows it
+  without a bubble. Like a photo it is made anew without what its file says about itself, but
+  always as a PNG with its transparency, and its thumbnail too; a forwarded sticker stays one.
+  Animated pictures aren't offered, by [penttimus](https://github.com/penttimus), suggested by
+  [jmpx448](https://github.com/jmpx448) ([#38](https://github.com/penttimus/harbour-threesea/issues/38)).
+- Favourite stickers, in a tab of their own in the emoji panel beside the favourite GIFs and
+  kept the same way, encrypted on the phone: add a picture with a transparent background from
+  the device, or long press a sticker in a chat → "Add to favourite stickers"; a tap sends it as a
+  sticker, a long press removes it. Threema for Android has no such list; this is Threesea's own,
+  by [penttimus](https://github.com/penttimus), suggested by
+  [jmpx448](https://github.com/jmpx448) ([#38](https://github.com/penttimus/harbour-threesea/issues/38)).
+
 Changed:
 
+- Search: with two characters typed, the names of chats and contacts are searched as you type,
+  and Enter searches the messages too ("Press Enter to search messages"); from three characters
+  on, messages are searched as you type, as before. Two characters used to go through the whole
+  history at every pause, by [penttimus](https://github.com/penttimus).
+- Bundled libraries are up to date: the Rust crates within their pinned lines, among them url
+  2.5.9 for the advisory RUSTSEC-2026-0592; zip 9.9.0, which checks an archive's directory more
+  strictly when reading a backup; and opus-pure 0.2.5, whose 0.2.4 fixed voice messages in Opus
+  that came out corrupt for very low-pitched sound (around 47 Hz), by
+  [penttimus](https://github.com/penttimus).
+
+Fixed:
+
+- A data backup holding a chat too large to be read back was written, reported as done, and
+  older backups made room for it. Such a backup is now refused ("This backup exceeds the restore
+  limits. Earlier backups have been kept."), and the backup page names the chat, by
+  [penttimus](https://github.com/penttimus).
+- Keeping only the last backups counted every file in the folder that was named like a backup,
+  so another ID's backups there, or copied ones, could be removed. Only backups this installation
+  wrote into that folder are counted and removed now; all others are left alone, by
+  [penttimus](https://github.com/penttimus).
+- Data backups and chat exports never write over a file that is already there: what is being
+  written has a random name and is the owner's alone, and what an interrupted export left is
+  removed at the next start, by [penttimus](https://github.com/penttimus).
+- Choosing a location to send kept asking for the position after the app had been left. It
+  stops then, and the map and the places wait until the app is in front again, by
+  [penttimus](https://github.com/penttimus).
+- Sending a voice message showed nothing until its bubble was there, which for a long one on a
+  phone could take seconds. Now "Sending voice message" with a busy indicator stands above the
+  input from the tap until the bubble appears (with the count when several are on their way);
+  typing and recording stay free meanwhile. A voice message whose answer came only after its
+  chat had been closed no longer runs into the closed page, and its error is still shown, by
+  [penttimus](https://github.com/penttimus).
+- Voice messages reached iPhones as files, as Threema for iOS only shows AAC in MP4 as a voice
+  message and Qt's recorder offers no AAC on Sailfish phones, so they went as Opus. The Full
+  flavour now makes them AAC in MP4 like Threema for Android (mono, 32 kbit/s), through the
+  phone's own Android encoder (gst-droid's `droidaenc`), and still sends Opus if that fails or
+  the phone has no such encoder. Nothing is bundled for it and the recording stays in memory.
+  The sent audio can end with up to 170 ms of silence, which the encoder needs to give out the
+  recording's end. Lite is unchanged and sends Opus, by
+  [penttimus](https://github.com/penttimus).
+- Calls are heard in a Bluetooth headset, with its microphone (Full): they stayed on the phone
+  while Bluetooth headphones were connected. If such a call is silent, the volume for it stands
+  at zero: the volume keys turn it up while the call's page is in front. Reported and tried out
+  by [jmpx448](https://github.com/jmpx448)
+  ([#26](https://github.com/penttimus/harbour-threesea/issues/26)), by
+  [penttimus](https://github.com/penttimus).
+- What is handed to other apps as a file, the copies for Share and the pictures for a watch, is
+  written to `/dev/shm` instead of the temporary folder. On Sailfish OS 5.2 the app's sandbox has
+  a temporary folder of its own, where nothing outside finds a file: the watch got no picture.
+  `/dev/shm` is kept in memory just the same and is the same for every app. Found and measured by
+  [jmpx448](https://github.com/jmpx448)
+  ([#39](https://github.com/penttimus/harbour-threesea/issues/39)), by
+  [penttimus](https://github.com/penttimus).
+- A GIF added to the favourites from a message only showed in the emoji panel after it had been
+  closed and opened again; it is there at once now, by [penttimus](https://github.com/penttimus).
+
+Faster:
+
+- Less work in the background: a group call that shows in an open chat is asked for once every
+  ten seconds, not twice; a wake no longer goes through every file message to find downloads to
+  try again; and without any network the app stops trying to connect, looks once an hour, and
+  is back when the network is, by [penttimus](https://github.com/penttimus).
+- Data backups and chat exports of long chats are written page by page instead of holding the
+  whole chat in memory, and pictures and videos, which are compressed already, go into the
+  archive as they are, by [penttimus](https://github.com/penttimus).
+- A new profile or group picture is prepared beside the interface, which no longer stands still
+  for it: the centre square is taken, also of a panorama, and pictures of more than 30
+  megapixels are refused, by [penttimus](https://github.com/penttimus).
+
+## [0.4.0] - 2026-11-19
+
+A new icon and a cover that lists who is waiting, notifications for reactions, and what Threema
+for Android 6.6.0 and 6.6.1 changed around spam groups.
+
+Added:
+
+- A notification when someone reacts to one of your messages, as in Threema for Android 6.6.1:
+  what they reacted with and to which message, in groups also who; tapping it opens the chat at
+  that message. Settings → Notifications has a switch for chats and one for groups, both on. None
+  for muted chats or while the app is locked; private chats only say how many, by
+  [penttimus](https://github.com/penttimus).
+- The cover lists the chats that wait, newest first, each with its own count, instead of one
+  name. Settings → Cover → "Show messages on the cover" adds each chat's last message (off by
+  default; never for private chats, and "Hide content on the cover" still leaves only the count),
+  by [penttimus](https://github.com/penttimus).
+- Settings → Cover, a page of its own for what the cover shows and how it looks: its waves in
+  your ambience's colour or as a pale haze ("Ambient", "Static"), and whether they rise with the
+  chats that wait, stay low or stay high ("Rising", "Leveled", "Always risen"). "Hide content on
+  the cover" moved there from Privacy, by [penttimus](https://github.com/penttimus).
+
+Changed:
+
+- A new app icon: a speech bubble afloat in a green sea. The cover shows the same picture in
+  your ambience's colour, and the water rises with the number of chats that wait. The idea of the
+  icon on the cover is [jmpx448](https://github.com/jmpx448)'s
+  ([#27](https://github.com/penttimus/harbour-threesea/pull/27)), the waves' colouring is
+  [Harpoon](https://github.com/JuhaniLehtimaeki/Harpoon)'s, by
+  [penttimus](https://github.com/penttimus).
 - About: the license texts are in the pull-down menu, and the disclaimer is shorter. The README
   is shorter too, and recommends installing through
   [Harpoon](https://github.com/JuhaniLehtimaeki/Harpoon), which keeps Threesea up to date, by
@@ -15,7 +136,6 @@ Changed:
   (`harbour-threesea-<version>-1.aarch64-full.rpm`, was `harbour-threesea-full-<version>-1.aarch64.rpm`):
   Harpoon then sees one package in two builds, asks which one you want, recognises a Threesea
   installed by hand and shows its icon, by [penttimus](https://github.com/penttimus).
-
 - Reporting a group as spam no longer waits for Threema's server, as in Threema for Android 6.6.0:
   blocking its creator, leaving and deleting happen at once, also without a connection, and the
   report is sent in the background and tried again until it is through. A call with the creator
@@ -23,18 +143,20 @@ Changed:
 - With "Block unknown senders" on, someone you don't know can no longer add you to a new group,
   as in Threema for Android 6.6.0. That is how spam groups mostly arrive, by
   [penttimus](https://github.com/penttimus).
+- Bundled libraries are up to date: the Rust crates within their pinned lines (TLS certificate
+  checking among them), opus-pure 0.2.3 and mapbox-gl-qml 3.2.2, and the reference for Threema
+  for Android is 6.6.1, by [penttimus](https://github.com/penttimus).
+
 Fixed:
 
-- Calls are heard in a Bluetooth headset, with its microphone: they stayed on the phone while
-  Bluetooth headphones were connected (Full), by [penttimus](https://github.com/penttimus),
-  reported by [jmpx448](https://github.com/jmpx448).
-
+- With the log on "Detailed" and a chat open, Threesea no longer wakes the processor 60 times a
+  second while it is in the background: the check for a stalling interface now runs only while
+  the app is in front, by [penttimus](https://github.com/penttimus).
 - With Bluetooth headphones or a headset, voice messages play in them again: once the phone had
   been at the ear, they came from the loudspeaker until Threesea closed. Holding the phone to the
   ear changes nothing while headphones are connected, as in Threema for Android (Full), by
   [penttimus](https://github.com/penttimus), reported by
   [jmpx448](https://github.com/jmpx448) ([#22](https://github.com/penttimus/harbour-threesea/issues/22)).
-
 - The bundled SQLite no longer has the fault of RUSTSEC-2026-0459: the store now uses SQLCipher
   4.20 on SQLite 3.54.1, through `rusqlite` 0.42. Existing data opens as before, by
   [penttimus](https://github.com/penttimus) ([#9](https://github.com/penttimus/harbour-threesea/issues/9)).

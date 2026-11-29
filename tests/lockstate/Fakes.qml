@@ -21,11 +21,16 @@ QtObject {
             state = "removing"
         }
         property bool unlockedAtStart: false
+        property bool networkOffline: false
+        function reportNetwork() {}
         property bool keepRunning: false
         property bool addressBookSync: false
         property double addressBookSyncedAt: 0
         property bool notificationsEnabled: true
         property bool notificationPreview: true
+        property bool notificationPictures: false
+        property bool reactionsChats: true
+        property bool reactionsGroups: true
         property bool passphraseKeyboard: true
         signal coreEvent(string name, var data)
         // Commands so far, for the checks.
@@ -73,6 +78,7 @@ QtObject {
         }
         property bool sendingInTurn: false
         function setSendingInTurn(sending) { sendingInTurn = sending }
+        function checkSticker(path, callback) { callback(false) }
         function sharedFileKind(path) { return path.indexOf("/own/") === 0 ? "own" : "picture" }
         function hold(cmd) { held[cmd] = true }
         function release(cmd) { held[cmd] = false }
@@ -86,6 +92,9 @@ QtObject {
         }
         function refreshUnread() { }
         function chatTone() { return "" }
+        // The `image-path` hint each notification was given last (ADR 0037), by its chat.
+        property var pictureHints: ({})
+        function setNotificationPicture(n, path) { pictureHints[n.identity] = path }
         // What the camera pages were told to remove.
         property var removedCaptures: []
         function captureFile(extension) { return "/cache/capture/test." + extension }
@@ -103,6 +112,7 @@ QtObject {
     }
     property QtObject dbus: QtObject {
         signal openChatRequested(string identity)
+        signal openMessageRequested(string identity, string message)
         signal activateRequested()
         signal launched()
         // What the window guard last dropped.

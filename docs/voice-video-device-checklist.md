@@ -1251,6 +1251,16 @@ need neither a sensor nor a real network.
     - Note whether "Connecting" flickers on a phone that reconnects often.
 13. A storage problem while receiving (a nearly full disk).
     - Expect: the notice and the chat list's line, gone again once storage works.
+14. Someone reacts to a message of yours, in a chat and in a group, with the app in the
+    background; then with a second emoji, then takes one back; tap the notification.
+    - Expect: a notification beside the chat's own ("Reacted 👍 to: “…”", in a group with the
+      name), the emoji readable in Events and on the lock screen, sound as for a message; the
+      second changes it within 30 s without another sound; taking one back changes it silently;
+      the tap opens the chat at that message, which flashes. Opening the chat any other way takes
+      it away.
+15. The same with the chat muted, with Reactions off under Chats or Groups, with the app locked,
+    and in a private chat.
+    - Expect: nothing for the first three; the private chat's says "Private chat" and how many.
 
 ## Connection, battery and transfers
 
@@ -1450,3 +1460,92 @@ combination still has to be tried once.
    - Expect: not squeezed; the sides are cut instead.
 5. A group call with the camera.
    - Expect: upright (the group engine has no size limit for the camera yet: watch the load).
+
+# Added 2026-11-29 (pictures for a watch, ADR 0037, issue #39)
+
+Needs a watch paired through Amazfish. Settings → Notifications → "Pictures for a watch" on,
+"Show message content" on.
+
+1. Have someone send a photo while the app is in the background.
+   - Expect: the phone's notification looks as before; on the watch, opening it shows the
+     picture (Amazfish sends it then, some 15–20 s). `ls -l /dev/shm` shows one
+     `threesea-picture-<random>.jpg`, `-rw-------`, owned by the user.
+   - If the watch shows nothing: whether Amazfish, outside the sandbox, sees the file at all
+     (compare `ls` in a terminal with what the app wrote), and whether it wants `file://`.
+2. Then a text in the same chat; open the chat; dismiss a picture's notification; mark a chat
+   private with a picture's notification shown; let the app lock come on (app lock on).
+   - Expect: each time the file is gone at once; the watch shows no picture for the text.
+3. A photo in a private chat; a photo with "Show message content" off; the setting off.
+   - Expect: no file.
+4. Kill the app (`pkill -9 harbour-threesea`) with a picture's notification shown, start it again.
+   - Expect: the file is there until the start, then gone.
+
+# Added 2026-11-29 (sending stickers, issue #38)
+
+Built and tested only as far as the core goes: the bridge and the page are uncompiled and unseen.
+
+1. Pick a PNG with a transparent background from the image picker.
+   - Expect: "Send as sticker" under the picture after a moment; not for a photo, a PNG screenshot
+     (opaque), a JPEG, a GIF, an animated PNG or WebP, or two pictures at once.
+2. Send it as a sticker to Threema for Android.
+   - Expect: Android shows it without a bubble, the background see-through (its thumbnail is a
+     PNG), named `image.png`; here it shows like a photo.
+3. The same with a WebP sticker saved from a browser or another app.
+   - Expect: offered if it has transparency; it arrives as a PNG sticker.
+4. Turn the switch on, then pick another picture or edit the picture.
+   - Expect: the switch goes and comes back off for the new picture.
+5. Forward a sticker received from Android to another chat.
+   - Expect: it arrives as a sticker again, see-through on Android.
+6. The emoji panel's sticker tab (beside the GIF tab, our own icon).
+   - Expect: empty with its hint and "Add sticker"; a transparent PNG from the picker appears as a
+     tile, see-through, not cropped; an opaque photo is refused with a notice.
+7. Tap a favourite sticker.
+   - Expect: the panel closes and it goes at once, the same as with "Send as sticker" (rendering
+     sticker, PNG thumbnail); Android shows it without a bubble.
+8. Long press a received sticker → "Add to favourite stickers"; long press a tile → Remove.
+   - Expect: a notice, it appears first in the tab; the remorse, then it is gone. The GIF tab
+     is unchanged throughout, and its GIFs still play.
+
+# Added 2026-11-29 (AAC voice messages through droidaenc)
+
+Full only (Lite keeps Opus). Qt's recorder offers no AAC on this phone, so the app now makes AAC
+itself with gst-droid's `droidaenc` (ADR 0038). Nothing of this could be tried before: the SDK
+has no Android codecs. Turn the log level to detailed for these steps; the log lines named here
+carry no content.
+
+1. Start the app and look at the log.
+   - Expect: `voice recorder: PCM, then AAC through GStreamer (droidaenc) or the Opus fallback`.
+2. Record a voice message of about 10 s and send it to someone on **Android**.
+   - Expect: the log once says `voice recorder: AAC through GStreamer (droidaenc)` and no
+     `voice message: AAC encoding failed`. If it does fail, the line after the colon says why
+     (GStreamer's own text, or "the encoder stalled", "timed out", "no memory file"): please
+     report it. The message must still arrive (as Opus).
+   - On Android: shown as a voice message with the right length (10 s, not 0 or minutes), plays,
+     and sounds like you (not sped up, not cut off at the start or the end).
+3. The same to someone on **iOS**.
+   - Expect: a voice message with a play button and its length, not a file; it plays.
+4. Play your own sent message here, from the loudspeaker and at the ear.
+   - Expect: it plays. If it does not ("can't be played", silence, the bubble stays at 0:00),
+     say so: then the phone has no AAC decoder for Qt's player, and our own AAC messages (and
+     AAC from Android/iOS) can't be played here — the maintainer then has to decide whether AAC
+     is still worth it. `gst-inspect-1.0 droidadec` in the terminal says whether gst-droid's
+     decoder is there.
+5. In the message's details (as far as they show it): the type and size.
+   - Expect: `audio/aac`, about 4 kB per second (32 kbit/s), name `voice-<date>-<time>.aac`.
+6. A long one: 5 minutes, then the maximum (15 minutes stops by itself and is held; send it).
+   - Expect: both arrive as AAC, the length is right, the app stays responsive while it is
+     prepared (a few seconds at most), and the chat shows it as on its way meanwhile.
+7. Send a voice message and lock the phone at once; another one and close the app at once.
+   - Expect: both arrive (closing may send that one as Opus: the log says `the app ends`).
+8. Pause and resume during the recording, listen to a held recording, then send it.
+   - Expect: what you heard is what arrives, as AAC.
+9. The fallback, forced (optional; the SDK test covers the logic). gst-droid reads
+   `/etc/gst-droid/gstdroidcodec.conf`: as root, add `audio/mp4a-latm=0` under `[encoders]`
+   (keep a copy of the file first), restart the app, send a voice message, then put the file
+   back at once (the Camera's video sound uses the same encoder).
+   - Expect: `voice message: AAC encoding failed, sending Opus: …`, the message arrives as Opus
+     (`audio/ogg` in the details), and the app does not hang or crash.
+10. No plaintext on the flash: while a long message is being prepared, `ls -la
+    ~/.cache/org.threesea/harbour-threesea/` and `ls /tmp /dev/shm`.
+    - Expect: no voice file anywhere (the memfd is in memory only; `ls -l /proc/$(pidof
+      harbour-threesea)/fd` shows it as `/memfd:threesea-voice (deleted)` while it runs).

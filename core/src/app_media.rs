@@ -184,7 +184,10 @@ pub fn outgoing_file_message(body: &Value, keys: &FileKeys) -> Option<FileMessag
         name: text("name"),
         size: body["size"].as_u64()?,
         thumbnail_blob_id: keys.thumbnail_blob_id,
-        thumbnail_media_type: keys.thumbnail_blob_id.map(|_| "image/jpeg".to_owned()),
+        // A sticker's is a PNG, to keep its transparency (Android's too).
+        thumbnail_media_type: keys
+            .thumbnail_blob_id
+            .map(|_| text("thumbnailMediaType").unwrap_or_else(|| "image/jpeg".to_owned())),
         caption: text("caption"),
         correlation_id: None,
         metadata: libthreema::model::message::FileMetadata {
@@ -563,7 +566,9 @@ impl Store {
             }
         }
         let mut statement = self.conn.prepare(
-            "SELECT id, body FROM messages WHERE kind = 'file'
+            "SELECT id, body FROM messages INDEXED BY messages_download_retry
+                 WHERE kind='file' AND json_valid(body)
+                 AND (json_extract(body,'$.thumbnailRetry.at') IS NOT NULL OR json_extract(body,'$.fileRetry.at') IS NOT NULL)
                  AND ((json_extract(body, '$.thumbnailState') = ?1
                        AND json_extract(body, '$.thumbnailRetry.at') IS NOT NULL)
                       OR (json_extract(body, '$.fileState') = ?1
@@ -1198,6 +1203,10 @@ fn prepare_file(
             Err(_) => return Err(ApiError::PictureKeepsMetadata),
         }
     }
+    // Only a picture is shown as a sticker; anything else said to be one goes as media.
+    if file.rendering == "sticker" && !file.media_type.starts_with("image/") {
+        file.rendering = "media".to_owned();
+    }
     if data.len() > media::MAX_BLOB_SIZE {
         return Err(ApiError::FileTooLarge);
     }
@@ -1232,14 +1241,15 @@ fn prepare_file(
         "width": file.width,
         "height": file.height,
         "duration": file.duration,
-        // Like Android: GIFs and animated WebPs shown as media are marked animated (they play in
-        // the chat).
-        "animated": (file.rendering == "media"
+        // Like Android: GIFs and animated WebPs shown as media or stickers are marked animated
+        // (they play in the chat).
+        "animated": (file.rendering != "file"
             && (file.media_type == "image/gif"
                 || (file.media_type == "image/webp" && crate::webp::is_animated(&data))))
             .then_some(true),
         "thumbnail": thumbnail.is_some(),
-        "thumbnailMediaType": "image/jpeg",
+        // What it is: a sticker's thumbnail is a PNG, to keep its transparency.
+        "thumbnailMediaType": thumbnail_media_type(thumbnail.as_deref().map(Vec::as_slice)),
         "fileState": STATE_LOCAL,
         "thumbnailState": if thumbnail.is_some() { STATE_LOCAL } else { STATE_FAILED },
     });
@@ -1375,23 +1385,48 @@ thread_local! {
         const { std::cell::RefCell::new(None) };
 }
 
-/// Where copies for sharing go ([`memory_backed_folder`]).
-fn share_folder() -> Option<PathBuf> {
-    #[cfg(test)]
-    return SHARE_FOLDER_FOR_TESTS.with(|folder| folder.borrow().clone());
-    #[cfg(not(test))]
-    memory_backed_folder()
+/// Where copies for sharing go ([`memory_backed_folders`]), and the notifications' pictures
+/// (`app_notification_pictures`): the first of the folders kept in memory.
+pub(crate) fn share_folder() -> Option<PathBuf> {
+    share_folders().into_iter().next()
 }
 
-/// The folder for what goes out to other apps by Share: one kept in memory, so that nothing of it
-/// reaches the flash and it is gone at the latest when the device restarts. The system's temporary
-/// folder or else `/dev/shm`, which the share dialog, outside of the app's sandbox, can read too.
+/// Every folder copies may be in, also those of an earlier version or start: for clearing up.
+pub(crate) fn share_folders() -> Vec<PathBuf> {
+    #[cfg(test)]
+    return SHARE_FOLDER_FOR_TESTS.with(|folder| folder.borrow().clone().into_iter().collect());
+    #[cfg(not(test))]
+    memory_backed_folders()
+}
+
+/// The folders for what goes out to other apps (Share, a notification's picture for a watch):
+/// kept in memory, so that nothing of it reaches the flash and it is gone at the latest when the
+/// device restarts. `/dev/shm` first: other apps see the same one, inside Sailjail and outside.
+/// The system's temporary folder only without it: on Sailfish OS 5.2 the sandbox has a `/tmp` of
+/// its own (seen on a Jolla Phone 2026, issue #39), so nothing outside finds a file there, while
+/// on 5.1 (the emulator) it is the system's.
 #[cfg_attr(test, allow(dead_code))]
-fn memory_backed_folder() -> Option<PathBuf> {
-    let mounts = std::fs::read_to_string("/proc/self/mountinfo").ok()?;
-    [std::env::temp_dir(), PathBuf::from("/dev/shm")]
-        .into_iter()
-        .find(|folder| folder.is_dir() && is_memory_backed(&mounts, folder))
+fn memory_backed_folders() -> Vec<PathBuf> {
+    let Ok(mounts) = std::fs::read_to_string("/proc/self/mountinfo") else {
+        return Vec::new();
+    };
+    memory_backed_of(
+        &mounts,
+        [PathBuf::from("/dev/shm"), std::env::temp_dir()]
+            .into_iter()
+            .filter(|folder| folder.is_dir()),
+    )
+}
+
+/// Those of `candidates` that are kept in memory by `mounts`, in their order, each once.
+fn memory_backed_of(mounts: &str, candidates: impl Iterator<Item = PathBuf>) -> Vec<PathBuf> {
+    let mut folders: Vec<PathBuf> = Vec::new();
+    for folder in candidates {
+        if is_memory_backed(mounts, &folder) && !folders.contains(&folder) {
+            folders.push(folder);
+        }
+    }
+    folders
 }
 
 /// Whether the filesystem `folder` is on, by the lines of `/proc/self/mountinfo`, keeps its files
@@ -1591,10 +1626,9 @@ fn shared_size_in(directory: &Path) -> u64 {
 /// Everything still there for sharing, also from before a restart: at the start, at the end of
 /// the process, when a chat is marked private and when the data are deleted.
 pub(crate) fn remove_shared_files() {
-    let Some(directory) = share_folder() else {
-        return;
-    };
-    remove_shared_files_in(&directory);
+    for directory in share_folders() {
+        remove_shared_files_in(&directory);
+    }
 }
 
 fn remove_shared_files_in(directory: &Path) {
@@ -1618,7 +1652,9 @@ pub(crate) fn keep_sweeping(running: &Rc<Cell<bool>>) {
         loop {
             tokio::time::sleep(SHARED_FILES_SWEEP_EVERY).await;
             sweep_shared_files();
-            let left = share_folder().is_some_and(|folder| !shared_folders_in(&folder).is_empty());
+            let left = share_folders()
+                .iter()
+                .any(|folder| !shared_folders_in(folder).is_empty());
             if !left {
                 break;
             }
@@ -1631,10 +1667,10 @@ pub(crate) fn keep_sweeping(running: &Rc<Cell<bool>>) {
 /// the core loop doesn't): on waking and in maintenance. A deadline further away than a share is
 /// kept means the clock went back; that one goes too.
 pub(crate) fn sweep_shared_files() {
-    let Some(directory) = share_folder() else {
-        return;
-    };
-    sweep_shared_files_in(&directory, wall_clock_now());
+    let now = wall_clock_now();
+    for directory in share_folders() {
+        sweep_shared_files_in(&directory, now);
+    }
 }
 
 fn sweep_shared_files_in(directory: &Path, now: u64) {
@@ -2613,17 +2649,28 @@ impl App {
     }
 }
 
-/// Pictures and videos sent as media get a name that says nothing, like on Android ("to prevent
-/// privacy leaks"): phones name them after the moment they were taken. Files keep theirs.
+/// A thumbnail's media type, by its bytes: PNG (a sticker's, transparent) or JPEG (all others).
+fn thumbnail_media_type(thumbnail: Option<&[u8]>) -> &'static str {
+    match thumbnail {
+        Some(bytes) if bytes.starts_with(b"\x89PNG\r\n\x1a\n") => "image/png",
+        _ => "image/jpeg",
+    }
+}
+
+/// Pictures and videos sent as media or stickers get a name that says nothing, like on Android
+/// ("to prevent privacy leaks"): phones name them after the moment they were taken. Files keep
+/// theirs.
 fn generic_media_name(rendering: &str, media_type: &str) -> Option<String> {
     let kind = match media_type.split('/').next() {
         Some("image") => "image",
         Some("video") => "video",
         _ => return None,
     };
-    (rendering == "media").then(|| match crate::file_types::extension_for(media_type) {
-        Some(extension) => format!("{kind}.{extension}"),
-        None => kind.to_owned(),
+    matches!(rendering, "media" | "sticker").then(|| {
+        match crate::file_types::extension_for(media_type) {
+            Some(extension) => format!("{kind}.{extension}"),
+            None => kind.to_owned(),
+        }
     })
 }
 
@@ -2782,13 +2829,27 @@ impl App {
                     let decoding =
                         media::reserve_memory_within(needs, media::COMMAND_MEMORY_WAIT).await;
                     let claimed = media_type.clone();
+                    // A sticker's thumbnail stays transparent: a PNG, made from the cleaned
+                    // picture where it can be decoded here, else from the thumbnail it came with.
+                    let sticker = body["rendering"].as_str() == Some("sticker");
                     let (cleaned, sent, made) = media::off_thread(move || {
                         let _memory = decoding;
-                        let sent =
+                        let mut sent =
                             shown_as_media.then(|| images::sent_picture(&mut data, &claimed, None));
-                        let made = thumbnail.and_then(|thumbnail| {
-                            images::scaled_jpeg(&thumbnail, images::SENT_THUMBNAIL_MAX, 80)
-                        });
+                        let made = if sticker {
+                            if let Some(Ok(Some(sent))) = sent.as_mut() {
+                                sent.thumbnail = None;
+                            }
+                            images::scaled_png(&data, images::SENT_THUMBNAIL_MAX).or_else(|| {
+                                thumbnail.and_then(|thumbnail| {
+                                    images::scaled_png(&thumbnail, images::SENT_THUMBNAIL_MAX)
+                                })
+                            })
+                        } else {
+                            thumbnail.and_then(|thumbnail| {
+                                images::scaled_jpeg(&thumbnail, images::SENT_THUMBNAIL_MAX, 80)
+                            })
+                        };
                         (data, sent, made)
                     })
                     .await
@@ -2885,7 +2946,7 @@ impl App {
     }
 
     /// `shareFiles`: the decrypted copies for another app, on the user's word and in memory-backed
-    /// folders only ([`memory_backed_folder`]). Refused if there is no such folder here: a copy on
+    /// folders only ([`memory_backed_folders`]). Refused if there is no such folder here: a copy on
     /// the disk would stay readable in the flash after it is removed. All of them or none, within
     /// [`SHARED_FILES_LIMIT`] with those still there. A private chat's files go under a name that
     /// says nothing (`file.<ext>`): the folder can be listed by the user's other apps.
@@ -4180,6 +4241,280 @@ mod tests {
         assert_eq!(changed[0].id, voice.id);
         let heard: Value = serde_json::from_str(&changed[0].body).unwrap();
         assert_eq!(heard["listened"], true);
+    }
+
+    /// A sticker (issue #38) goes with rendering type 2, a name that says nothing and a PNG
+    /// thumbnail that keeps its transparency, as Android sends one. Anything but a picture said to
+    /// be one goes as media.
+    #[tokio::test(flavor = "current_thread")]
+    async fn a_sticker_leaves_as_a_sticker() {
+        let (_dir, mut app) = app();
+        app.store
+            .set_identity(&crate::store::StoredIdentity {
+                threema_id: "ABCD1234".into(),
+                client_key: Zeroizing::new([7; 32]),
+                server_group: "a1".into(),
+            })
+            .unwrap();
+        app.store
+            .upsert_contact(&crate::contacts::test_contact("BBBBBBBB"))
+            .unwrap();
+        let sticker = crate::stickers::fixture::png(true);
+        let file = |media_type: &str| OutgoingFile {
+            identity: "BBBBBBBB".to_owned(),
+            path: None,
+            name: Some("Screenshot_20261105_120000.png".to_owned()),
+            media_type: media_type.to_owned(),
+            caption: None,
+            rendering: "sticker".to_owned(),
+            width: Some(4),
+            height: Some(4),
+            duration: None,
+            encode: None,
+            keep_metadata: false,
+        };
+        let body = |app: &App, reply: &Value| -> Value {
+            let id = reply["id"].as_i64().unwrap();
+            serde_json::from_str(&app.store.message(id).unwrap().unwrap().body).unwrap()
+        };
+        let local = tokio::task::LocalSet::new();
+        local
+            .run_until(async {
+                app.attachments = vec![
+                    Zeroizing::new(sticker.clone()),
+                    Zeroizing::new(sticker.clone()),
+                ];
+                let reply = in_own_set(app.send_file(file("image/png"))).await.unwrap();
+                let sent = body(&app, &reply);
+                assert_eq!(sent["rendering"], "sticker");
+                assert_eq!(sent["name"], "image.png");
+                assert_eq!(sent["mediaType"], "image/png");
+                assert_eq!(sent["thumbnailMediaType"], "image/png");
+                assert_eq!(sent["animated"], Value::Null, "a still picture");
+                let id = reply["id"].as_i64().unwrap();
+                let stored = app.media.read(id, MediaPart::File).unwrap().unwrap();
+                assert_eq!(stored.as_slice(), sticker.as_slice());
+
+                // What goes out once it is uploaded.
+                let mut uploaded = sent.clone();
+                uploaded["uploadState"] = json!(STATE_LOCAL);
+                let keys = FileKeys {
+                    key: Zeroizing::new([4; 32]),
+                    blob_id: Some(libthreema::common::BlobId([1; 16])),
+                    thumbnail_blob_id: Some(libthreema::common::BlobId([2; 16])),
+                };
+                let message = outgoing_file_message(&uploaded, &keys).unwrap();
+                assert_eq!(message.rendering_type, FileRenderingType::Sticker);
+                assert_eq!(message.thumbnail_media_type.as_deref(), Some("image/png"));
+                assert_eq!(message.name.as_deref(), Some("image.png"));
+
+                // Not a picture: as media.
+                app.attachments = vec![Zeroizing::new(b"%PDF".to_vec())];
+                let reply = in_own_set(app.send_file(file("application/pdf")))
+                    .await
+                    .unwrap();
+                assert_eq!(body(&app, &reply)["rendering"], "media");
+
+                // A JPEG thumbnail is said to be one.
+                let jpeg = crate::web::images::fixture::jpeg_with_exif();
+                app.attachments = vec![Zeroizing::new(sticker.clone()), Zeroizing::new(jpeg)];
+                let reply = in_own_set(app.send_file(file("image/png"))).await.unwrap();
+                assert_eq!(body(&app, &reply)["thumbnailMediaType"], "image/jpeg");
+            })
+            .await;
+    }
+
+    /// A sticker forwarded stays one, and its new thumbnail is a transparent PNG.
+    #[tokio::test(flavor = "current_thread")]
+    async fn a_forwarded_sticker_keeps_its_transparent_thumbnail() {
+        let (_dir, mut app) = app();
+        app.store
+            .set_identity(&crate::store::StoredIdentity {
+                threema_id: "ABCD1234".into(),
+                client_key: Zeroizing::new([7; 32]),
+                server_group: "a1".into(),
+            })
+            .unwrap();
+        for identity in ["BBBBBBBB", "CCCCCCCC"] {
+            app.store
+                .upsert_contact(&crate::contacts::test_contact(identity))
+                .unwrap();
+        }
+        let sticker = crate::stickers::fixture::png(true);
+        let body = json!({"rendering": "sticker", "mediaType": "image/png", "name": "image.png",
+                          "size": sticker.len(), "fileState": STATE_LOCAL});
+        let received = app
+            .store
+            .insert_incoming("BBBBBBBB", 1, "file", &body.to_string(), 1)
+            .unwrap()
+            .unwrap();
+        app.media
+            .write(received.id, MediaPart::File, &sticker)
+            .unwrap();
+        let local = tokio::task::LocalSet::new();
+        local
+            .run_until(async {
+                let reply = in_own_set(app.forward_message(received.id, "CCCCCCCC", None, false))
+                    .await
+                    .unwrap();
+                let id = reply["id"].as_i64().unwrap();
+                let sent: Value =
+                    serde_json::from_str(&app.store.message(id).unwrap().unwrap().body).unwrap();
+                assert_eq!(sent["rendering"], "sticker");
+                assert_eq!(sent["mediaType"], "image/png");
+                assert_eq!(sent["thumbnailMediaType"], "image/png");
+                let thumbnail = app.media.read(id, MediaPart::Thumbnail).unwrap().unwrap();
+                assert!(
+                    crate::stickers::can_be_sticker(&thumbnail),
+                    "still transparent"
+                );
+            })
+            .await;
+    }
+
+    /// Favourite stickers: only a transparent still picture is kept, a received one without what
+    /// its file says, and one sent from the tab leaves as "Send as sticker" sends it.
+    #[tokio::test(flavor = "current_thread")]
+    async fn a_favourite_sticker_is_kept_and_sent_as_a_sticker() {
+        use crate::favourites::{FavouriteKind, picture_name};
+        use crate::web::images::fixture::{SECRET, png_with_text};
+
+        let (_dir, mut app) = app();
+        app.store
+            .set_identity(&crate::store::StoredIdentity {
+                threema_id: "ABCD1234".into(),
+                client_key: Zeroizing::new([7; 32]),
+                server_group: "a1".into(),
+            })
+            .unwrap();
+        app.store
+            .upsert_contact(&crate::contacts::test_contact("BBBBBBBB"))
+            .unwrap();
+        let contains = |data: &[u8], needle: &[u8]| data.windows(needle.len()).any(|w| w == needle);
+        let add = |app: &mut App, data: Vec<u8>| {
+            app.attachments = vec![Zeroizing::new(data.clone()), Zeroizing::new(data)];
+            app.add_favourite(FavouriteKind::Sticker, None, None, Some(4), Some(4))
+        };
+
+        // From the device: an opaque picture or a GIF is no sticker.
+        for refused in [
+            crate::stickers::fixture::png(false),
+            crate::gif::fixture::clean(),
+        ] {
+            assert!(matches!(add(&mut app, refused), Err(ApiError::NotSticker)));
+        }
+        let sticker = crate::stickers::fixture::png(true);
+        let added = add(&mut app, sticker.clone()).unwrap();
+        let from_device = added["id"].as_i64().unwrap();
+        assert_eq!(added["favourites"].as_array().unwrap().len(), 1);
+        // Not among the GIFs, and their commands don't reach it.
+        assert!(
+            app.favourites_json(FavouriteKind::Gif).unwrap()["favourites"]
+                .as_array()
+                .unwrap()
+                .is_empty()
+        );
+        app.remove_favourite(FavouriteKind::Gif, from_device)
+            .unwrap();
+        assert!(
+            app.media
+                .read_picture(&picture_name(
+                    FavouriteKind::Sticker,
+                    from_device,
+                    MediaPart::File
+                ))
+                .unwrap()
+                .is_some()
+        );
+
+        // From a received sticker: kept without its text, with a transparent thumbnail.
+        let received_bytes = png_with_text(true);
+        let body = json!({"rendering": "sticker", "mediaType": "image/png", "name": "a.png",
+                          "size": received_bytes.len(), "fileState": STATE_LOCAL});
+        let received = app
+            .store
+            .insert_incoming("BBBBBBBB", 1, "file", &body.to_string(), 1)
+            .unwrap()
+            .unwrap();
+        app.media
+            .write(received.id, MediaPart::File, &received_bytes)
+            .unwrap();
+        let kept = app
+            .add_favourite(FavouriteKind::Sticker, Some(received.id), None, None, None)
+            .unwrap()["id"]
+            .as_i64()
+            .unwrap();
+        let read = |app: &App, part| {
+            app.media
+                .read_picture(&picture_name(FavouriteKind::Sticker, kept, part))
+                .unwrap()
+                .unwrap()
+        };
+        assert!(!contains(&read(&app, MediaPart::File), SECRET));
+        assert!(crate::stickers::can_be_sticker(&read(
+            &app,
+            MediaPart::Thumbnail
+        )));
+        // A photo's message is no sticker to keep.
+        let photo =
+            json!({"rendering": "media", "mediaType": "image/png", "fileState": STATE_LOCAL});
+        let photo = app
+            .store
+            .insert_incoming("BBBBBBBB", 2, "file", &photo.to_string(), 1)
+            .unwrap()
+            .unwrap();
+        app.media
+            .write(photo.id, MediaPart::File, &sticker)
+            .unwrap();
+        assert!(matches!(
+            app.add_favourite(FavouriteKind::Sticker, Some(photo.id), None, None, None),
+            Err(ApiError::NotSticker)
+        ));
+
+        let local = tokio::task::LocalSet::new();
+        local
+            .run_until(async {
+                let reply = in_own_set(app.send_favourite(
+                    FavouriteKind::Sticker,
+                    "BBBBBBBB".into(),
+                    from_device,
+                ))
+                .await
+                .unwrap();
+                let id = reply["id"].as_i64().unwrap();
+                let sent: Value =
+                    serde_json::from_str(&app.store.message(id).unwrap().unwrap().body).unwrap();
+                assert_eq!(sent["rendering"], "sticker");
+                assert_eq!(sent["mediaType"], "image/png");
+                assert_eq!(sent["name"], "image.png");
+                assert_eq!(sent["thumbnailMediaType"], "image/png");
+                let stored = app.media.read(id, MediaPart::File).unwrap().unwrap();
+                assert_eq!(stored.as_slice(), sticker.as_slice());
+                // A GIF's id names no sticker.
+                assert!(
+                    in_own_set(app.send_favourite(
+                        FavouriteKind::Gif,
+                        "BBBBBBBB".into(),
+                        from_device
+                    ))
+                    .await
+                    .is_err()
+                );
+            })
+            .await;
+
+        app.remove_favourite(FavouriteKind::Sticker, from_device)
+            .unwrap();
+        assert!(
+            app.media
+                .read_picture(&picture_name(
+                    FavouriteKind::Sticker,
+                    from_device,
+                    MediaPart::File
+                ))
+                .unwrap()
+                .is_none()
+        );
     }
 
     /// What a video sent as media says about itself stays behind; a file is sent as it is.
@@ -5967,6 +6302,34 @@ garbage";
             );
         }
         assert!(!is_memory_backed("", Path::new("/tmp")));
+    }
+
+    /// Issue #39: on Sailfish OS 5.2 the sandbox's `/tmp` is its own, and a watch's app found no
+    /// picture there. `/dev/shm` is the same inside and outside, so it comes first.
+    #[test]
+    fn copies_for_other_apps_go_to_dev_shm_first() {
+        let both = "\
+22 1 259:2 / / rw,relatime shared:1 - ext4 /dev/root rw
+23 22 0:20 / /tmp rw,nosuid shared:2 - tmpfs tmpfs rw
+24 22 0:21 / /dev/shm rw,nosuid shared:3 - tmpfs tmpfs rw";
+        let candidates = || [PathBuf::from("/dev/shm"), PathBuf::from("/tmp")].into_iter();
+        assert_eq!(
+            memory_backed_of(both, candidates()),
+            [PathBuf::from("/dev/shm"), PathBuf::from("/tmp")]
+        );
+        // Without a /dev/shm in memory, the temporary folder; with neither, nothing is written.
+        let only_tmp = "\
+22 1 259:2 / / rw,relatime shared:1 - ext4 /dev/root rw
+23 22 0:20 / /tmp rw,nosuid shared:2 - tmpfs tmpfs rw";
+        assert_eq!(
+            memory_backed_of(only_tmp, candidates()),
+            [PathBuf::from("/tmp")]
+        );
+        let neither = "22 1 259:2 / / rw,relatime shared:1 - ext4 /dev/root rw";
+        assert!(memory_backed_of(neither, candidates()).is_empty());
+        // A temporary folder that is /dev/shm counts once.
+        let twice = [PathBuf::from("/dev/shm"), PathBuf::from("/dev/shm")].into_iter();
+        assert_eq!(memory_backed_of(both, twice), [PathBuf::from("/dev/shm")]);
     }
 
     #[test]

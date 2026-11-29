@@ -55,7 +55,11 @@ class ThreeseBackend : public QObject
     // unread chat, for the cover. Empty while nothing is unread.
     Q_PROPERTY(QString unreadFrom READ unreadFrom NOTIFY unreadFromChanged)
     Q_PROPERTY(QString unreadChat READ unreadChat NOTIFY unreadChatChanged)
+    // The cover's rows: the chats that wait, newest first (identity, displayName, unread,
+    // lastMessage, a group's senderName); never a private or an archived chat.
+    Q_PROPERTY(QVariantList unreadChats READ unreadChats NOTIFY unreadChatsChanged)
     // Keep the process (and the connection) alive when the window is closed.
+    Q_PROPERTY(bool networkOffline READ networkOffline NOTIFY networkOfflineChanged)
     Q_PROPERTY(bool keepRunning READ keepRunning WRITE setKeepRunning NOTIFY keepRunningChanged)
     // How much goes to the system log, Qt and core alike: "warn" (default), "info", "debug".
     // Device-local (Settings → Advanced); no level logs content (CLAUDE.md §7.3).
@@ -65,12 +69,28 @@ class ThreeseBackend : public QObject
                    NOTIFY notificationSettingsChanged)
     Q_PROPERTY(bool notificationPreview READ notificationPreview WRITE setNotificationPreview
                    NOTIFY notificationSettingsChanged)
+    // An image message's thumbnail as the chat notification's picture, for a watch (off by default;
+    // only with the previews; ADR 0037). Device-local; the core hears it with the previews.
+    Q_PROPERTY(bool notificationPictures READ notificationPictures WRITE setNotificationPictures
+                   NOTIFY notificationSettingsChanged)
+    // The cover lists who waits; with this also each chat's last message (Settings → Privacy,
+    // off by default). Device-local.
+    Q_PROPERTY(bool coverPreviews READ coverPreviews WRITE setCoverPreviews NOTIFY notificationSettingsChanged)
+    // The cover's look (Settings → Cover), device-local. Its waves' colour: 0 the ambience's, 1 the
+    // text's (white on a dark ambience). Its waves' level: 0 always low, 1 a row higher for every
+    // chat listed, 2 always at their highest.
+    Q_PROPERTY(int coverColour READ coverColour WRITE setCoverColour NOTIFY notificationSettingsChanged)
+    Q_PROPERTY(int coverWaves READ coverWaves WRITE setCoverWaves NOTIFY notificationSettingsChanged)
     // Android's sound and vibration for new messages, each for chats and groups: the tone and the
     // vibration of the current sound profile's instant messages. Device-local.
     Q_PROPERTY(bool soundChats READ soundChats WRITE setSoundChats NOTIFY notificationSettingsChanged)
     Q_PROPERTY(bool vibrateChats READ vibrateChats WRITE setVibrateChats NOTIFY notificationSettingsChanged)
     Q_PROPERTY(bool soundGroups READ soundGroups WRITE setSoundGroups NOTIFY notificationSettingsChanged)
     Q_PROPERTY(bool vibrateGroups READ vibrateGroups WRITE setVibrateGroups NOTIFY notificationSettingsChanged)
+    // Android's "Emoji reaction notifications": someone reacted to one of our messages, in chats
+    // and in groups. Device-local.
+    Q_PROPERTY(bool reactionsChats READ reactionsChats WRITE setReactionsChats NOTIFY notificationSettingsChanged)
+    Q_PROPERTY(bool reactionsGroups READ reactionsGroups WRITE setReactionsGroups NOTIFY notificationSettingsChanged)
     Q_PROPERTY(QString toneChats READ toneChats WRITE setToneChats NOTIFY notificationSettingsChanged)
     Q_PROPERTY(QString toneGroups READ toneGroups WRITE setToneGroups NOTIFY notificationSettingsChanged)
     // An incoming call's tone ("": the system's) and whether it vibrates. Device-local.
@@ -148,6 +168,9 @@ public:
     int unreadCount() const { return m_unreadCount; }
     QString unreadFrom() const { return m_unreadFrom; }
     QString unreadChat() const { return m_unreadChat; }
+    QVariantList unreadChats() const { return m_unreadChats; }
+    bool networkOffline() const { return m_networkOffline; }
+    Q_INVOKABLE void reportNetwork();
     bool keepRunning() const;
     QString logLevel() const;
     // Qt's (and QML's console) messages at the stored level; main() calls it before anything logs.
@@ -155,6 +178,9 @@ public:
     bool notificationsEnabled() const;
     void setNotificationsEnabled(bool enabled);
     bool notificationPreview() const;
+    bool coverPreviews() const;
+    int coverColour() const;
+    int coverWaves() const;
     bool addressBookSync() const { return QSettings().value(QStringLiteral("addressBookSync"), false).toBool(); }
     void setAddressBookSync(bool sync)
     {
@@ -168,6 +194,11 @@ public:
         emit addressBookSyncedAtChanged();
     }
     void setNotificationPreview(bool preview);
+    bool notificationPictures() const;
+    void setNotificationPictures(bool pictures);
+    void setCoverPreviews(bool previews);
+    void setCoverColour(int colour);
+    void setCoverWaves(int waves);
     int imageSize() const { return QSettings().value(QStringLiteral("imageSize"), 1600).toInt(); }
     void setImageSize(int side);
     // These four are read per bubble while a chat scrolls: from members, not the settings file.
@@ -191,6 +222,18 @@ public:
     void setSoundGroups(bool on)
     {
         QSettings().setValue(QStringLiteral("soundGroups"), on);
+        emit notificationSettingsChanged();
+    }
+    bool reactionsChats() const { return QSettings().value(QStringLiteral("reactionsChats"), true).toBool(); }
+    void setReactionsChats(bool on)
+    {
+        QSettings().setValue(QStringLiteral("reactionsChats"), on);
+        emit notificationSettingsChanged();
+    }
+    bool reactionsGroups() const { return QSettings().value(QStringLiteral("reactionsGroups"), true).toBool(); }
+    void setReactionsGroups(bool on)
+    {
+        QSettings().setValue(QStringLiteral("reactionsGroups"), on);
         emit notificationSettingsChanged();
     }
     bool vibrateGroups() const { return QSettings().value(QStringLiteral("vibrateGroups"), true).toBool(); }
@@ -267,6 +310,9 @@ public:
     // Keeps a chat's notification among the lock screen's icons, also in a category without a
     // priority of its own (im.received). In C++ as QML can't set a hint.
     Q_INVOKABLE void keepOnLockScreen(QObject *notification);
+    // The picture a watch shows with a chat's notification (`image-path`, which lipstick doesn't
+    // draw; ADR 0037): the file the core wrote, or "" for none.
+    Q_INVOKABLE void setNotificationPicture(QObject *notification, const QString &path);
     bool enterToSend() const { return QSettings().value(QStringLiteral("enterToSend"), true).toBool(); }
     void setEnterToSend(bool send)
     {
@@ -336,8 +382,13 @@ public:
     // Closing the window doesn't end the process while this is on: what SendInTurn.qml has yet to
     // send is in no list the end could tell about.
     Q_INVOKABLE void setSendingInTurn(bool sending);
+    // `asSticker` (with `asPhoto`): the picture goes as a sticker, shown without a bubble.
     Q_INVOKABLE void sendFile(const QString &identity, const QString &path, bool asPhoto,
-                              const QString &caption, const QJSValue &callback = QJSValue());
+                              const QString &caption, const QJSValue &callback = QJSValue(),
+                              bool asSticker = false);
+    // Whether the picture at `path` may go as a sticker (one still PNG or WebP with transparent
+    // pixels; the core decides): `callback(bool)`, after a worker thread's look at the file.
+    Q_INVOKABLE void checkSticker(const QString &path, const QJSValue &callback);
     // Send the voice recorder's finished recording (AAC, or PCM that the core encodes as Opus).
     Q_INVOKABLE void sendVoice(const QString &identity, int durationMs, const QJSValue &callback = QJSValue());
     // Notification tones (device-local, file paths): the system's tones as [{path, title}];
@@ -370,6 +421,8 @@ public:
     Q_INVOKABLE void dropHeldPicture(int held);
     // Keep a GIF from the device as a favourite (`addGifFavourite`).
     Q_INVOKABLE void addGifFavourite(const QString &path, const QJSValue &callback = QJSValue());
+    // Keep a sticker from the device (`addStickerFavourite`), made as "Send as sticker" makes it.
+    Q_INVOKABLE void addStickerFavourite(const QString &path, const QJSValue &callback = QJSValue());
     VoiceRecorder *voiceRecorder() const;
     // A stored Opus voice message as 16-bit mono 48 kHz PCM; empty if not possible. Thread-safe.
     QByteArray decodeVoice(qint64 message) const;
@@ -412,10 +465,12 @@ signals:
     void coreEvent(const QString &name, const QVariantMap &data);
     // The networks in use have changed and calmed down: the window wakes the connection.
     void networkChangedSettled();
+    void networkOfflineChanged();
     void connectionStateChanged();
     void unreadCountChanged();
     void unreadFromChanged();
     void unreadChatChanged();
+    void unreadChatsChanged();
     void keepRunningChanged();
     void logLevelChanged();
     void notificationSettingsChanged();
@@ -442,7 +497,6 @@ private slots:
     void handleMessage(const QByteArray &json);
     void startAgain();
     void onKeyWorkDone(quint64 id, const QByteArray &result);
-    void reportNetwork();
     void finishDataRemoval();
     void purgeImageCacheSoon();
     void filePrepared(const QVariantMap &request, const QByteArray &data, const QByteArray &thumbnail,
@@ -453,6 +507,8 @@ private:
     void loadBubbleSettings();
     static void onCoreMessage(void *userData, const char *json);
     void startCore(QByteArray key);
+    // The core decides on the notifications' pictures; this tells it whether they are wanted.
+    void tellNotificationPictures();
     // A 512 px square JPEG as the attachment; with `safeCopy` also Threema Safe's 400 px, q=60
     // version as the second one.
     void sendSquarePicture(const QString &path, QVariantMap request, const QJSValue &callback,
@@ -465,6 +521,9 @@ private:
     // (a page holding its text, a reply from a notification) would wait for ever. `id`: the
     // sources of a file command, cleaned up after the answer.
     void answerNoCore(const QJSValue &callback, quint64 id = 0);
+    // A favourite from the device, prepared by a FilePreparer as `rendering` asks.
+    void addFavourite(const QString &command, const QString &rendering, const QString &path,
+                      const QJSValue &callback);
     void stopCore();
     void requestDataRemoval(const QString &pin);
     void dataRemovalRefused(const QVariantMap &error, const QString &kind);
@@ -520,6 +579,7 @@ private:
     int m_unreadCount = 0;
     QString m_unreadFrom;
     QString m_unreadChat;
+    QVariantList m_unreadChats;
     // The database key while the core runs (to encrypt it when key encryption is switched on);
     // memory only, wiped on exit.
     QByteArray m_dbKey;
@@ -527,6 +587,7 @@ private:
     QByteArray m_wrappedKey;
     class QNetworkConfigurationManager *m_network = nullptr;
     // The networks in use: a change wakes the connection, once things have calmed down.
+    bool m_networkOffline = false;
     QStringList m_activeNetworks;
     QTimer m_networkWakeTimer;
     bool m_unlockedAtStart = false;

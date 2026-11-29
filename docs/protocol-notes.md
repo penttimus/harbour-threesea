@@ -458,25 +458,100 @@ Width and height in the file message are the picture's as shown (`tkhd`, with it
 the thumbnail's, which is a square. The name is generic ("video.mp4", "image.jpg"), as on Android
 (`MessageServiceImpl`: "to prevent privacy leaks").
 
+## Stickers
+
+A sticker is a `file` message with rendering type 2 (`j: 2`, `FileRenderingType::Sticker`),
+otherwise a picture sent as media. Android shows it without a bubble, from its thumbnail like
+any media picture (`FileChatAdapterDecorator`), so the thumbnail must keep the transparency:
+Android sends a sticker's as a 512 px PNG with thumbnail media type `image/png` (`p`), where every
+other picture's is a JPEG. It sends stickers only from the keyboard (`ContentCommitComposeEditText`):
+a PNG or GIF with transparent pixels (a JPEG never). A still one is made anew as a PNG at the image
+size setting, with a generic file name; an animated GIF goes unchanged, marked `animated`. Ours
+(issue #38): a still PNG with a transparent pixel, or a still WebP whose header says it has
+alpha (libwebp writes the flag only for a picture with transparency), made anew as a PNG by the
+bridge like a photo (so its text chunks and EXIF go too); the core names it `image.png` and says
+`image/png` for a PNG thumbnail by its bytes. A forwarded sticker gets a new PNG thumbnail.
+
 ## Voice messages
 
 - A voice message is a `file` message with an `audio/*` media type and rendering type media
   (Threema Android: `MimeUtil` → `VOICE_MESSAGE`); duration in seconds in metadata `d`, no
   thumbnail. Android records AAC in MP4, mono, 32 kbit/s, sends `audio/aac` named `*.aac`; iOS
   sends `audio/x-m4a`.
-- Sailfish: AAC only exists through gst-droid (phone hardware codecs: `droidaenc`, `droidadec`).
-  Jolla's ffmpeg has no AAC, and the SDK emulator (x86, no Android HAL) has neither AAC nor any
-  Qt mediaservice.
-- Policy (user, 2026-10-21): platform AAC first; automatic fallback to something without legal
+- Threema iOS shows a voice message only for rendering media/sticker and a media type in
+  `audio/aac`, `audio/aiff`, `audio/flac`, `audio/m4a`, `audio/mp4`, `audio/mpeg`,
+  `audio/mpegurl`, `audio/vnd.wave`, `audio/wav`, `audio/x-m4a` (`UTIConverter.swift`,
+  `renderingAudioMimeTypes`), played with `AVAudioPlayer` from a temporary file; `audio/aac` is
+  written as MP4, so it must be AAC in MP4/M4A, not ADTS. `audio/ogg` (our Opus) is a file there.
+- Sailfish: AAC only exists through gst-droid (the Android media codecs: `droidaenc`,
+  `droidadec`). Jolla's ffmpeg has no AAC, and the SDK emulator (x86, no Android HAL) has neither
+  AAC nor any Qt mediaservice. Qt's `QAudioRecorder` does **not** offer gst-droid's encoder: on
+  a Jolla Phone (SFOS 5.2, gst-droid 0.20260508.1) it lists vorbis, speex, PCM, FLAC, opus in
+  matroska, ogg, wav, avi, flv, raw, while GStreamer has `droidaenc`, `aacparse` and `mp4mux`.
+  So the Full flavour drives `droidaenc` itself (ADR 0038).
+- Policy (user, 2026-10-21; ADR 0038): AAC first, automatic fallback to something without legal
   questions: **Opus in Ogg** (royalty-free), recorded as raw PCM (`QAudioInput`, 48 kHz mono) and
-  encoded by the core with `opus-pure` (pure Rust, BSD; vendored with an i686 build fix), sent as
-  `audio/ogg`, which Threema Android plays. Playback: the platform player (AAC and Opus); without
-  one, Opus is decoded by the core and played through `QAudioOutput`. Received AAC without a
-  platform player can't be played (we don't ship an AAC decoder).
-- We record with `QAudioRecorder` (codec/container picked from what it offers: AAC in MP4; the
-  lists are logged at start), play with `QMediaPlayer` from memory (`QBuffer`, decrypted audio
-  never on disk). The recording sits in the app's private cache only until it is handed to the
-  core. Without a recorder the microphone button is not offered.
+  encoded by the core with `opus-pure` (pure Rust, BSD; from crates.io since 0.2.3, which builds for i686), sent as
+  `audio/ogg`, which Threema Android plays. AAC comes from Qt's recorder where it offers it (both
+  flavours), else, Full only, from that PCM at sending: `appsrc ! droidaenc name=enc
+  target-bitrate=32000 ! aacparse ! mp4mux ! fdsink` into a memfd (`bridge/voicetranscoder.cpp`),
+  sent as `audio/aac` `voice-….aac`; any failure sends that message as Opus. Playback: the
+  platform player (AAC and Opus); without one, Opus is decoded by the core and played through
+  `QAudioOutput`. Received AAC without a platform player can't be played (we don't ship an AAC
+  decoder) — that includes our own AAC messages.
+- `droidaenc`, from gst-droid's source (sailfishos/gst-droid master 7335ebca, 2026-11-02;
+  `gst/droidcodec/gstdroidaenc.c`, `gst-libs/gst/droid/gstdroidcodec.c`) and droidmedia's
+  (`droidmediacodec.cpp`, master):
+  - Sink: `GST_AUDIO_CAPS_MAKE (GST_AUDIO_DEF_FORMAT)` (aenc.c:36–40), i.e. S16LE interleaved, any
+    rate and channel count; the codec is created as S16 with the negotiated rate and channels
+    (aenc.c:102–115). We give it 48 kHz mono, no conversion.
+  - Src: `audio/mpeg, mpegversion=4, stream-format=raw, channels=[1,2]` (codec.c:157–161; rate
+    and channels set from the input, aenc.c:82–83), Android type `audio/mp4a-latm`. The codec's
+    first output (codec config, the AudioSpecificConfig) becomes `codec_data` in the caps before
+    any frame (aenc.c:212–262), which is what aacparse and mp4mux need for raw AAC. A second
+    codec config is an error.
+  - Profile: droidmedia sets `aac-profile` to `OMX_AUDIO_AACObjectLC` for AAC encoders
+    (droidmediacodec.cpp:498–500): AAC-LC. Not a property of the element.
+  - Property `target-bitrate` (int, default 128000; aenc.c:48, 654–658), passed as the encoder's
+    `bitrate` (aenc.c:114 → droidmediacodec.cpp:512–513), Android's bit/s: 32000 for 32 kbit/s.
+  - The end of the input throws away what was not yet read: droidmedia puts Android's
+    `MediaCodecSource` behind the element, and when its input ends it releases every output
+    buffer still queued and the encoder (`MediaCodecSource::signalEOS`, frameworks/av
+    `media/libstagefright/MediaCodecSource.cpp`, read at android13-release). A recorder loses its
+    last frames; a finished recording pushed in at once and ended lost everything (first phone,
+    2026-11-29: "0 buffers" for 6.5 s, an MP4 with an empty `mdat`). So we put 8 frames of
+    silence behind the recording and announce the end only when the recording's own frames and
+    3 more are out, or its own and then nothing for 700 ms (`Options::frameSamples`, 1024). On
+    that phone: 228 buffers, 19 457 bytes for 4.9 s, 32 kbit/s as asked.
+  - Timestamps come from the buffers' PTS (µs to the codec; a missing PTS is replaced by the
+    clock, aenc.c:523–534), so ours carry PTS and duration. One input buffer may be up to a
+    second of audio (`max_input_size`, aenc.c:115); ours are 4096 samples.
+  - The codec is created on the first buffer, not at a state change (aenc.c:501–510): a codec
+    that can't be created or started posts an element error then (`Failed to create encoder`,
+    `Failed to start the encoder`, aenc.c:126–152), and codec errors later are element errors
+    too (aenc.c:174–198). So a missing Android codec shows only once audio flows.
+  - End of stream: `finish` drains the codec and waits for its EOS on a condition **without a
+    limit** (aenc.c:434–464). A codec that never signals it holds the streaming thread, and
+    stopping the pipeline then may block as well: hence our stall timeout and the teardown on a
+    thread of its own.
+  - No display or GL: an encoder gets no native window (droidmediacodec.cpp:696–699); the
+    audio encoder is `MediaCodecSource::Create(looper, format, src)` (no software-only flag for
+    audio on Android ≥ 7).
+  - Not known from the source: whether Sailjail lets the app reach the Android media services
+    (the camera already goes through gst-droid), and droidmedia's version on a given phone.
+- mp4mux (gst-plugins-good 1.26 `gstqtmux.c`): without `faststart` (which writes a temporary
+  file) it writes `mdat` first and, at the end, goes back with a byte segment event to fill in
+  its size and appends the `moov` — a normal, unfragmented MP4. That needs a seekable sink;
+  `fdsink` answers the seeking query from `lseek` on a regular file (`gstfdsink.c`, start and
+  `SEGMENT` handling), and a memfd is one. mp4mux writes the creation and modification times
+  (wall clock, `atoms_get_current_qt_time`) into `mvhd`, `tkhd`, `mdhd`, the handler name
+  `SoundHandler`, empty `udta` boxes, and any tags it receives (encoder, title, …) — we drop tag
+  events in front of it. The core's MP4 cleaner (`mp4.rs`) only takes files with a picture
+  track, so audio files go as written.
+- We record with `QAudioRecorder` where it offers AAC in MP4 (the lists are logged at start),
+  else with `QAudioInput` into memory; we play with `QMediaPlayer` from memory (`QBuffer`,
+  decrypted audio never on disk). Qt's file sits in the app's private cache only until it is
+  handed to the core. Without a recorder the microphone button is not offered.
 
 ## Groups
 

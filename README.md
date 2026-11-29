@@ -1,3 +1,5 @@
+<img src="icons/172x172/harbour-threesea.png" width="96" alt="Threesea's icon: a speech bubble afloat in a green sea">
+
 # Threesea
 
 **An unofficial [Threema](https://threema.ch) client for Sailfish OS.** Native, private, no Google.
@@ -60,7 +62,7 @@ releases and keeps them up to date, picking the right package for your phone
    up to 0.3.1 name their files so that it can't ask: in the same dialog, set
    **Package filter (regular expression)** to `full` (or `lite`). The filter keeps working later.
 
-That's it: new versions come to you through Harpoon. From the release after 0.3.1 on it also
+That's it: new versions come to you through Harpoon. From 0.4.0 on it also
 recognises a Threesea you installed by hand, and shows its icon.
 
 ### By hand
@@ -85,14 +87,14 @@ Install one of the two ([why](docs/decisions/0014-lite-full-github-updates.md)).
 
 - **Chats**: 1:1 with Perfect Forward Secrecy, groups, distribution lists, mentions, receipts,
   typing, quotes, reactions, edit, delete, polls, text formatting, emoji with search
-- **Media**: photos (crop, rotate, draw), videos, files, voice messages, GIFs, locations
+- **Media**: photos (crop, rotate, draw), videos, files, voice messages, GIFs, stickers, locations
 - **Calls**: 1:1 and group, audio and video *(Full)*
 - **Devices**: Threema for Desktop (multi-device), Threema Web
 - **Your ID**: license check, new ID, ID backup (text or QR), Threema Safe, Android data backups
 - **Privacy**: app lock, private chats, encrypted storage (SQLCipher), opt-in hashed address book
   matching, spam reports
-- **Sailfish**: notifications with quick reply, cover, background connection, sharing,
-  `threema://` links
+- **Sailfish**: notifications with quick reply (and, opt-in, pictures for a watch), cover,
+  background connection, sharing, `threema://` links
 - **Organise**: archive, pinned chats, mark as unread, search, starred messages, auto-delete,
   chat export
 - **Languages**: English, German, French, Finnish
@@ -187,6 +189,8 @@ Threesea stands on the work of others. Thank you!
   model for the UI
 - **[Whisperfish](https://gitlab.com/whisperfish/whisperfish)**: the reference for a Rust app on
   Sailfish OS
+- **[Harpoon](https://github.com/JuhaniLehtimaeki/Harpoon)** by Juhani Lehtimäki (GPL-3.0): how
+  the waves on the cover are coloured
 - **[SQLCipher](https://www.zetetic.net/sqlcipher/)**, **[GStreamer](https://gstreamer.freedesktop.org/)**,
   **[Qt](https://www.qt.io/)** and the Rust crates in [Cargo.lock](Cargo.lock)
 - The **"AI generated" label** is the European Commission's icon for AI-generated content
