@@ -8,5 +8,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 PROTOC=${PROTOC:-$(scripts/fetch-protoc.sh)}
 export PROTOC
-RUSTFLAGS="-Zsanitizer=address" CARGO_TARGET_DIR="$ROOT/target/asan" \
+# The serial backend of curve25519-dalek: nightly would build its AVX-512 one, which gives wrong
+# results (RUSTSEC-2026-0620, ADR 0040). Nothing here is about its speed.
+RUSTFLAGS="-Zsanitizer=address --cfg curve25519_dalek_backend=\"serial\"" CARGO_TARGET_DIR="$ROOT/target/asan" \
     cargo +nightly test -q -p threesea-core --lib --target x86_64-unknown-linux-gnu -- ffi:: group_call
