@@ -77,6 +77,7 @@ QtObject {
         }
         property bool sendingInTurn: false
         function setSendingInTurn(sending) { sendingInTurn = sending }
+        function checkSticker(path, callback) { callback(false) }
         function sharedFileKind(path) { return path.indexOf("/own/") === 0 ? "own" : "picture" }
         function hold(cmd) { held[cmd] = true }
         function release(cmd) { held[cmd] = false }

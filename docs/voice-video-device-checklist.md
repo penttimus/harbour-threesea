@@ -1454,3 +1454,20 @@ combination still has to be tried once.
    - Expect: not squeezed; the sides are cut instead.
 5. A group call with the camera.
    - Expect: upright (the group engine has no size limit for the camera yet: watch the load).
+
+# Added 2026-11-29 (sending stickers, issue #38)
+
+Built and tested only as far as the core goes: the bridge and the page are uncompiled and unseen.
+
+1. Pick a PNG with a transparent background from the image picker.
+   - Expect: "Send as sticker" under the picture after a moment; not for a photo, a PNG screenshot
+     (opaque), a JPEG, a GIF, an animated PNG or WebP, or two pictures at once.
+2. Send it as a sticker to Threema for Android.
+   - Expect: Android shows it without a bubble, the background see-through (its thumbnail is a
+     PNG), named `image.png`; here it shows like a photo.
+3. The same with a WebP sticker saved from a browser or another app.
+   - Expect: offered if it has transparency; it arrives as a PNG sticker.
+4. Turn the switch on, then pick another picture or edit the picture.
+   - Expect: the switch goes and comes back off for the new picture.
+5. Forward a sticker received from Android to another chat.
+   - Expect: it arrives as a sticker again, see-through on Android.

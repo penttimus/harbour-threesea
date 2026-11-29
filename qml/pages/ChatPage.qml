@@ -1191,6 +1191,31 @@ Page {
         })
     }
 
+    // Whether the one picked picture may go as a sticker (the core looks at the file); its
+    // `sticker` is the user's choice.
+    property bool stickerOffered
+    // The picture that was or is being looked at; "" for none.
+    property string stickerPath
+    onAttachmentsChanged: {
+        var file = attachments.length === 1 && attachments[0].photo ? attachments[0] : null
+        var path = file ? file.path : ""
+        if (path === stickerPath) return
+        stickerPath = path
+        stickerOffered = false
+        if (path === "") return
+        var alive = pageAlive
+        backend.checkSticker(path, function(yes) {
+            if (alive.yes && page.stickerPath === path) page.stickerOffered = yes
+        })
+    }
+    function setSticker(on) {
+        if (!attachment) return
+        var list = attachments.slice()
+        list[0] = { path: list[0].path, photo: list[0].photo, name: list[0].name, video: list[0].video,
+                    sticker: on }
+        attachments = list
+    }
+
     function attach(path, photo, name, video) {
         attachAll([{ path: path, photo: photo, name: name, video: video === true }])
     }
@@ -1346,10 +1371,12 @@ Page {
         var shown = page.inputField.text
         var caption = encodeMentions(shown.trim())
         var queue = sendQueue.slice()
+        // Only offered for one picture, and only while it is.
+        var sticker = attachments.length === 1 && stickerOffered && attachments[0].sticker === true
         for (var i = 0; i < attachments.length; ++i) {
             var file = attachments[i]
             queue.push({ path: file.path, photo: file.photo, video: file.video, name: file.name,
-                         caption: i === 0 ? caption : "" })
+                         sticker: sticker, caption: i === 0 ? caption : "" })
             if (i === 0 && caption.length > 0) {
                 queue[queue.length - 1].shown = shown
                 queue[queue.length - 1].mentions = composeMentions
@@ -1381,7 +1408,8 @@ Page {
             return file.path
         }
         Notices.show(Errors.text(kind, message), Notice.Long, Notice.Center)
-        attachments = [{ path: file.path, photo: file.photo, name: file.name, video: file.video === true }]
+        attachments = [{ path: file.path, photo: file.photo, name: file.name, video: file.video === true,
+                         sticker: file.sticker === true }]
                       .concat(attachments)
         if (file.caption.length > 0) restoreCaption(file)
         draftSaver.restart()
@@ -1462,7 +1490,7 @@ Page {
             backend.sendVideo(identity, file.path, file.frame, file.seconds || 0, file.caption, answer,
                               file.keepMetadata === true)
         } else {
-            backend.sendFile(identity, file.path, file.photo, file.caption, answer)
+            backend.sendFile(identity, file.path, file.photo, file.caption, answer, file.sticker === true)
         }
     }
     function sendNext() {
@@ -2666,74 +2694,95 @@ Page {
                 Behavior on opacity { FadeAnimation { } }
 
                 // The picked file above the input, with a button to drop it; the input's text becomes
-                // its caption.
+                // its caption. Under a picture that can be one, "Send as sticker".
                 Item {
                     id: attachmentBar
                     y: parent.gap
                     width: parent.width
-                    height: page.attachment ? Theme.itemSizeMedium : 0
+                    height: page.attachment ? attachmentRow.height + (stickerSwitch.visible ? stickerSwitch.height : 0) : 0
                     visible: height > 0
 
-                    // The picked files' thumbnails (a file's: the attach icon), side by side.
-                    SilicaListView {
-                        id: attachmentPreview
-                        x: Theme.horizontalPageMargin
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: count > 1 ? dropAttachment.x - x - Theme.paddingMedium : Theme.itemSizeSmall
-                        height: Theme.itemSizeSmall
-                        orientation: ListView.Horizontal
-                        spacing: Theme.paddingSmall
-                        clip: true
-                        model: page.attachments
-                        delegate: Image {
-                            width: Theme.itemSizeSmall
-                            height: Theme.itemSizeSmall
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                            sourceSize.width: width
-                            sourceSize.height: height
-                            source: modelData.photo ? Fmt.fileUrl(modelData.path)
-                                  : modelData.video ? "image://nemoThumbnail/" + modelData.path
-                                  : "image://theme/icon-m-attach?" + Theme.highlightColor
-                            // Show the photo the way it will be sent (EXIF rotation applied).
-                            autoTransform: true
+                    Item {
+                        id: attachmentRow
+                        width: parent.width
+                        height: Theme.itemSizeMedium
 
-                            // A photo is cut and turned before sending by tapping it, as the
-                            // Android app's editor is opened from its preview.
-                            MouseArea {
-                                anchors.fill: parent
-                                enabled: modelData.photo === true && page.editsRunning === 0
-                                onClicked: page.editAttachment(index)
+                        // The picked files' thumbnails (a file's: the attach icon), side by side.
+                        SilicaListView {
+                            id: attachmentPreview
+                            x: Theme.horizontalPageMargin
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: count > 1 ? dropAttachment.x - x - Theme.paddingMedium : Theme.itemSizeSmall
+                            height: Theme.itemSizeSmall
+                            orientation: ListView.Horizontal
+                            spacing: Theme.paddingSmall
+                            clip: true
+                            model: page.attachments
+                            delegate: Image {
+                                width: Theme.itemSizeSmall
+                                height: Theme.itemSizeSmall
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                sourceSize.width: width
+                                sourceSize.height: height
+                                source: modelData.photo ? Fmt.fileUrl(modelData.path)
+                                      : modelData.video ? "image://nemoThumbnail/" + modelData.path
+                                      : "image://theme/icon-m-attach?" + Theme.highlightColor
+                                // Show the photo the way it will be sent (EXIF rotation applied).
+                                autoTransform: true
+
+                                // A photo is cut and turned before sending by tapping it, as the
+                                // Android app's editor is opened from its preview.
+                                MouseArea {
+                                    anchors.fill: parent
+                                    enabled: modelData.photo === true && page.editsRunning === 0
+                                    onClicked: page.editAttachment(index)
+                                }
                             }
                         }
-                    }
-                    BusyIndicator {
-                        anchors.centerIn: attachmentPreview
-                        size: BusyIndicatorSize.Small
-                        running: page.editsRunning > 0
-                    }
-                    Label {
-                        visible: page.attachments.length === 1
-                        anchors {
-                            left: attachmentPreview.right
-                            leftMargin: Theme.paddingMedium
-                            right: dropAttachment.left
-                            verticalCenter: parent.verticalCenter
+                        BusyIndicator {
+                            anchors.centerIn: attachmentPreview
+                            size: BusyIndicatorSize.Small
+                            running: page.editsRunning > 0
                         }
-                        text: page.attachment ? page.attachment.name : ""
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.highlightColor
-                        truncationMode: TruncationMode.Fade
-                    }
-                    IconButton {
-                        id: dropAttachment
-                        anchors {
-                            right: parent.right
-                            rightMargin: Theme.horizontalPageMargin - Theme.paddingMedium
-                            verticalCenter: parent.verticalCenter
+                        Label {
+                            visible: page.attachments.length === 1
+                            anchors {
+                                left: attachmentPreview.right
+                                leftMargin: Theme.paddingMedium
+                                right: dropAttachment.left
+                                verticalCenter: parent.verticalCenter
+                            }
+                            text: page.attachment ? page.attachment.name : ""
+                            font.pixelSize: Theme.fontSizeSmall
+                            color: Theme.highlightColor
+                            truncationMode: TruncationMode.Fade
                         }
-                        icon.source: "image://theme/icon-m-clear"
-                        onClicked: page.dropAttachments()
+                        IconButton {
+                            id: dropAttachment
+                            anchors {
+                                right: parent.right
+                                rightMargin: Theme.horizontalPageMargin - Theme.paddingMedium
+                                verticalCenter: parent.verticalCenter
+                            }
+                            icon.source: "image://theme/icon-m-clear"
+                            onClicked: page.dropAttachments()
+                        }
+                    }
+
+                    // Android's stickers: a transparent picture shown without a bubble (issue #38).
+                    TextSwitch {
+                        id: stickerSwitch
+                        y: attachmentRow.height
+                        width: parent.width
+                        visible: page.stickerOffered && page.attachments.length === 1
+                        automaticCheck: false
+                        checked: page.attachment !== null && page.attachment.sticker === true
+                        //% "Send as sticker"
+                        text: qsTrId("threesea-la-send-as-sticker")
+                        //% "Keeps its transparency and arrives as a sticker"
+                        description: qsTrId("threesea-la-send-as-sticker-hint")
+                        onClicked: page.setSticker(!checked)
                     }
                 }
 

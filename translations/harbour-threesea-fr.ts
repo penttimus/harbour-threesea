@@ -471,6 +471,14 @@
             <source>Deleting</source>
             <translation>Suppression</translation>
         </message>
+        <message id="threesea-la-send-as-sticker">
+            <source>Send as sticker</source>
+            <translation>Envoyer comme autocollant</translation>
+        </message>
+        <message id="threesea-la-send-as-sticker-hint">
+            <source>Keeps its transparency and arrives as a sticker</source>
+            <translation>Garde sa transparence et arrive comme autocollant</translation>
+        </message>
         <message id="threesea-la-editing-message">
             <source>Editing message</source>
             <translation>Modification du message</translation>

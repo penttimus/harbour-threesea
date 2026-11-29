@@ -2332,6 +2332,12 @@ FI = {
     "threesea-la-edit-photo-failed":
         ("The photo could not be edited.",
          "Kuvaa ei voitu muokata."),
+    "threesea-la-send-as-sticker":
+        ("Send as sticker",
+         "Lähetä tarrana"),
+    "threesea-la-send-as-sticker-hint":
+        ("Keeps its transparency and arrives as a sticker",
+         "Säilyttää läpinäkyvyytensä ja saapuu tarrana"),
     "threesea-la-license-notification":
         ("Threesea is offline",
          "Threesea on offline-tilassa"),

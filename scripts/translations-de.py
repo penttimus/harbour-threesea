@@ -2335,6 +2335,12 @@ DE = {
     "threesea-la-edit-photo-failed":
         ("The photo could not be edited.",
          "Das Foto konnte nicht bearbeitet werden."),
+    "threesea-la-send-as-sticker":
+        ("Send as sticker",
+         "Als Sticker senden"),
+    "threesea-la-send-as-sticker-hint":
+        ("Keeps its transparency and arrives as a sticker",
+         "Behält seine Transparenz und kommt als Sticker an"),
     "threesea-la-license-notification":
         ("Threesea is offline",
          "Threesea ist offline"),

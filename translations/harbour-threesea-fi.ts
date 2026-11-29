@@ -471,6 +471,14 @@
             <source>Deleting</source>
             <translation>Poistetaan</translation>
         </message>
+        <message id="threesea-la-send-as-sticker">
+            <source>Send as sticker</source>
+            <translation>Lähetä tarrana</translation>
+        </message>
+        <message id="threesea-la-send-as-sticker-hint">
+            <source>Keeps its transparency and arrives as a sticker</source>
+            <translation>Säilyttää läpinäkyvyytensä ja saapuu tarrana</translation>
+        </message>
         <message id="threesea-la-editing-message">
             <source>Editing message</source>
             <translation>Muokataan viestiä</translation>

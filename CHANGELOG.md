@@ -5,6 +5,15 @@ All notable changes. Versions follow `MAJOR.MINOR.PATCH`; each release is built 
 
 ## [Unreleased]
 
+Added:
+
+- "Send as sticker" for a picked PNG or WebP picture with transparent pixels: it goes out as a
+  sticker, as Threema for Android sends one from the keyboard, so the other side shows it
+  without a bubble. Like a photo it is made anew without what its file says about itself, but
+  always as a PNG with its transparency, and its thumbnail too; a forwarded sticker stays one.
+  Animated pictures aren't offered, by [penttimus](https://github.com/penttimus), suggested by
+  [jmpx448](https://github.com/jmpx448) ([#38](https://github.com/penttimus/harbour-threesea/issues/38)).
+
 ## [0.4.0] - 2026-11-19
 
 A new icon and a cover that lists who is waiting, notifications for reactions, and what Threema

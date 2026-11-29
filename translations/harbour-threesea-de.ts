@@ -471,6 +471,14 @@
             <source>Deleting</source>
             <translation>Wird gelöscht</translation>
         </message>
+        <message id="threesea-la-send-as-sticker">
+            <source>Send as sticker</source>
+            <translation>Als Sticker senden</translation>
+        </message>
+        <message id="threesea-la-send-as-sticker-hint">
+            <source>Keeps its transparency and arrives as a sticker</source>
+            <translation>Behält seine Transparenz und kommt als Sticker an</translation>
+        </message>
         <message id="threesea-la-editing-message">
             <source>Editing message</source>
             <translation>Nachricht bearbeiten</translation>

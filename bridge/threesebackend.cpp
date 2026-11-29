@@ -729,7 +729,7 @@ void ThreeseBackend::onCoreMessage(void *userData, const char *json)
 }
 
 void ThreeseBackend::sendFile(const QString &identity, const QString &path, bool asPhoto, const QString &caption,
-                              const QJSValue &callback)
+                              const QJSValue &callback, bool asSticker)
 {
     const quint64 id = m_nextId++;
     if (m_core || m_ending) {
@@ -750,13 +750,30 @@ void ThreeseBackend::sendFile(const QString &identity, const QString &path, bool
     request.insert(QStringLiteral("cmd"), QStringLiteral("sendFile"));
     request.insert(QStringLiteral("identity"), identity);
     request.insert(QStringLiteral("caption"), caption);
-    request.insert(QStringLiteral("rendering"), asPhoto ? QStringLiteral("media") : QStringLiteral("file"));
+    request.insert(QStringLiteral("rendering"), !asPhoto ? QStringLiteral("file")
+                                                : asSticker ? QStringLiteral("sticker")
+                                                            : QStringLiteral("media"));
     m_filesPreparing.insert(id, identity);
     auto *preparer = new FilePreparer(localPath, request);
     connect(preparer, &FilePreparer::prepared, this, &ThreeseBackend::filePrepared, Qt::QueuedConnection);
     QThreadPool::globalInstance()->start(preparer);
 }
 
+void ThreeseBackend::checkSticker(const QString &path, const QJSValue &callback)
+{
+    const QString localPath = path.startsWith(QLatin1String("file://")) ? QUrl(path).toLocalFile() : path;
+    const quint64 id = m_nextId++;
+    m_keyWork.insert(id, [callback](const QByteArray &result) {
+        if (callback.isCallable()) {
+            QJSValue(callback).call(QJSValueList() << QJSValue(result == QByteArrayLiteral("1")));
+        }
+    });
+    // It reads and decodes the picture: not on the GUI thread.
+    QThreadPool::globalInstance()->start(new Task([this, id, localPath]() {
+        const bool sticker = threesea_sticker_candidate(QFile::encodeName(localPath).constData());
+        emit keyWorkDone(id, sticker ? QByteArrayLiteral("1") : QByteArrayLiteral("0"));
+    }));
+}
 
 QString ThreeseBackend::sharedFileKind(const QString &path) const
 {

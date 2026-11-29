@@ -2338,6 +2338,12 @@ FR = {
     "threesea-la-edit-photo-failed":
         ("The photo could not be edited.",
          "La photo n’a pas pu être modifiée."),
+    "threesea-la-send-as-sticker":
+        ("Send as sticker",
+         "Envoyer comme autocollant"),
+    "threesea-la-send-as-sticker-hint":
+        ("Keeps its transparency and arrives as a sticker",
+         "Garde sa transparence et arrive comme autocollant"),
     "threesea-la-license-notification":
         ("Threesea is offline",
          "Threesea est hors ligne"),

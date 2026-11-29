@@ -373,8 +373,13 @@ public:
     // Closing the window doesn't end the process while this is on: what SendInTurn.qml has yet to
     // send is in no list the end could tell about.
     Q_INVOKABLE void setSendingInTurn(bool sending);
+    // `asSticker` (with `asPhoto`): the picture goes as a sticker, shown without a bubble.
     Q_INVOKABLE void sendFile(const QString &identity, const QString &path, bool asPhoto,
-                              const QString &caption, const QJSValue &callback = QJSValue());
+                              const QString &caption, const QJSValue &callback = QJSValue(),
+                              bool asSticker = false);
+    // Whether the picture at `path` may go as a sticker (one still PNG or WebP with transparent
+    // pixels; the core decides): `callback(bool)`, after a worker thread's look at the file.
+    Q_INVOKABLE void checkSticker(const QString &path, const QJSValue &callback);
     // Send the voice recorder's finished recording (AAC, or PCM that the core encodes as Opus).
     Q_INVOKABLE void sendVoice(const QString &identity, int durationMs, const QJSValue &callback = QJSValue());
     // Notification tones (device-local, file paths): the system's tones as [{path, title}];

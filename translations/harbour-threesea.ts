@@ -471,6 +471,14 @@
             <source>Deleting</source>
             <translation type="unfinished" />
         </message>
+        <message id="threesea-la-send-as-sticker">
+            <source>Send as sticker</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-send-as-sticker-hint">
+            <source>Keeps its transparency and arrives as a sticker</source>
+            <translation type="unfinished" />
+        </message>
         <message id="threesea-la-editing-message">
             <source>Editing message</source>
             <translation type="unfinished" />
