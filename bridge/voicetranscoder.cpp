@@ -25,6 +25,13 @@ const gsize ChunkBytes = 4096 * 2;
 const qint64 MaxM4aBytes = 32 * 1024 * 1024;
 // How often the bus, the clock and the progress are looked at.
 const GstClockTime PollInterval = 100 * GST_MSECOND;
+// For an encoder that drops what it still holds at the end (Options::frameSamples): this many
+// buffers' worth of silence behind the recording (170 ms at 1024 samples), so that the recording's
+// last buffers come out while more input still follows; of them, the end waits for this many
+// (an AAC encoder is two or so behind its input), or for the recording's own and a pause.
+const int PadFrames = 8;
+const int LagFrames = 3;
+const gint64 QuietUs = 700 * 1000;
 
 // The copy of the recording GStreamer reads: wiped when its last buffer goes.
 struct Wiped
@@ -174,6 +181,8 @@ VoiceTranscoder::Options VoiceTranscoder::droid()
     options.elements = QStringList { QStringLiteral("appsrc"), QStringLiteral("droidaenc"), QStringLiteral("aacparse"),
                                      QStringLiteral("mp4mux"), QStringLiteral("fdsink") };
     options.label = QStringLiteral("AAC through GStreamer (droidaenc)");
+    // One AAC frame a buffer (gst-droid's own assumption, gstdroidaenc.c).
+    options.frameSamples = 1024;
     return options;
 }
 
@@ -351,17 +360,21 @@ QByteArray VoiceTranscoder::toM4a(const QByteArray &pcm, const Options &options,
                       &onEncoded, progress, &freeProgress);
 
     QString why;
+    // The end of the audio has been announced to the pipeline.
+    bool ended = false;
     if (gst_element_set_state(pipeline, GST_STATE_PLAYING) == GST_STATE_CHANGE_FAILURE) {
         why = QStringLiteral("the pipeline does not start");
     } else {
-        // Our copy, wiped when GStreamer lets go of its last part (which it reads, never writes).
-        guint8 *copy = static_cast<guint8 *>(g_malloc(size));
+        // Our copy, wiped when GStreamer lets go of its last part (which it reads, never writes),
+        // with the silence behind it for an encoder that needs it.
+        const gsize padded = size + static_cast<gsize>(PadFrames) * static_cast<gsize>(options.frameSamples) * 2;
+        guint8 *copy = static_cast<guint8 *>(g_malloc0(padded));
         std::memcpy(copy, pcm.constData(), size);
-        GstBuffer *whole = gst_buffer_new_wrapped_full(GST_MEMORY_FLAG_READONLY, copy, size, 0, size,
-                                                       new Wiped { copy, size }, &wipeAndFree);
+        GstBuffer *whole = gst_buffer_new_wrapped_full(GST_MEMORY_FLAG_READONLY, copy, padded, 0, padded,
+                                                       new Wiped { copy, padded }, &wipeAndFree);
         GstFlowReturn flow = GST_FLOW_OK;
-        for (gsize offset = 0; offset < size && flow == GST_FLOW_OK; offset += ChunkBytes) {
-            const gsize length = qMin(ChunkBytes, size - offset);
+        for (gsize offset = 0; offset < padded && flow == GST_FLOW_OK; offset += ChunkBytes) {
+            const gsize length = qMin(ChunkBytes, padded - offset);
             GstBuffer *chunk = gst_buffer_copy_region(whole, GST_BUFFER_COPY_MEMORY, offset, length);
             const guint64 first = offset / 2;
             const guint64 end = (offset + length) / 2;
@@ -372,10 +385,11 @@ QByteArray VoiceTranscoder::toM4a(const QByteArray &pcm, const Options &options,
             flow = gst_app_src_push_buffer(GST_APP_SRC(src), chunk); // takes the chunk
         }
         gst_buffer_unref(whole);
-        if (flow == GST_FLOW_OK) {
-            gst_app_src_end_of_stream(GST_APP_SRC(src));
-        } else {
+        if (flow != GST_FLOW_OK) {
             why = QStringLiteral("the pipeline took no audio");
+        } else if (options.frameSamples <= 0) {
+            gst_app_src_end_of_stream(GST_APP_SRC(src));
+            ended = true;
         }
     }
 
@@ -403,6 +417,17 @@ QByteArray VoiceTranscoder::toM4a(const QByteArray &pcm, const Options &options,
                 continue;
             }
             const gint64 now = g_get_monotonic_time();
+            if (!ended) {
+                // The recording's own buffers and the encoder's lag are out, or the recording's
+                // are and nothing more comes: what is still inside is silence, and may go.
+                const quint64 frame = static_cast<quint64>(options.frameSamples);
+                const quint64 own = (static_cast<quint64>(size / 2) + frame - 1) / frame;
+                const quint64 out = progress->buffers.load();
+                if (out >= own + LagFrames || (out >= own && now - progress->last.load() > QuietUs)) {
+                    gst_app_src_end_of_stream(GST_APP_SRC(src));
+                    ended = true;
+                }
+            }
             if (givingUp.load()) {
                 why = QStringLiteral("the app ends");
             } else if (now - progress->last.load() > static_cast<gint64>(options.stallMs) * 1000) {
@@ -464,6 +489,8 @@ void VoiceEncoder::run()
             // Exact, from what was recorded (the recorder's clock only nearly is).
             request.insert(QStringLiteral("duration"),
                            static_cast<double>(m_pcm.size() / 2) / VoiceTranscoder::SampleRate);
+            // log-ok: counts only
+            qInfo() << "voice message: AAC," << encoded << "in a file of" << m4a.size() << "bytes";
             emit prepared(request, m4a, QByteArray(), QString());
             m_pcm.fill('\0');
             m_pcm.clear();

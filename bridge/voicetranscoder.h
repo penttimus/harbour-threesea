@@ -39,6 +39,12 @@ public:
         int stallMs = 10000;
         // The longest it may take: this, and half the recording's length.
         int extraMs = 30000;
+        // An encoder that throws away what it has not yet given out when its input ends (Android's
+        // MediaCodecSource behind droidaenc does: made for recorders, which stop). With the
+        // samples it takes for one buffer of output set here, some silence is added behind the
+        // recording and the end is only announced once the recording itself has come out. 0: the
+        // end follows the audio at once, as for any encoder that finishes what it was given.
+        int frameSamples = 0;
     };
 
     static const int SampleRate = 48000;

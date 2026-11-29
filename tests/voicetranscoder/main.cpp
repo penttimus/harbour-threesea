@@ -176,6 +176,21 @@ int main(int argc, char **argv)
             check(m4a.size() < pcm.size() / 4, "encoding: compressed");
         }
         {
+            // As for droidaenc: the end is held back until the recording has come out (opusenc
+            // makes a buffer of 960 samples).
+            VoiceTranscoder::Options held = opus();
+            held.frameSamples = 960;
+            QString why;
+            QString produced;
+            const QByteArray m4a = VoiceTranscoder::toM4a(pcm, held, &why, &produced);
+            if (m4a.isEmpty()) {
+                std::printf("held end failed: %s\n", why.toUtf8().constData());
+            }
+            check(VoiceTranscoder::isM4a(m4a), "held end: a complete MP4");
+            const int buffers = produced.section(QLatin1Char(' '), 0, 0).toInt();
+            check(buffers >= (pcm.size() / 2 + 959) / 960, "held end: all of the recording came out");
+        }
+        {
             const Prepared prepared = runEncoder(pcm, opus());
             check(prepared.count == 1 && VoiceTranscoder::isM4a(prepared.data), "encoder: hands on the MP4");
             check(!prepared.request.contains(QStringLiteral("encode"))
