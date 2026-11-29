@@ -514,6 +514,15 @@ bridge like a photo (so its text chunks and EXIF go too); the core names it `ima
     (droidmediacodec.cpp:498–500): AAC-LC. Not a property of the element.
   - Property `target-bitrate` (int, default 128000; aenc.c:48, 654–658), passed as the encoder's
     `bitrate` (aenc.c:114 → droidmediacodec.cpp:512–513), Android's bit/s: 32000 for 32 kbit/s.
+  - The end of the input throws away what was not yet read: droidmedia puts Android's
+    `MediaCodecSource` behind the element, and when its input ends it releases every output
+    buffer still queued and the encoder (`MediaCodecSource::signalEOS`, frameworks/av
+    `media/libstagefright/MediaCodecSource.cpp`, read at android13-release). A recorder loses its
+    last frames; a finished recording pushed in at once and ended lost everything (first phone,
+    2026-11-29: "0 buffers" for 6.5 s, an MP4 with an empty `mdat`). So we put 8 frames of
+    silence behind the recording and announce the end only when the recording's own frames and
+    3 more are out, or its own and then nothing for 700 ms (`Options::frameSamples`, 1024). On
+    that phone: 228 buffers, 19 457 bytes for 4.9 s, 32 kbit/s as asked.
   - Timestamps come from the buffers' PTS (µs to the codec; a missing PTS is replaced by the
     clock, aenc.c:523–534), so ours carry PTS and duration. One input buffer may be up to a
     second of audio (`max_input_size`, aenc.c:115); ours are 4096 samples.

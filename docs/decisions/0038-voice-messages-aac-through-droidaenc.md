@@ -49,6 +49,10 @@ Left open (the maintainer has not decided): MP3 through LAME, now patent-free an
   but not cleared, as for the call engines' DTLS keys (ADR 0012). A codec that hangs is torn down
   on a thread of its own (stopping it may hang too); then its pipeline, and the memfd it may
   still write to, can stay in memory until the process ends.
+- The encoder drops what it has not given out when its input ends (Android's `MediaCodecSource`,
+  made for recorders; docs/protocol-notes.md), so the recording gets 170 ms of silence behind it
+  and its end is announced only once the recording itself has come out: the sent audio can be
+  that much longer than what was recorded. Seen and fixed on the first phone (2026-11-29).
 - The file carries mp4mux's minimum: `ftyp`, the creation and modification times (the moment of
   sending, which the message says anyway), the handler name `SoundHandler`, empty `udta` boxes.
   No tags: tag events are dropped before the muxer.
