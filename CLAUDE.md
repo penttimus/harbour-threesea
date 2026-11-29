@@ -240,14 +240,16 @@ Rules:
    copies of it are freed but not cleared; decrypted media pass through the UI's readers in
    memory only (wiped buffers). Share (ADR 0031; user decision 2026-11-06: what is
    shared goes unencrypted to the other app anyway): on the user's word, the core writes a
-   decrypted copy of the chosen files into a tmpfs folder (the system's temporary folder or
-   `/dev/shm`, never the flash), owner only, private chats' files as `file.<ext>`, all copies
+   decrypted copy of the chosen files into a tmpfs folder (`/dev/shm`, the system's temporary
+   folder only without it; never the flash), owner only, private chats' files as `file.<ext>`, all copies
    within one maximum-size file; it goes 10 minutes later by the wall clock (sleep counted;
    checked every 30 s awake, on wake-up and when the app comes to the front), and at once when a
    chat is marked private (here or on a linked device), at "Delete ID and data", at the end of the
    process and when the app starts again, not at the lock. Its limits: until that deadline the
-   user's other apps can read it, since Sailjail gives no private `/tmp`; after a crash or kill
-   it stays until the app starts again or the device restarts.
+   user's other apps can read it: `/dev/shm` is the same inside Sailjail and outside (the
+   sandbox's `/tmp` is the system's on Sailfish OS 5.1 and its own on 5.2, where nothing outside
+   found a file there; issue #39, 2026-11-29); after a crash or kill it stays until the app
+   starts again or the device restarts.
    Pictures for a watch (Settings → Notifications, off by default; ADR 0037; user decision
    2026-11-29, issue #39): with it and the notification previews on, the core writes the
    thumbnail of a received image message, decrypted, into the same tmpfs folder as Share,

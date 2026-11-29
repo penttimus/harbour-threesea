@@ -1462,8 +1462,8 @@ Needs a watch paired through Amazfish. Settings → Notifications → "Pictures 
 
 1. Have someone send a photo while the app is in the background.
    - Expect: the phone's notification looks as before; on the watch, opening it shows the
-     picture (Amazfish sends it then, some 15–20 s). `ls -l /tmp` (or `/dev/shm` if that is the
-     folder) shows one `threesea-picture-<random>.jpg`, `-rw-------`, owned by the user.
+     picture (Amazfish sends it then, some 15–20 s). `ls -l /dev/shm` shows one
+     `threesea-picture-<random>.jpg`, `-rw-------`, owned by the user.
    - If the watch shows nothing: whether Amazfish, outside the sandbox, sees the file at all
      (compare `ls` in a terminal with what the app wrote), and whether it wants `file://`.
 2. Then a text in the same chat; open the chat; dismiss a picture's notification; mark a chat

@@ -1385,24 +1385,48 @@ thread_local! {
         const { std::cell::RefCell::new(None) };
 }
 
-/// Where copies for sharing go ([`memory_backed_folder`]), and the notifications' pictures
-/// (`app_notification_pictures`).
+/// Where copies for sharing go ([`memory_backed_folders`]), and the notifications' pictures
+/// (`app_notification_pictures`): the first of the folders kept in memory.
 pub(crate) fn share_folder() -> Option<PathBuf> {
-    #[cfg(test)]
-    return SHARE_FOLDER_FOR_TESTS.with(|folder| folder.borrow().clone());
-    #[cfg(not(test))]
-    memory_backed_folder()
+    share_folders().into_iter().next()
 }
 
-/// The folder for what goes out to other apps by Share: one kept in memory, so that nothing of it
-/// reaches the flash and it is gone at the latest when the device restarts. The system's temporary
-/// folder or else `/dev/shm`, which the share dialog, outside of the app's sandbox, can read too.
+/// Every folder copies may be in, also those of an earlier version or start: for clearing up.
+pub(crate) fn share_folders() -> Vec<PathBuf> {
+    #[cfg(test)]
+    return SHARE_FOLDER_FOR_TESTS.with(|folder| folder.borrow().clone().into_iter().collect());
+    #[cfg(not(test))]
+    memory_backed_folders()
+}
+
+/// The folders for what goes out to other apps (Share, a notification's picture for a watch):
+/// kept in memory, so that nothing of it reaches the flash and it is gone at the latest when the
+/// device restarts. `/dev/shm` first: other apps see the same one, inside Sailjail and outside.
+/// The system's temporary folder only without it: on Sailfish OS 5.2 the sandbox has a `/tmp` of
+/// its own (seen on a Jolla Phone 2026, issue #39), so nothing outside finds a file there, while
+/// on 5.1 (the emulator) it is the system's.
 #[cfg_attr(test, allow(dead_code))]
-fn memory_backed_folder() -> Option<PathBuf> {
-    let mounts = std::fs::read_to_string("/proc/self/mountinfo").ok()?;
-    [std::env::temp_dir(), PathBuf::from("/dev/shm")]
-        .into_iter()
-        .find(|folder| folder.is_dir() && is_memory_backed(&mounts, folder))
+fn memory_backed_folders() -> Vec<PathBuf> {
+    let Ok(mounts) = std::fs::read_to_string("/proc/self/mountinfo") else {
+        return Vec::new();
+    };
+    memory_backed_of(
+        &mounts,
+        [PathBuf::from("/dev/shm"), std::env::temp_dir()]
+            .into_iter()
+            .filter(|folder| folder.is_dir()),
+    )
+}
+
+/// Those of `candidates` that are kept in memory by `mounts`, in their order, each once.
+fn memory_backed_of(mounts: &str, candidates: impl Iterator<Item = PathBuf>) -> Vec<PathBuf> {
+    let mut folders: Vec<PathBuf> = Vec::new();
+    for folder in candidates {
+        if is_memory_backed(mounts, &folder) && !folders.contains(&folder) {
+            folders.push(folder);
+        }
+    }
+    folders
 }
 
 /// Whether the filesystem `folder` is on, by the lines of `/proc/self/mountinfo`, keeps its files
@@ -1602,10 +1626,9 @@ fn shared_size_in(directory: &Path) -> u64 {
 /// Everything still there for sharing, also from before a restart: at the start, at the end of
 /// the process, when a chat is marked private and when the data are deleted.
 pub(crate) fn remove_shared_files() {
-    let Some(directory) = share_folder() else {
-        return;
-    };
-    remove_shared_files_in(&directory);
+    for directory in share_folders() {
+        remove_shared_files_in(&directory);
+    }
 }
 
 fn remove_shared_files_in(directory: &Path) {
@@ -1629,7 +1652,9 @@ pub(crate) fn keep_sweeping(running: &Rc<Cell<bool>>) {
         loop {
             tokio::time::sleep(SHARED_FILES_SWEEP_EVERY).await;
             sweep_shared_files();
-            let left = share_folder().is_some_and(|folder| !shared_folders_in(&folder).is_empty());
+            let left = share_folders()
+                .iter()
+                .any(|folder| !shared_folders_in(folder).is_empty());
             if !left {
                 break;
             }
@@ -1642,10 +1667,10 @@ pub(crate) fn keep_sweeping(running: &Rc<Cell<bool>>) {
 /// the core loop doesn't): on waking and in maintenance. A deadline further away than a share is
 /// kept means the clock went back; that one goes too.
 pub(crate) fn sweep_shared_files() {
-    let Some(directory) = share_folder() else {
-        return;
-    };
-    sweep_shared_files_in(&directory, wall_clock_now());
+    let now = wall_clock_now();
+    for directory in share_folders() {
+        sweep_shared_files_in(&directory, now);
+    }
 }
 
 fn sweep_shared_files_in(directory: &Path, now: u64) {
@@ -2921,7 +2946,7 @@ impl App {
     }
 
     /// `shareFiles`: the decrypted copies for another app, on the user's word and in memory-backed
-    /// folders only ([`memory_backed_folder`]). Refused if there is no such folder here: a copy on
+    /// folders only ([`memory_backed_folders`]). Refused if there is no such folder here: a copy on
     /// the disk would stay readable in the flash after it is removed. All of them or none, within
     /// [`SHARED_FILES_LIMIT`] with those still there. A private chat's files go under a name that
     /// says nothing (`file.<ext>`): the folder can be listed by the user's other apps.
@@ -6277,6 +6302,34 @@ garbage";
             );
         }
         assert!(!is_memory_backed("", Path::new("/tmp")));
+    }
+
+    /// Issue #39: on Sailfish OS 5.2 the sandbox's `/tmp` is its own, and a watch's app found no
+    /// picture there. `/dev/shm` is the same inside and outside, so it comes first.
+    #[test]
+    fn copies_for_other_apps_go_to_dev_shm_first() {
+        let both = "\
+22 1 259:2 / / rw,relatime shared:1 - ext4 /dev/root rw
+23 22 0:20 / /tmp rw,nosuid shared:2 - tmpfs tmpfs rw
+24 22 0:21 / /dev/shm rw,nosuid shared:3 - tmpfs tmpfs rw";
+        let candidates = || [PathBuf::from("/dev/shm"), PathBuf::from("/tmp")].into_iter();
+        assert_eq!(
+            memory_backed_of(both, candidates()),
+            [PathBuf::from("/dev/shm"), PathBuf::from("/tmp")]
+        );
+        // Without a /dev/shm in memory, the temporary folder; with neither, nothing is written.
+        let only_tmp = "\
+22 1 259:2 / / rw,relatime shared:1 - ext4 /dev/root rw
+23 22 0:20 / /tmp rw,nosuid shared:2 - tmpfs tmpfs rw";
+        assert_eq!(
+            memory_backed_of(only_tmp, candidates()),
+            [PathBuf::from("/tmp")]
+        );
+        let neither = "22 1 259:2 / / rw,relatime shared:1 - ext4 /dev/root rw";
+        assert!(memory_backed_of(neither, candidates()).is_empty());
+        // A temporary folder that is /dev/shm counts once.
+        let twice = [PathBuf::from("/dev/shm"), PathBuf::from("/dev/shm")].into_iter();
+        assert_eq!(memory_backed_of(both, twice), [PathBuf::from("/dev/shm")]);
     }
 
     #[test]

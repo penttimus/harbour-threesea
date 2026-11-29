@@ -23,8 +23,14 @@ unencrypted anyway, so it is less confidential than what stays in the store.
 ## Decision
 
 - The core writes the copy, only on the user's word for those files, into a memory-backed folder:
-  the system's temporary folder or else `/dev/shm`, checked against `/proc/self/mountinfo` to be
-  tmpfs. With neither, Share of a file is refused; there is no fallback to the flash.
+  `/dev/shm`, or without it the system's temporary folder, checked against `/proc/self/mountinfo`
+  to be tmpfs. With neither, Share of a file is refused; there is no fallback to the flash.
+  (Amended 2026-11-29, issue #39: the temporary folder came first until then. On Sailfish OS 5.1,
+  the emulator, the sandbox's `/tmp` is the system's, as the context above says; on 5.2, a Jolla
+  Phone 2026, it is the sandbox's own, and an app outside found nothing there. `/dev/shm` is the
+  same on both sides in both, measured by the folders' device and inode numbers inside the
+  sandbox and outside. What is left in the other folder by an earlier version is cleared too.
+  Whether Share itself failed on 5.2 before this was not tried.)
 - A folder per share with the deadline and a random part in its name, owner only (0700, files
   0600); each file under its own name in a folder of its own. A private chat's files go as
   `file.<ext>`, so a listing names nothing of them.

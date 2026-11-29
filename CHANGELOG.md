@@ -67,6 +67,13 @@ Fixed:
   The sent audio can end with up to 170 ms of silence, which the encoder needs to give out the
   recording's end. Lite is unchanged and sends Opus, by
   [penttimus](https://github.com/penttimus).
+- What is handed to other apps as a file, the copies for Share and the pictures for a watch, is
+  written to `/dev/shm` instead of the temporary folder. On Sailfish OS 5.2 the app's sandbox has
+  a temporary folder of its own, where nothing outside finds a file: the watch got no picture.
+  `/dev/shm` is kept in memory just the same and is the same for every app. Found and measured by
+  [jmpx448](https://github.com/jmpx448)
+  ([#39](https://github.com/penttimus/harbour-threesea/issues/39)), by
+  [penttimus](https://github.com/penttimus).
 - A GIF added to the favourites from a message only showed in the emoji panel after it had been
   closed and opened again; it is there at once now, by [penttimus](https://github.com/penttimus).
 
