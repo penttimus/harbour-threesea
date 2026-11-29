@@ -1,6 +1,12 @@
 # Advisories `cargo audit` is told to pass over. Each one with its reason and with what takes it
-# out of this list again; the decision is in docs/decisions. None at the moment: RUSTSEC-2026-0459
-# went with rusqlite 0.42 (ADR 0035).
+# out of this list again; the decision is in docs/decisions.
 
 [advisories]
-ignore = []
+ignore = [
+    # curve25519-dalek 4.1.3, wrong results from the AVX-512 backend (ADR 0040). That backend is
+    # only built by a nightly compiler for x86_64 and picked on a CPU that has AVX-512; what we
+    # ship is built by the pinned stable compiler for ARM and for the emulator's i486. The fix is
+    # in 5.1.0, which needs x25519-dalek 3 and ed25519-dalek 3 in libthreema: out again with the
+    # libthreema that has them.
+    "RUSTSEC-2026-0620",
+]
