@@ -16,6 +16,19 @@ Added:
   ([#39](https://github.com/penttimus/harbour-threesea/issues/39)), by
   [penttimus](https://github.com/penttimus).
 
+- "Send as sticker" for a picked PNG or WebP picture with transparent pixels: it goes out as a
+  sticker, as Threema for Android sends one from the keyboard, so the other side shows it
+  without a bubble. Like a photo it is made anew without what its file says about itself, but
+  always as a PNG with its transparency, and its thumbnail too; a forwarded sticker stays one.
+  Animated pictures aren't offered, by [penttimus](https://github.com/penttimus), suggested by
+  [jmpx448](https://github.com/jmpx448) ([#38](https://github.com/penttimus/harbour-threesea/issues/38)).
+- Favourite stickers, in a tab of their own in the emoji panel beside the favourite GIFs and
+  kept the same way, encrypted on the phone: add a picture with a transparent background from
+  the device, or long press a sticker in a chat → "Add to favourite stickers"; a tap sends it as a
+  sticker, a long press removes it. Threema for Android has no such list; this is Threesea's own,
+  by [penttimus](https://github.com/penttimus), suggested by
+  [jmpx448](https://github.com/jmpx448) ([#38](https://github.com/penttimus/harbour-threesea/issues/38)).
+
 Fixed:
 
 - Sending a voice message showed nothing until its bubble was there, which for a long one on a

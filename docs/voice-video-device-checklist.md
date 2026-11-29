@@ -1473,3 +1473,29 @@ Needs a watch paired through Amazfish. Settings → Notifications → "Pictures 
    - Expect: no file.
 4. Kill the app (`pkill -9 harbour-threesea`) with a picture's notification shown, start it again.
    - Expect: the file is there until the start, then gone.
+
+# Added 2026-11-29 (sending stickers, issue #38)
+
+Built and tested only as far as the core goes: the bridge and the page are uncompiled and unseen.
+
+1. Pick a PNG with a transparent background from the image picker.
+   - Expect: "Send as sticker" under the picture after a moment; not for a photo, a PNG screenshot
+     (opaque), a JPEG, a GIF, an animated PNG or WebP, or two pictures at once.
+2. Send it as a sticker to Threema for Android.
+   - Expect: Android shows it without a bubble, the background see-through (its thumbnail is a
+     PNG), named `image.png`; here it shows like a photo.
+3. The same with a WebP sticker saved from a browser or another app.
+   - Expect: offered if it has transparency; it arrives as a PNG sticker.
+4. Turn the switch on, then pick another picture or edit the picture.
+   - Expect: the switch goes and comes back off for the new picture.
+5. Forward a sticker received from Android to another chat.
+   - Expect: it arrives as a sticker again, see-through on Android.
+6. The emoji panel's sticker tab (beside the GIF tab, our own icon).
+   - Expect: empty with its hint and "Add sticker"; a transparent PNG from the picker appears as a
+     tile, see-through, not cropped; an opaque photo is refused with a notice.
+7. Tap a favourite sticker.
+   - Expect: the panel closes and it goes at once, the same as with "Send as sticker" (rendering
+     sticker, PNG thumbnail); Android shows it without a bubble.
+8. Long press a received sticker → "Add to favourite stickers"; long press a tile → Remove.
+   - Expect: a notice, it appears first in the tab; the remorse, then it is gone. The GIF tab
+     is unchanged throughout, and its GIFs still play.

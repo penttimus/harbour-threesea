@@ -382,8 +382,13 @@ public:
     // Closing the window doesn't end the process while this is on: what SendInTurn.qml has yet to
     // send is in no list the end could tell about.
     Q_INVOKABLE void setSendingInTurn(bool sending);
+    // `asSticker` (with `asPhoto`): the picture goes as a sticker, shown without a bubble.
     Q_INVOKABLE void sendFile(const QString &identity, const QString &path, bool asPhoto,
-                              const QString &caption, const QJSValue &callback = QJSValue());
+                              const QString &caption, const QJSValue &callback = QJSValue(),
+                              bool asSticker = false);
+    // Whether the picture at `path` may go as a sticker (one still PNG or WebP with transparent
+    // pixels; the core decides): `callback(bool)`, after a worker thread's look at the file.
+    Q_INVOKABLE void checkSticker(const QString &path, const QJSValue &callback);
     // Send the voice recorder's finished recording (AAC, or PCM that the core encodes as Opus).
     Q_INVOKABLE void sendVoice(const QString &identity, int durationMs, const QJSValue &callback = QJSValue());
     // Notification tones (device-local, file paths): the system's tones as [{path, title}];
@@ -416,6 +421,8 @@ public:
     Q_INVOKABLE void dropHeldPicture(int held);
     // Keep a GIF from the device as a favourite (`addGifFavourite`).
     Q_INVOKABLE void addGifFavourite(const QString &path, const QJSValue &callback = QJSValue());
+    // Keep a sticker from the device (`addStickerFavourite`), made as "Send as sticker" makes it.
+    Q_INVOKABLE void addStickerFavourite(const QString &path, const QJSValue &callback = QJSValue());
     VoiceRecorder *voiceRecorder() const;
     // A stored Opus voice message as 16-bit mono 48 kHz PCM; empty if not possible. Thread-safe.
     QByteArray decodeVoice(qint64 message) const;
@@ -514,6 +521,9 @@ private:
     // (a page holding its text, a reply from a notification) would wait for ever. `id`: the
     // sources of a file command, cleaned up after the answer.
     void answerNoCore(const QJSValue &callback, quint64 id = 0);
+    // A favourite from the device, prepared by a FilePreparer as `rendering` asks.
+    void addFavourite(const QString &command, const QString &rendering, const QString &path,
+                      const QJSValue &callback);
     void stopCore();
     void requestDataRemoval(const QString &pin);
     void dataRemovalRefused(const QVariantMap &error, const QString &kind);

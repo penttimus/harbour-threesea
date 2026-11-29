@@ -19,18 +19,20 @@ MediaImageProvider::MediaImageProvider(const ThreeseBackend *backend)
 QImage MediaImageProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize)
 {
     // "<message>/<thumb|file>", optionally with "?<anything>" to force a reload.
-    // Or "group/<group key>" for a group's picture, "gif/<id>" for a favourite GIF.
+    // Or "group/<group key>" for a group's picture, "gif/<id>" / "sticker/<id>" for a favourite.
     const QString path = id.section(QLatin1Char('?'), 0, 0);
     QByteArray data;
     qint64 message = -1;
     if (path.startsWith(QLatin1String("group/"))) {
         data = m_backend->readPicture(path.mid(6));
-    } else if (path.startsWith(QLatin1String("gif/"))) {
-        // A favourite GIF's thumbnail ("gif/<id>"). Not every GIF came with one (a sender's
-        // message may have none): then its first frame.
-        data = m_backend->readPicture(QStringLiteral("gif-thumb:") + path.mid(4));
+    } else if (path.startsWith(QLatin1String("gif/")) || path.startsWith(QLatin1String("sticker/"))) {
+        // A favourite GIF's or sticker's thumbnail ("gif/<id>", "sticker/<id>"). Not every one
+        // came with one (a sender's message may have none): then the picture itself.
+        const QString kind = path.section(QLatin1Char('/'), 0, 0);
+        const QString favourite = path.section(QLatin1Char('/'), 1);
+        data = m_backend->readPicture(kind + QStringLiteral("-thumb:") + favourite);
         if (data.isEmpty()) {
-            data = m_backend->readPicture(QStringLiteral("gif:") + path.mid(4));
+            data = m_backend->readPicture(kind + QLatin1Char(':') + favourite);
         }
     } else if (path.startsWith(QLatin1String("contact/"))) {
         // A contact's picture ("contact/<ID>"), or ours ("contact/me").

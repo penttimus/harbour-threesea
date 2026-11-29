@@ -30,6 +30,7 @@ use zeroize::Zeroizing;
 use crate::{
     detached::Lane,
     directory::{self, ClientVersion, DirectoryError},
+    favourites::FavouriteKind,
     https::HttpsClient,
     store::{Store, StoreError, StoredIdentity, keys},
 };
@@ -410,7 +411,8 @@ pub enum Command {
         typing: bool,
     },
     /// Send a file. The file is attachment 0 (or read from `path` if that is empty), an
-    /// optional JPEG thumbnail attachment 1. `rendering`: `file`, `media` or `sticker`.
+    /// optional thumbnail attachment 1 (JPEG; a sticker's PNG). `rendering`: `file`, `media` or
+    /// `sticker`.
     SendFile {
         identity: String,
         #[serde(default)]
@@ -899,6 +901,29 @@ pub enum Command {
         identity: String,
         favourite: i64,
     },
+    /// Favourite stickers, like the GIFs: `{favourites: [{id, width, height}]}`, newest first.
+    StickerFavourites,
+    /// Keep a sticker: from a sticker message, or from the device (the bridge's prepared PNG and
+    /// its PNG thumbnail). Only a transparent still picture (`notSticker`). Returns
+    /// `{id, favourites}`.
+    AddStickerFavourite {
+        #[serde(default)]
+        message: Option<i64>,
+        #[serde(default)]
+        path: Option<String>,
+        #[serde(default)]
+        width: Option<u32>,
+        #[serde(default)]
+        height: Option<u32>,
+    },
+    RemoveStickerFavourite {
+        favourite: i64,
+    },
+    /// Send a favourite sticker to a chat, as a sticker.
+    SendStickerFavourite {
+        identity: String,
+        favourite: i64,
+    },
     /// Settings → Advanced, and once after setup (ADR 0014): `{available (this build can),
     /// enabled (null: not asked yet), checkedAt, current, latest: {version, url} | null}`;
     /// `latest` only if newer than this version.
@@ -1188,6 +1213,9 @@ pub enum ApiError {
     /// Only GIFs can be favourite GIFs.
     #[error("not a GIF")]
     NotGif,
+    /// Only a transparent still picture can be a favourite sticker.
+    #[error("not a sticker")]
+    NotSticker,
     /// Group calls: none running to join / the call is full / its protocol version is too new.
     #[error("no group call running")]
     GroupCallNotRunning,
@@ -1298,6 +1326,7 @@ impl ApiError {
             Self::VideoKeepsMetadata => "videoKeepsMetadata",
             Self::PictureKeepsMetadata => "pictureKeepsMetadata",
             Self::NotGif => "notGif",
+            Self::NotSticker => "notSticker",
             Self::GroupCallNotRunning => "groupCallNotRunning",
             Self::GroupCallFull => "groupCallFull",
             Self::GroupCallVersion => "groupCallVersion",
@@ -2680,7 +2709,8 @@ impl App {
             Command::WebAcceptCertificate { session } => self.web_accept_certificate(session),
             Command::WebDeclineCertificate { session } => Ok(self.web_decline_certificate(session)),
             Command::WebRemoveServer { host } => self.web_remove_server(&host),
-            Command::GifFavourites => self.gif_favourites_json(),
+            Command::GifFavourites => self.favourites_json(FavouriteKind::Gif),
+            Command::StickerFavourites => self.favourites_json(FavouriteKind::Sticker),
             Command::RecentEmoji => self.recent_emoji_json(),
             Command::UseEmoji { emoji } => self.use_emoji(&emoji),
             Command::AddGifFavourite {
@@ -2688,12 +2718,33 @@ impl App {
                 path,
                 width,
                 height,
-            } => self.add_gif_favourite(message, path.as_deref(), width, height),
-            Command::RemoveGifFavourite { favourite } => self.remove_gif_favourite(favourite),
+            } => self.add_favourite(FavouriteKind::Gif, message, path.as_deref(), width, height),
+            Command::AddStickerFavourite {
+                message,
+                path,
+                width,
+                height,
+            } => self.add_favourite(
+                FavouriteKind::Sticker,
+                message,
+                path.as_deref(),
+                width,
+                height,
+            ),
+            Command::RemoveGifFavourite { favourite } => {
+                self.remove_favourite(FavouriteKind::Gif, favourite)
+            }
+            Command::RemoveStickerFavourite { favourite } => {
+                self.remove_favourite(FavouriteKind::Sticker, favourite)
+            }
             Command::SendGifFavourite {
                 identity,
                 favourite,
-            } => Box::pin(self.send_gif_favourite(identity, favourite)).await,
+            } => Box::pin(self.send_favourite(FavouriteKind::Gif, identity, favourite)).await,
+            Command::SendStickerFavourite {
+                identity,
+                favourite,
+            } => Box::pin(self.send_favourite(FavouriteKind::Sticker, identity, favourite)).await,
             Command::UpdateSettings => self.update_settings_json(),
             Command::SetUpdateCheck { enabled } => {
                 if !self.update_check_built {

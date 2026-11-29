@@ -478,6 +478,38 @@
                 <numerusform>Lähetetään %n ääniviestiä</numerusform>
             </translation>
         </message>
+        <message id="threesea-la-send-as-sticker">
+            <source>Send as sticker</source>
+            <translation>Lähetä tarrana</translation>
+        </message>
+        <message id="threesea-la-send-as-sticker-hint">
+            <source>Keeps its transparency and arrives as a sticker</source>
+            <translation>Säilyttää läpinäkyvyytensä ja saapuu tarrana</translation>
+        </message>
+        <message id="threesea-he-add-sticker">
+            <source>Add sticker</source>
+            <translation>Lisää tarra</translation>
+        </message>
+        <message id="threesea-la-error-not-sticker">
+            <source>Only a still picture with a transparent background can be a sticker.</source>
+            <translation>Vain liikkumaton kuva, jonka tausta on läpinäkyvä, voi olla tarra.</translation>
+        </message>
+        <message id="threesea-la-no-sticker-favourites">
+            <source>No favourite stickers</source>
+            <translation>Ei tarrasuosikkeja</translation>
+        </message>
+        <message id="threesea-la-no-sticker-favourites-hint">
+            <source>Long press a sticker in a chat to add it, or add a picture with a transparent background from this device.</source>
+            <translation>Lisää tarra painamalla sitä pitkään keskustelussa tai lisää tältä laitteelta kuva, jonka tausta on läpinäkyvä.</translation>
+        </message>
+        <message id="threesea-la-sticker-favourite-added">
+            <source>Added to favourite stickers</source>
+            <translation>Lisätty tarrasuosikkeihin</translation>
+        </message>
+        <message id="threesea-me-add-sticker-favourite">
+            <source>Add to favourite stickers</source>
+            <translation>Lisää tarrasuosikkeihin</translation>
+        </message>
         <message id="threesea-la-editing-message">
             <source>Editing message</source>
             <translation>Muokataan viestiä</translation>

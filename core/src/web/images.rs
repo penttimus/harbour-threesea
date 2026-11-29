@@ -101,6 +101,16 @@ pub fn scaled_jpeg(bytes: &[u8], max: u32, quality: u8) -> Option<Vec<u8>> {
     jpeg(&fit(&decode(bytes)?, max), quality)
 }
 
+/// `bytes` within `max` px as PNG, its transparency kept (a sticker's thumbnail, as Android's).
+#[must_use]
+pub fn scaled_png(bytes: &[u8], max: u32) -> Option<Vec<u8>> {
+    let mut out = Vec::new();
+    fit(&decode(bytes)?, max)
+        .write_to(&mut Cursor::new(&mut out), ImageFormat::Png)
+        .ok()?;
+    Some(out)
+}
+
 /// A message's thumbnail for the browser: its size within 350 px and a 50 px preview.
 #[must_use]
 pub fn thumbnail_info(bytes: &[u8]) -> Option<(u32, u32, Vec<u8>)> {

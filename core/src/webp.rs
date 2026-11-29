@@ -190,6 +190,33 @@ pub fn is_animated(data: &[u8]) -> bool {
     chunks.any(|chunk| matches!(chunk, Ok((b"ANIM", _))))
 }
 
+/// Whether a WebP file is one still picture that says it has transparency, from its header alone
+/// (there is no WebP decoder here): an extended file with its alpha flag and no animation, or a
+/// lossless one whose header says its alpha is used. A plain lossy picture has none. libwebp's
+/// encoder sets either only when some pixel isn't opaque (`WebPPictureHasTransparency`).
+#[must_use]
+pub fn is_transparent_still(data: &[u8]) -> bool {
+    let Ok(mut chunks) = top_level(data) else {
+        return false;
+    };
+    match chunks.next() {
+        Some(Ok((b"VP8X", content))) => {
+            content.len() == 10
+                && content[0] & 0x10 != 0
+                && content[0] & 0x02 == 0
+                && !is_animated(data)
+        }
+        // The signature, then 14 bits each of width and height less one, then the alpha bit.
+        Some(Ok((b"VP8L", content))) => {
+            content.len() >= 5
+                && content[0] == 0x2f
+                && u32::from_le_bytes([content[1], content[2], content[3], content[4]]) & (1 << 28)
+                    != 0
+        }
+        _ => false,
+    }
+}
+
 /// WebP files for other modules' tests.
 #[cfg(test)]
 pub(crate) mod fixture {
@@ -405,6 +432,56 @@ mod tests {
             let mut data = bad.clone();
             assert_eq!(clean(&mut data), Err(NotCleanable), "{why}");
             assert_eq!(data, bad, "{why}");
+        }
+    }
+
+    #[test]
+    fn a_transparent_still_is_told_by_its_header() {
+        // 1 x 1, the alpha bit set or not.
+        let lossless = |alpha: bool| {
+            let bits: u32 = if alpha { 1 << 28 } else { 0 };
+            chunk(
+                b"VP8L",
+                &[&[0x2f][..], &bits.to_le_bytes(), b"rest"].concat(),
+            )
+        };
+        for (why, data, transparent) in [
+            (
+                "extended with alpha",
+                file(&[extended(0x10), chunk(b"ALPH", b"a"), chunk(b"VP8 ", b"one")]),
+                true,
+            ),
+            (
+                "extended without alpha",
+                file(&[extended(0x08), chunk(b"VP8 ", b"one")]),
+                false,
+            ),
+            ("lossless with alpha", file(&[lossless(true)]), true),
+            ("lossless without alpha", file(&[lossless(false)]), false),
+            ("lossy", file(&[chunk(b"VP8 ", b"one")]), false),
+            ("animated", fixture::animated(), false),
+            (
+                "animated with alpha",
+                file(&[
+                    extended(0x10 | 0x02),
+                    chunk(b"ANIM", b"loop.."),
+                    chunk(b"ANMF", &[0; FRAME_HEADER]),
+                ]),
+                false,
+            ),
+            (
+                "an animation its flags don't tell",
+                file(&[
+                    extended(0x10),
+                    chunk(b"ANIM", b"loop.."),
+                    chunk(b"ANMF", &[0; FRAME_HEADER]),
+                ]),
+                false,
+            ),
+            ("cut off", file(&[lossless(true)])[..16].to_vec(), false),
+            ("no WebP", b"RIFF....AVI LIST".to_vec(), false),
+        ] {
+            assert_eq!(is_transparent_still(&data), transparent, "{why}");
         }
     }
 }

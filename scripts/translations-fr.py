@@ -2342,6 +2342,30 @@ FR = {
     "threesea-la-edit-photo-failed":
         ("The photo could not be edited.",
          "La photo n’a pas pu être modifiée."),
+    "threesea-la-send-as-sticker":
+        ("Send as sticker",
+         "Envoyer comme autocollant"),
+    "threesea-la-send-as-sticker-hint":
+        ("Keeps its transparency and arrives as a sticker",
+         "Garde sa transparence et arrive comme autocollant"),
+    "threesea-he-add-sticker":
+        ("Add sticker",
+         "Ajouter un autocollant"),
+    "threesea-la-error-not-sticker":
+        ("Only a still picture with a transparent background can be a sticker.",
+         "Seule une image fixe à fond transparent peut être un autocollant."),
+    "threesea-la-no-sticker-favourites":
+        ("No favourite stickers",
+         "Aucun autocollant favori"),
+    "threesea-la-no-sticker-favourites-hint":
+        ("Long press a sticker in a chat to add it, or add a picture with a transparent background from this device.",
+         "Appui long sur un autocollant dans une discussion pour l’ajouter, ou ajoutez depuis cet appareil une image à fond transparent."),
+    "threesea-la-sticker-favourite-added":
+        ("Added to favourite stickers",
+         "Ajouté aux autocollants favoris"),
+    "threesea-me-add-sticker-favourite":
+        ("Add to favourite stickers",
+         "Ajouter aux autocollants favoris"),
     "threesea-la-license-notification":
         ("Threesea is offline",
          "Threesea est hors ligne"),

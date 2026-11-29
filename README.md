@@ -87,7 +87,7 @@ Install one of the two ([why](docs/decisions/0014-lite-full-github-updates.md)).
 
 - **Chats**: 1:1 with Perfect Forward Secrecy, groups, distribution lists, mentions, receipts,
   typing, quotes, reactions, edit, delete, polls, text formatting, emoji with search
-- **Media**: photos (crop, rotate, draw), videos, files, voice messages, GIFs, locations
+- **Media**: photos (crop, rotate, draw), videos, files, voice messages, GIFs, stickers, locations
 - **Calls**: 1:1 and group, audio and video *(Full)*
 - **Devices**: Threema for Desktop (multi-device), Threema Web
 - **Your ID**: license check, new ID, ID backup (text or QR), Threema Safe, Android data backups

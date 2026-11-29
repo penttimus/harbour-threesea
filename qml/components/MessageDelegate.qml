@@ -72,6 +72,7 @@ ListItem {
     signal saveRequested()
     signal drawRequested()
     signal gifFavouriteRequested()
+    signal stickerFavouriteRequested()
     signal forwardRequested()
     signal starToggled()
     signal detailsRequested()
@@ -295,6 +296,15 @@ ListItem {
                 visible: item.isFile && model.body.fileState === 2
                          && String(model.body.mediaType).toLowerCase() === "image/gif"
                 onClicked: item.gifFavouriteRequested()
+            }
+            MenuItem {
+                //% "Add to favourite stickers"
+                text: qsTrId("threesea-me-add-sticker-favourite")
+                // Only still pictures are kept as stickers (the core checks).
+                visible: item.isFile && model.body.fileState === 2 && model.body.rendering === "sticker"
+                         && Fmt.isPicture(model.body.mediaType)
+                         && String(model.body.mediaType).toLowerCase() !== "image/gif"
+                onClicked: item.stickerFavouriteRequested()
             }
             MenuItem {
                 //% "Close poll"

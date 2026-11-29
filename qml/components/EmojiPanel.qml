@@ -10,8 +10,8 @@ import "Format.js" as Fmt
 
 // Threema's emoji picker in place of the keyboard (Android's EmojiPicker), looking like the
 // keyboard: its tinted background and top line, tabs as keys. Tabs: search, recently used,
-// Threema's categories, the favourite GIFs; backspace at the right (repeats while held). Long press
-// an emoji for its skin tones (a context menu, like a bubble's reactions). Threema's pictures always
+// Threema's categories, the favourite GIFs and stickers (ours: Android has neither); backspace at
+// the right (repeats while held). Long press an emoji for its skin tones (a context menu, like a bubble's reactions). Threema's pictures always
 // (the "emoji style" setting is about how text is drawn; the picker shows Threema's collection).
 // Searching needs the keyboard: the panel then shrinks to the search field and a few results above
 // it (`searchHeight`), like Android's.
@@ -21,6 +21,7 @@ Item {
     signal emojiPicked(string emoji)
     signal backspace()
     signal gifPicked(var id)
+    signal stickerPicked(var id)
     // Swiped down at the top of its content, like the keyboard (the chat closes the panel).
     signal closeRequested()
 
@@ -40,12 +41,18 @@ Item {
     // Picking a reaction (a bubble's menu → more emoji): emoji only, no GIF tab, no backspace.
     property bool reactionMode: false
 
-    // -1: recently used, 0..8: the categories, 9: GIFs.
+    // -1: recently used, 0..8: the categories, 9: GIFs, 10: stickers.
     property int tab: 0
     property var recent: []
     property var gifs: []
+    property var stickers: []
 
     readonly property int gifTab: EmojiData.names.length
+    readonly property int stickerTab: gifTab + 1
+    // The favourites' tabs share one grid; what differs is named by the kind.
+    readonly property bool favouriteTab: tab === gifTab || tab === stickerTab
+    readonly property string favouriteKind: tab === stickerTab ? "sticker" : "gif"
+    readonly property var favourites: tab === stickerTab ? stickers : gifs
 
     property bool searching: false
     property bool searchReady: false
@@ -80,21 +87,25 @@ Item {
         backend.call("recentEmoji", {}, function(ok, result) {
             if (!ok) return
             panel.recent = result.emoji
-            if (panel.tab !== panel.gifTab || panel.reactionMode) {
+            if (!panel.favouriteTab || panel.reactionMode) {
                 panel.tab = result.emoji.length > 0 ? -1 : Math.max(Math.min(panel.tab, panel.gifTab - 1), 0)
             }
         })
-        backend.call("gifFavourites", {}, function(ok, result) { if (ok) panel.setGifs(result.favourites) })
+        backend.call("gifFavourites", {}, function(ok, result) { if (ok) panel.setFavourites("gif", result.favourites) })
+        backend.call("stickerFavourites", {}, function(ok, result) {
+            if (ok) panel.setFavourites("sticker", result.favourites)
+        })
     }
 
     // The grid builds its tiles anew from a new list: only for a list that did change, and where
     // the view was, so removing one of many GIFs doesn't throw you back to the first.
-    function setGifs(list) {
-        if (JSON.stringify(list) === JSON.stringify(gifs)) return
-        var position = gifGrid.contentY
-        gifs = list
-        gifGrid.contentY = position
-        gifGrid.returnToBounds()
+    function setFavourites(kind, list) {
+        if (JSON.stringify(list) === JSON.stringify(kind === "sticker" ? stickers : gifs)) return
+        var position = favouriteGrid.contentY
+        if (kind === "sticker") stickers = list
+        else gifs = list
+        favouriteGrid.contentY = position
+        favouriteGrid.returnToBounds()
     }
 
     function pick(emoji) {
@@ -106,12 +117,16 @@ Item {
     }
 
     // Here, not in the context menu: its scope is gone when the remorse runs out.
-    function removeGif(tile, id) {
+    function removeFavourite(tile, kind, id) {
         tile.remorseDelete(function() {
-            backend.call("removeGifFavourite", { favourite: id }, function(ok, result) {
-                if (ok) panel.setGifs(result.favourites)
+            backend.call(kind === "sticker" ? "removeStickerFavourite" : "removeGifFavourite",
+                         { favourite: id }, function(ok, result) {
+                if (ok) panel.setFavourites(kind, result.favourites)
             })
         })
+    }
+    function addFromDevice() {
+        pageStack.push(favouriteKind === "sticker" ? stickerPicker : gifPicker)
     }
 
     // The theme's icon where one fits, else ours (scripts/make-ui-icons.py).
@@ -145,7 +160,23 @@ Item {
             onSelectedContentPropertiesChanged: backend.addGifFavourite(selectedContentProperties.filePath,
                                                                         function(ok, result, kind, message) {
                 if (ok) {
-                    panel.setGifs(result.favourites)
+                    panel.setFavourites("gif", result.favourites)
+                } else {
+                    Notices.show(Errors.text(kind, message), Notice.Long, Notice.Center)
+                }
+            })
+        }
+    }
+    Component {
+        id: stickerPicker
+        ImagePickerPage {
+            //% "Add sticker"
+            title: qsTrId("threesea-he-add-sticker")
+            // Only a picture with a transparent background is kept (the core says `notSticker`).
+            onSelectedContentPropertiesChanged: backend.addStickerFavourite(selectedContentProperties.filePath,
+                                                                            function(ok, result, kind, message) {
+                if (ok) {
+                    panel.setFavourites("sticker", result.favourites)
                 } else {
                     Notices.show(Errors.text(kind, message), Notice.Long, Notice.Center)
                 }
@@ -177,7 +208,7 @@ Item {
         width: parent.width
         height: Theme.itemSizeSmall
         readonly property real cellWidth: Math.floor(width / (EmojiData.names.length
-                                                             + (panel.reactionMode ? 2 : 4)))
+                                                             + (panel.reactionMode ? 2 : 5)))
         readonly property real iconSize: Math.min(Theme.iconSizeSmallPlus, Math.round(cellWidth * 0.7))
 
         MouseArea {
@@ -198,7 +229,7 @@ Item {
             }
         }
         Repeater {
-            model: EmojiData.names.length + (panel.reactionMode ? 1 : 2)
+            model: EmojiData.names.length + (panel.reactionMode ? 1 : 3)
             MouseArea {
                 id: tabKey
                 readonly property int tabIndex: index - 1
@@ -233,6 +264,7 @@ Item {
                     highlighted: tabKey.current
                     source: panel.iconSource(tabKey.tabIndex === -1 ? "recent"
                                              : tabKey.tabIndex === panel.gifTab ? "gif"
+                                             : tabKey.tabIndex === panel.stickerTab ? "sticker"
                                              : EmojiData.names[tabKey.tabIndex])
                 }
             }
@@ -241,7 +273,7 @@ Item {
         MouseArea {
             id: backspaceKey
             visible: !panel.reactionMode
-            width: parent.width - (EmojiData.names.length + 3) * tabs.cellWidth
+            width: parent.width - (EmojiData.names.length + 4) * tabs.cellWidth
             height: tabs.height
             onPressed: {
                 panel.backspace()
@@ -287,7 +319,7 @@ Item {
 
     SilicaGridView {
         id: grid
-        visible: panel.searching || panel.tab !== panel.gifTab
+        visible: panel.searching || !panel.favouriteTab
         anchors {
             top: panel.searching ? searchField.bottom : tabs.bottom
             left: parent.left
@@ -349,31 +381,39 @@ Item {
         VerticalScrollDecorator { }
     }
 
+    // The favourite GIFs or stickers: tap sends, long press removes, the last tile adds one.
     SilicaGridView {
-        id: gifGrid
-        visible: !panel.searching && panel.tab === panel.gifTab && panel.gifs.length > 0
+        id: favouriteGrid
+        visible: !panel.searching && panel.favouriteTab && panel.favourites.length > 0
         anchors.fill: grid
         clip: true
         readonly property real cell: Math.floor(width / Math.max(1, Math.floor(width / Theme.itemSizeHuge)))
+        readonly property bool stickers: panel.favouriteKind === "sticker"
         cellWidth: cell
         cellHeight: cell
         // The last tile adds one from the device.
-        model: visible ? panel.gifs.concat([null]) : []
+        model: visible ? panel.favourites.concat([null]) : []
         delegate: GridItem {
             id: tile
-            width: gifGrid.cellWidth
-            contentHeight: gifGrid.cellHeight
-            onClicked: modelData ? panel.gifPicked(modelData.id) : pageStack.push(gifPicker)
+            // What the tile was made for: the tab may change under a remorse.
+            readonly property string kind: panel.favouriteKind
+            width: favouriteGrid.cellWidth
+            contentHeight: favouriteGrid.cellHeight
+            onClicked: {
+                if (!modelData) panel.addFromDevice()
+                else if (kind === "sticker") panel.stickerPicked(modelData.id)
+                else panel.gifPicked(modelData.id)
+            }
             menu: modelData ? removeMenu : null
             onPressed: panel.pressed(tile, mouse)
-            onPositionChanged: panel.moved(tile, mouse, gifGrid)
+            onPositionChanged: panel.moved(tile, mouse, favouriteGrid)
             Component {
                 id: removeMenu
                 ContextMenu {
                     MenuItem {
                         //% "Remove"
                         text: qsTrId("threesea-me-remove-gif")
-                        onClicked: panel.removeGif(tile, modelData.id)
+                        onClicked: panel.removeFavourite(tile, tile.kind, modelData.id)
                     }
                 }
             }
@@ -383,18 +423,18 @@ Item {
                 source: "image://theme/icon-m-add"
                 highlighted: tile.highlighted
             }
-            // Until the GIF plays over it.
+            // A sticker whole, on the panel as it is in a chat; a GIF until it plays over it.
             Image {
-                visible: !!modelData && !animation.ready
+                visible: !!modelData && (favouriteGrid.stickers || !animation.ready)
                 anchors.fill: parent
-                anchors.margins: Theme.paddingSmall / 2
-                fillMode: Image.PreserveAspectCrop
+                anchors.margins: favouriteGrid.stickers ? Theme.paddingMedium : Theme.paddingSmall / 2
+                fillMode: favouriteGrid.stickers ? Image.PreserveAspectFit : Image.PreserveAspectCrop
                 clip: true
                 asynchronous: true
                 cache: false
-                sourceSize.width: gifGrid.cell
-                sourceSize.height: gifGrid.cell
-                source: modelData ? "image://threesea/gif/" + modelData.id : ""
+                sourceSize.width: favouriteGrid.cell
+                sourceSize.height: favouriteGrid.cell
+                source: modelData ? "image://threesea/" + tile.kind + "/" + modelData.id : ""
                 opacity: tile.highlighted ? Theme.opacityHigh : 1
             }
             // Only what is on screen plays, and nothing while the grid moves: the thumbnails
@@ -403,13 +443,13 @@ Item {
                 id: animation
                 anchors.fill: parent
                 anchors.margins: Theme.paddingSmall / 2
-                visible: !!modelData
-                favourite: modelData ? modelData.id : -1
+                visible: !!modelData && !favouriteGrid.stickers
+                favourite: modelData && !favouriteGrid.stickers ? modelData.id : -1
                 onDemand: true
                 playing: backend.autoPlayGifs && Qt.application.state === Qt.ApplicationActive
-                         && !gifGrid.moving
-                         && tile.y + tile.height > gifGrid.contentY
-                         && tile.y < gifGrid.contentY + gifGrid.height
+                         && visible && !favouriteGrid.moving
+                         && tile.y + tile.height > favouriteGrid.contentY
+                         && tile.y < favouriteGrid.contentY + favouriteGrid.height
                 opacity: tile.highlighted ? Theme.opacityHigh : 1
             }
         }
@@ -433,30 +473,36 @@ Item {
         }
         spacing: Theme.paddingLarge
         visible: !panel.searching
-                 && ((panel.tab === -1 && grid.count === 0) || (panel.tab === panel.gifTab && panel.gifs.length === 0))
+                 && ((panel.tab === -1 && grid.count === 0) || (panel.favouriteTab && panel.favourites.length === 0))
         InfoLabel {
             text: panel.tab === panel.gifTab
                   //% "No favourite GIFs"
                   ? qsTrId("threesea-la-no-gif-favourites")
+                  : panel.tab === panel.stickerTab
+                  //% "No favourite stickers"
+                  ? qsTrId("threesea-la-no-sticker-favourites")
                   //% "No emoji used yet"
                   : qsTrId("threesea-la-no-recent-emoji")
         }
         Label {
-            visible: panel.tab === panel.gifTab
+            visible: panel.favouriteTab
             x: Theme.horizontalPageMargin
             width: parent.width - 2 * x
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
             font.pixelSize: Theme.fontSizeMedium
             color: Theme.secondaryHighlightColor
-            //% "Long press a GIF in a chat to add it, or add one from this device."
-            text: qsTrId("threesea-la-no-gif-favourites-hint")
+            text: panel.tab === panel.stickerTab
+                  //% "Long press a sticker in a chat to add it, or add a picture with a transparent background from this device."
+                  ? qsTrId("threesea-la-no-sticker-favourites-hint")
+                  //% "Long press a GIF in a chat to add it, or add one from this device."
+                  : qsTrId("threesea-la-no-gif-favourites-hint")
         }
         Button {
-            visible: panel.tab === panel.gifTab
+            visible: panel.favouriteTab
             anchors.horizontalCenter: parent.horizontalCenter
-            text: qsTrId("threesea-he-add-gif")
-            onClicked: pageStack.push(gifPicker)
+            text: panel.tab === panel.stickerTab ? qsTrId("threesea-he-add-sticker") : qsTrId("threesea-he-add-gif")
+            onClicked: panel.addFromDevice()
         }
     }
 }
