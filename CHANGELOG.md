@@ -30,6 +30,12 @@ Added:
 
 Changed:
 
+- Voice messages that can't be AAC go as MP3 instead of Opus, so that Threema for iOS shows them as
+  voice messages too: always from Lite, and from Full where the phone has no Android AAC encoder
+  or it fails. MP3 at 48 kbit/s mono (about 360 kB a minute), made in the app by the bundled LAME
+  encoder (LGPL; MP3's patents have expired), from the recording in memory. Received and older
+  Opus messages still play. Whether your own sent MP3 messages play back depends on the phone's
+  player, as for AAC, by [penttimus](https://github.com/penttimus).
 - Search: with two characters typed, the names of chats and contacts are searched as you type,
   and Enter searches the messages too ("Press Enter to search messages"); from three characters
   on, messages are searched as you type, as before. Two characters used to go through the whole

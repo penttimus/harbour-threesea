@@ -35,7 +35,9 @@ chats, which are still Opus so that the emulator can play them).
 - **Encoder only.** `mp3lame-sys` 0.2.0 builds 19 files of `libmp3lame/` (and on x86_64 only the
   SSE quantiser): not `mpglib_interface.c`, and the package doesn't even contain `mpglib/`;
   `DECODE_ON_THE_FLY` and `HAVE_MPGLIB` are not defined. Checked in the built static library:
-  no `hip_*`, `lame_decode*` or `mpglib` symbols (docs/build.md). No C parses audio that others
+  no `hip_*`, `lame_decode*`, `InitMP3`/`decodeMP3` or `mpglib` symbols (`nm` over
+  `target/<triple>/release/build/mp3lame-sys-*/out/libmp3lame.a`; the shipped binary is
+  stripped), and the archive holds exactly those 19 objects. No C parses audio that others
   send us; received MP3 is played by the platform's player, as received AAC is.
 - **Parameters:** MPEG-2 Layer III, **24 kHz, mono, 48 kbit/s CBR**, quality 2 (`-q 2`, LAME's
   "near best"), LAME's own resampler from 48 kHz (an exact 2:1, part of the encoder's input
@@ -117,6 +119,6 @@ not legal advice.
   buffer. LAME's internal buffers (its resampler's and the encoder's input, a few hundred kB)
   are freed by `lame_close` without being cleared, as GStreamer's are (ADR 0038). LAME prints
   warnings about its configuration to stderr (fixed texts; none with ours).
-- The package grows by LAME's object code (about 0.3 MB in the binary; release notes in
-  docs/STATUS.md).
+- The package grows by LAME's object code: the aarch64 binary by 256 KiB (LAME's objects are
+  about 250 kB of code), the RPMs by about 140 kB (Lite aarch64) and 130 kB (Full i486).
 - No new fuzz target: no new decoder.
