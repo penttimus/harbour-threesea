@@ -1849,6 +1849,9 @@ FI = {
     "threesea-la-credit-opus":
         ("opus-pure by Stephen Berry, from Rust ports of libopus by the Xiph.Org Foundation and others (BSD-3-Clause): voice messages.",
          "opus-pure, tekijä Stephen Berry, pohjana Xiph.Org Foundationin ja muiden libopus-kirjaston Rust-käännökset (BSD-3-Clause): ääniviestit."),
+    "threesea-la-credit-lame":
+        ("LAME by Mark Taylor, Robert Hegemann and others (lame.sourceforge.io; LGPL), through mp3lame-encoder by Douman (LGPL-3.0): voice messages sent as MP3.",
+         "LAME, tekijät Mark Taylor, Robert Hegemann ja muut (lame.sourceforge.io; LGPL), mp3lame-encoder-kirjaston kautta, tekijä Douman (LGPL-3.0): MP3-muodossa lähetetyt ääniviestit."),
     "threesea-la-credit-webrtc":
         ("webrtc-audio-processing, from Google's WebRTC (BSD-3-Clause): echo cancellation in calls.",
          "webrtc-audio-processing, pohjana Googlen WebRTC (BSD-3-Clause): kaiunpoisto puheluissa."),

@@ -30,6 +30,12 @@ Added:
 
 Changed:
 
+- Voice messages that can't be AAC go as MP3 instead of Opus, so that Threema for iOS shows them as
+  voice messages too: always from Lite, and from Full where the phone has no Android AAC encoder
+  or it fails. MP3 at 48 kbit/s mono (about 360 kB a minute), made in the app by the bundled LAME
+  encoder (LGPL; MP3's patents have expired), from the recording in memory. Received and older
+  Opus messages still play. Whether your own sent MP3 messages play back depends on the phone's
+  player, as for AAC, by [penttimus](https://github.com/penttimus).
 - Search: with two characters typed, the names of chats and contacts are searched as you type,
   and Enter searches the messages too ("Press Enter to search messages"); from three characters
   on, messages are searched as you type, as before. Two characters used to go through the whole
@@ -65,10 +71,10 @@ Fixed:
 - Voice messages reached iPhones as files, as Threema for iOS only shows AAC in MP4 as a voice
   message and Qt's recorder offers no AAC on Sailfish phones, so they went as Opus. The Full
   flavour now makes them AAC in MP4 like Threema for Android (mono, 32 kbit/s), through the
-  phone's own Android encoder (gst-droid's `droidaenc`), and still sends Opus if that fails or
-  the phone has no such encoder. Nothing is bundled for it and the recording stays in memory.
-  The sent audio can end with up to 170 ms of silence, which the encoder needs to give out the
-  recording's end. Lite is unchanged and sends Opus, by
+  phone's own Android encoder (gst-droid's `droidaenc`). Nothing is bundled for it and the
+  recording stays in memory. The sent audio can end with up to 170 ms of silence, which the
+  encoder needs to give out the recording's end. Where that fails or the phone has no such
+  encoder, and in Lite, the message goes as MP3 (see "Changed"), by
   [penttimus](https://github.com/penttimus).
 - What is handed to other apps as a file, the copies for Share and the pictures for a watch, is
   written to `/dev/shm` instead of the temporary folder. On Sailfish OS 5.2 the app's sandbox has

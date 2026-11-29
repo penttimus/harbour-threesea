@@ -186,7 +186,7 @@ void VoicePlayer::play(int message)
     m_holdActive = true;
     stop();
     m_holdActive = false;
-    // Without a platform player (the SDK emulator) the core decodes Opus for us.
+    // Without a platform player (the SDK emulator) the core decodes Opus for us; AAC and MP3 fail.
     const bool pcm = m_player->availability() != QMultimedia::Available;
     m_loading = message;
     updateActive();

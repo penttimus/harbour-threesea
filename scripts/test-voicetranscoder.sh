@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Builds tests/voicetranscoder with the Sailfish SDK (i486) and runs it there (sb2, no device): the
 # voice messages' AAC step with the SDK's own encoder in place of the phone's droidaenc, and its
-# Opus fallback. GStreamer's plugins are installed into the target for the test only.
+# MP3 fallback. GStreamer's plugins are installed into the target for the test only.
 set -eu
 SFOS=${SFOS_VERSION:-5.1.0.11}
 IMAGE=harbour-threesea-sdk:$SFOS
