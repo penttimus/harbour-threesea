@@ -17,6 +17,8 @@
 // phone can do it (Full flavour, VideoTranscoder); the core drops their metadata when it reads
 // them. Other files are only described (the core reads them itself). A picture sent as media that
 // can't be read and made anew isn't sent: `prepared` says PictureKeepsMetadata, for the chat to ask.
+// A sticker (rendering "sticker", issue #38) is made anew the same way but always as a PNG, and its
+// thumbnail too, so both keep their transparency (as Android sends them).
 class FilePreparer : public QObject, public QRunnable
 {
     Q_OBJECT

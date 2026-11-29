@@ -74,6 +74,7 @@ impl CoreHandle {
         // Left by a process that ended without its clean-up (a crash, a kill), before anything
         // else, the store included, can fail.
         crate::app_media::remove_shared_files();
+        crate::app_notification_pictures::remove_all_notification_pictures();
         let media = std::fs::create_dir_all(&config.data_dir)
             .and_then(|()| MediaStore::open(&config.data_dir, &db_key));
         let media = match media {
@@ -264,6 +265,8 @@ async fn run_until_quit(
     app.shares_closed
         .store(true, std::sync::atomic::Ordering::SeqCst);
     crate::app_media::remove_shared_files();
+    // The notifications go with the process (lipstick keeps them, but nothing of ours answers).
+    app.remove_notification_pictures();
 }
 
 /// What the user did just before the end, behind the command that was cut off: its words would

@@ -355,6 +355,10 @@ FI = {
     "threesea-la-deleting-message":
         ("Deleting",
          "Poistetaan"),
+    "threesea-la-sending-voice":
+        ("Sending %n voice message(s)",
+         ("Lähetetään ääniviesti",
+          "Lähetetään %n ääniviestiä")),
     "threesea-la-editing-message":
         ("Editing message",
          "Muokataan viestiä"),
@@ -2332,6 +2336,30 @@ FI = {
     "threesea-la-edit-photo-failed":
         ("The photo could not be edited.",
          "Kuvaa ei voitu muokata."),
+    "threesea-la-send-as-sticker":
+        ("Send as sticker",
+         "Lähetä tarrana"),
+    "threesea-la-send-as-sticker-hint":
+        ("Keeps its transparency and arrives as a sticker",
+         "Säilyttää läpinäkyvyytensä ja saapuu tarrana"),
+    "threesea-he-add-sticker":
+        ("Add sticker",
+         "Lisää tarra"),
+    "threesea-la-error-not-sticker":
+        ("Only a still picture with a transparent background can be a sticker.",
+         "Vain liikkumaton kuva, jonka tausta on läpinäkyvä, voi olla tarra."),
+    "threesea-la-no-sticker-favourites":
+        ("No favourite stickers",
+         "Ei tarrasuosikkeja"),
+    "threesea-la-no-sticker-favourites-hint":
+        ("Long press a sticker in a chat to add it, or add a transparent picture from this device.",
+         "Lisää tarra painamalla sitä pitkään keskustelussa tai lisää läpinäkyvä kuva tältä laitteelta."),
+    "threesea-la-sticker-favourite-added":
+        ("Added to favourite stickers",
+         "Lisätty tarrasuosikkeihin"),
+    "threesea-me-add-sticker-favourite":
+        ("Add to favourite stickers",
+         "Lisää tarrasuosikkeihin"),
     "threesea-la-license-notification":
         ("Threesea is offline",
          "Threesea on offline-tilassa"),
@@ -3488,6 +3516,12 @@ FI = {
     "threesea-la-notification-preview-who-description":
         ("Otherwise notifications show who wrote, but not what, e.g. on the lock screen.",
          "Muuten ilmoitukset näyttävät, kuka kirjoitti, mutta eivät mitä, esim. lukitusnäytöllä."),
+    "threesea-la-notification-pictures":
+        ("Pictures for a watch",
+         "Kuvat kellolle"),
+    "threesea-la-notification-pictures-description":
+        ("So that a connected watch can show a received picture, it stays unencrypted in the phone's memory while its notification is shown. Never for private chats.",
+         "Jotta yhdistetty kello voi näyttää vastaanotetun kuvan, se pysyy salaamattomana puhelimen muistissa niin kauan kuin sen ilmoitus näkyy. Ei koskaan yksityisissä keskusteluissa."),
     "threesea-se-notifications-calls":
         ("Calls",
          "Puhelut"),

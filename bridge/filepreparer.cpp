@@ -109,7 +109,9 @@ void FilePreparer::run()
         emit prepared(request, QByteArray(), QByteArray(), QStringLiteral("not a file"));
         return;
     }
-    const bool asMedia = request.value(QStringLiteral("rendering")).toString() == QLatin1String("media");
+    // A sticker is a picture shown without a bubble: made anew like a photo, but always as a PNG.
+    const QString rendering = request.value(QStringLiteral("rendering")).toString();
+    const bool asMedia = rendering == QLatin1String("media") || rendering == QLatin1String("sticker");
     const QString mediaType = asMedia ? FileType::mediaTypeOf(info) : QMimeDatabase().mimeTypeForFile(info).name();
     request.insert(QStringLiteral("name"), info.fileName());
     request.insert(QStringLiteral("mediaType"), mediaType);
@@ -194,17 +196,22 @@ void FilePreparer::preparePicture(const QImage &picture, QVariantMap request)
     // Settings → Media & storage → Image size (Android's: default 1600 px; 0: original).
     const int maxSide = QSettings().value(QStringLiteral("imageSize"), 1600).toInt();
     QImage image = maxSide > 0 ? limited(picture, maxSide) : picture;
-    const bool transparent = image.hasAlphaChannel();
+    // A sticker stays a PNG with its transparency, its thumbnail too (Android's, so the other
+    // side shows it without a background).
+    const bool sticker = request.value(QStringLiteral("rendering")).toString() == QLatin1String("sticker");
+    const bool transparent = sticker || image.hasAlphaChannel();
     const QByteArray data = transparent ? encode(image, "PNG", -1) : encode(image, "JPEG", 85);
     request.insert(QStringLiteral("mediaType"),
                    transparent ? QStringLiteral("image/png") : QStringLiteral("image/jpeg"));
     request.insert(QStringLiteral("width"), image.width());
     request.insert(QStringLiteral("height"), image.height());
 
-    QImage thumbnail = jpegThumbnail(image);
-    const QByteArray thumbnailBytes = encode(thumbnail, "JPEG", 80);
+    QImage thumbnail = sticker ? limited(image, ThumbnailSide) : jpegThumbnail(image);
+    const QByteArray thumbnailBytes = sticker ? encode(thumbnail, "PNG", -1) : encode(thumbnail, "JPEG", 80);
     emit prepared(request, data, thumbnailBytes, QString());
     // A scaled copy of ours, and the thumbnail. (`image` itself, if not scaled, is the caller's.)
+    // A small sticker's thumbnail shares the picture's pixels: let go of it so they can be wiped.
     PhotoEdit::wipe(thumbnail);
+    thumbnail = QImage();
     PhotoEdit::wipe(image);
 }

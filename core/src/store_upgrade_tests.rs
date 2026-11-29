@@ -153,6 +153,12 @@ fn seed(conn: &Connection, version: usize) {
         13 => run("INSERT INTO pinned_chats VALUES (?1, 0)", params![PEER]),
         16 => run("INSERT INTO archived_chats VALUES (?1)", params![crew]),
         19 => run("INSERT INTO private_chats VALUES (?1)", params![PEER]),
+        // A favourite GIF, from before there were favourite stickers (migration 49).
+        21 => run(
+            "INSERT INTO gif_favourites (id, hash, width, height, size, added_at)
+             VALUES (1, 'aa', 10, 20, 5, 1000)",
+            params![],
+        ),
         22 => run("INSERT INTO d2d_nonces VALUES (?1)", params![bytes(2, 24)]),
         25 => run(
             "INSERT INTO web_sessions (initiator_key, private_key, host, port, persistent,
@@ -427,6 +433,13 @@ fn check(path: &Path, seeded: usize, walked: bool, fresh: &[String]) {
             store.is_private(PEER).unwrap(),
             "a private chat stays private"
         );
+    }
+    if at(21) {
+        use crate::favourites::FavouriteKind;
+        let gifs = store.favourites(FavouriteKind::Gif).unwrap();
+        assert_eq!(gifs.len(), 1, "a GIF stays a GIF");
+        assert_eq!((gifs[0].id, gifs[0].width), (1, Some(10)));
+        assert!(store.favourites(FavouriteKind::Sticker).unwrap().is_empty());
     }
     if at(22) {
         assert!(store.has_d2d_nonce(&[2; 24]).unwrap());

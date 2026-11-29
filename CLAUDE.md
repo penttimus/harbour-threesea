@@ -106,7 +106,8 @@ harbour-threesea/
   translations/             id-based .ts files
   tests/                    tests run in the SDK/emulator, each by a scripts/test-*.sh:
                             callengine (calls; CI only builds it), models, gifdecoder,
-                            secretstore, notificationtokens, lifecycle, voicerecorder, callroute,
+                            secretstore, notificationtokens, lifecycle, voicerecorder,
+                            voicetranscoder (the AAC step, Full), callroute,
                             mediaroute, pageload (every page opened; any
                             QML warning fails), lockstate (the window's QML on
                             real Silica, no window system)
@@ -247,6 +248,17 @@ Rules:
    process and when the app starts again, not at the lock. Its limits: until that deadline the
    user's other apps can read it, since Sailjail gives no private `/tmp`; after a crash or kill
    it stays until the app starts again or the device restarts.
+   Pictures for a watch (Settings → Notifications, off by default; ADR 0037; user decision
+   2026-11-29, issue #39): with it and the notification previews on, the core writes the
+   thumbnail of a received image message, decrypted, into the same tmpfs folder as Share,
+   owner only, under a random name, one per chat, for the chat notification's `image-path` hint
+   (a watch's companion app, e.g. Amazfish, reads it by its path); never for a private chat, nor
+   while the app lock is on. It goes when the notification closes or shows another message, when
+   the chat is read, deleted or marked private (here or on a linked device), when its message is
+   deleted, at the app lock, when the setting, the previews or the notifications go off, at
+   "Delete ID and data", at the end of the process and when the app starts again. Its limits:
+   while it is there the user's other apps can read it; after a crash or kill it stays until
+   the app starts again or the device restarts.
    Keep pictures in memory (Settings → Media and storage, off by default, the user's choice):
    Qt's image cache may keep decoded pictures of non-private chats, unwiped, while the app
    runs; a private chat's bubbles never ask for it. `purgeImageCache` empties it of every
@@ -307,10 +319,11 @@ Work phase by phase. Each phase ends with: it builds in the SDK, tests pass, `RE
 `docs/` updated, a short status note in `docs/STATUS.md`. Do not start the next phase while the
 current one has known-broken core functionality.
 
-Status 2026-11-18: Phases 0–4.5 done (phone tests collected for the end), Phase 5 in progress:
-0.3.1 is out (the earpiece, the volume keys and video calls after the first tries on a phone),
-and 0.4.0 is prepared for 2026-11-19 (a new icon, the cover as a sea listing who waits,
-notifications for reactions, spam groups as in Android 6.6.0/6.6.1); details in `docs/STATUS.md`.
+Status 2026-11-29: Phases 0–4.5 done (phone tests collected for the end), Phase 5 in progress:
+0.4.0 is out (2026-11-19: a new icon, the cover as a sea listing who waits, notifications for
+reactions, spam groups as in Android 6.6.0/6.6.1). Since then, not yet released: the fixes of the
+audit of 2026-11-20, voice messages as AAC through the phone's encoder (Full), stickers, and
+pictures for a watch; details in `docs/STATUS.md` and the CHANGELOG's "Unreleased".
 
 ### Phase 0 — Toolchain and skeleton (highest risk, do first)
 - Add upstream as submodule; pin `libthreema`.
@@ -418,7 +431,9 @@ notifications for reactions, spam groups as in Android 6.6.0/6.6.1); details in 
   - Own emoji picker like Android (user 2026-10-26): a smiley left of the input swaps
     the keyboard for a panel: recently used, Threema's categories, skin tones on long press,
     backspace, and a GIF tab with the favourite GIFs (add from the device, long press to
-    remove; replaces the chat pulley's "Send GIF" page). Styled like the keyboard (tint, top
+    remove; replaces the chat pulley's "Send GIF" page), and beside it a sticker tab with the
+    favourite stickers, the same in every way (user 2026-11-29; a tap sends it as a sticker,
+    "Add to favourite stickers" on a sticker message). Styled like the keyboard (tint, top
     line, tabs as keys); tab icons from the theme where one fits (history, contact, game
     controller, car, the keyboard's backspace), else ours in the theme's style with its dimmed
     element (`scripts/make-ui-icons.py`); skin tones in a context menu like a bubble's (user); swipe down closes it like the
@@ -575,9 +590,8 @@ Facts:
   open (BSD). Whisperfish (AGPL, Rust) is the closest reference app.
 - Phase 0 RPMs pass `mb2 check` (Harbour validator) on all three architectures; CI runs Jolla's
   validator on the Lite RPMs on every push (`scripts/validate-rpm.sh`).
-- Released: 0.1.0 (2026-10-27), 0.2.0 (2026-11-03), 0.3.0 (2026-11-08) and 0.3.1 (2026-11-11), on
-  GitHub. 0.4.0 is prepared on `main` (2026-11-18) for 2026-11-19 and goes out with its merge into
-  `release`.
+- Released: 0.1.0 (2026-10-27), 0.2.0 (2026-11-03), 0.3.0 (2026-11-08), 0.3.1 (2026-11-11) and
+  0.4.0 (2026-11-19), on GitHub.
 - Our only hosts outside Threema's are GitHub for the opt-in update check and self-hosted
   Threema Web servers the user allows (§7.6); places come from Threema's `poi.threema.ch`
   (ADR 0030), the map from `map.threema.ch`, drawn by a bundled MapLibre held to that origin

@@ -818,8 +818,13 @@ impl App {
             zeroize::Zeroizing::new(picture(seed, 320, 240)),
         ];
         let (width, height) = GIF_SIZE;
-        let added =
-            self.add_gif_favourite(None, None, Some(u32::from(width)), Some(u32::from(height)))?;
+        let added = self.add_favourite(
+            crate::favourites::FavouriteKind::Gif,
+            None,
+            None,
+            Some(u32::from(width)),
+            Some(u32::from(height)),
+        )?;
         added["id"]
             .as_i64()
             .ok_or_else(|| ApiError::Internal("no favourite".into()))
@@ -829,7 +834,7 @@ impl App {
     fn remove_demo_data(&mut self) -> Result<Value, ApiError> {
         for seed in 0..GIFS {
             let id = self.demo_gif_favourite(seed)?;
-            self.remove_gif_favourite(id)?;
+            self.remove_favourite(crate::favourites::FavouriteKind::Gif, id)?;
         }
         let mut chats: Vec<String> = CONTACTS.iter().map(|c| c.0.to_owned()).collect();
         for group in self.store.groups()? {

@@ -2554,6 +2554,49 @@ QtObject {
                 check("not published", n.previewBody, "threesea-la-new-message")
             }, 0],
         ],
+        // Pictures for a watch (ADR 0037): the core's path as the hint, alerted once it is there;
+        // a text after it takes it away, and so does closing the notification and the setting off.
+        notificationPictures: [
+            [function() {
+                ready(false)
+                backend.notificationPictures = true
+                backend.results["notificationPicture"] = function(args) {
+                    return args.message === "mpicture" ? { path: "/tmp/threesea-picture-x.jpg" } : {}
+                }
+            }, 100],
+            [function() { incoming("picture", { kind: "file" }) }, 50],
+            [function() {
+                var n = window.notifications[chat]
+                check("asked the core", backend.lastArgs["notificationPicture"].message, "mpicture")
+                check("its picture", n.picture, "/tmp/threesea-picture-x.jpg")
+                check("as the hint", backend.pictureHints[chat], "/tmp/threesea-picture-x.jpg")
+                check("alerted with it", n.bannerAt > 0, true)
+                incoming("words")
+            }, 50],
+            [function() {
+                var n = window.notifications[chat]
+                check("a text has none", n.picture, "")
+                check("the hint follows", backend.pictureHints[chat], "")
+                check("shown", n.body, "words")
+                incoming("picture", { kind: "file" })
+            }, 50],
+            [function() {
+                check("again", window.notifications[chat].picture, "/tmp/threesea-picture-x.jpg")
+                window.clearNotification(chat)
+                check("closing lets go of it", backend.lastArgs["dropNotificationPicture"].identity, chat)
+                incoming("picture", { kind: "file" })
+            }, 50],
+            [function() {
+                backend.notificationPreview = false
+                check("previews off: the hint goes", backend.pictureHints[chat], "")
+                kept = countSent("notificationPicture")
+                incoming("more words")
+            }, 50],
+            [function() {
+                check("not asked without it", countSent("notificationPicture"), kept)
+                check("still shown", window.notifications[chat].body, "threesea-la-new-message")
+            }, 0],
+        ],
         // Taken over after a restart: which message it shows isn't known, so any deletion counts.
         deletedLeavesTakenOver: [
             [function() { ready(false) }, 100],

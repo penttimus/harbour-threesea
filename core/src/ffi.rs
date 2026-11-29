@@ -251,6 +251,24 @@ pub unsafe extern "C" fn threesea_video_size(
     true
 }
 
+/// Whether the picture at `path` may go as a sticker: one still PNG or WebP with transparent
+/// pixels (`stickers.rs`). False if it can't be read. Any thread, no core needed; reads and
+/// decodes the file, so not on the GUI thread.
+///
+/// # Safety
+/// `path` a valid C string, or NULL.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn threesea_sticker_candidate(path: *const c_char) -> bool {
+    if path.is_null() {
+        return false;
+    }
+    // SAFETY: caller contract.
+    let Ok(path) = unsafe { CStr::from_ptr(path) }.to_str() else {
+        return false;
+    };
+    crate::stickers::file_can_be_sticker(std::path::Path::new(path))
+}
+
 /// Decode a message's Ogg Opus voice message to 16-bit mono PCM at 48 kHz (little endian), for
 /// playing without a platform player. Thread-safe; NULL if not on the device or not Opus. Free
 /// with `threesea_buffer_free`.
@@ -796,6 +814,8 @@ mod tests {
                 null_mut(),
                 &raw mut height
             ));
+            assert!(!threesea_sticker_candidate(null()));
+            assert!(!threesea_sticker_candidate(c("/nowhere").as_ptr()));
             assert!(threesea_qr_decode(null(), 4, 4).is_null());
             assert!(threesea_qr_decode(key.as_ptr(), 0, 4).is_null());
             assert!(

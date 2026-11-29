@@ -1779,3 +1779,23 @@ on the cover" and "Show messages on the cover" (both were under Privacy), the wa
 ("Ambient", the ambience's highlight background colour, or "Static", the text's colour as a pale
 haze) and their level ("Rising" as before, "Leveled" always low, "Always risen" always at the
 highest). Both choices are device-local (`coverColour`, `coverWaves` in the bridge's QSettings).
+
+## Voice messages as AAC through droidaenc (2026-11-29)
+
+An iPhone user got our voice messages as files: Threema iOS shows a voice message only for AAC
+in MP4 (and a few other types), never for `audio/ogg`. On the maintainer's phone Qt's recorder
+offers no AAC, so every message had been Opus, but GStreamer has gst-droid's `droidaenc`,
+`aacparse` and `mp4mux`. The Full flavour now keeps recording PCM in memory and, at sending,
+makes AAC-LC in MP4 (mono, 32 kbit/s, like Android) through those elements into a memfd
+(`bridge/voicetranscoder.cpp`, a worker thread counted among the files on their way), sent as
+`audio/aac`; any failure (no element, an error, no output for 10 s, too long, the app ending, an
+incomplete file) sends that message as Opus. Lite is unchanged. ADR 0038; what gst-droid's source
+says about the encoder is in docs/protocol-notes.md.
+
+Tested: the sanity check, the fallbacks and the stall, and the pipeline with `opusenc` in place of
+`droidaenc`, in `tests/voicetranscoder` (scripts/test-voicetranscoder.sh) — written, **not yet
+run** in the SDK; the code is uncompiled there (a syntax-only check against Qt 5.15 and
+GStreamer 1.26 headers passed). Open: everything on the phone
+(docs/voice-video-device-checklist.md, "AAC voice messages through droidaenc"), above all
+whether `droidaenc` runs inside Sailjail, whether iOS shows the message, and whether the phone
+plays our own AAC back.

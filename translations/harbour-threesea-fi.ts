@@ -471,6 +471,45 @@
             <source>Deleting</source>
             <translation>Poistetaan</translation>
         </message>
+        <message id="threesea-la-sending-voice" numerus="yes">
+            <source>Sending %n voice message(s)</source>
+            <translation>
+                <numerusform>Lähetetään ääniviesti</numerusform>
+                <numerusform>Lähetetään %n ääniviestiä</numerusform>
+            </translation>
+        </message>
+        <message id="threesea-la-send-as-sticker">
+            <source>Send as sticker</source>
+            <translation>Lähetä tarrana</translation>
+        </message>
+        <message id="threesea-la-send-as-sticker-hint">
+            <source>Keeps its transparency and arrives as a sticker</source>
+            <translation>Säilyttää läpinäkyvyytensä ja saapuu tarrana</translation>
+        </message>
+        <message id="threesea-he-add-sticker">
+            <source>Add sticker</source>
+            <translation>Lisää tarra</translation>
+        </message>
+        <message id="threesea-la-error-not-sticker">
+            <source>Only a still picture with a transparent background can be a sticker.</source>
+            <translation>Vain liikkumaton kuva, jonka tausta on läpinäkyvä, voi olla tarra.</translation>
+        </message>
+        <message id="threesea-la-no-sticker-favourites">
+            <source>No favourite stickers</source>
+            <translation>Ei tarrasuosikkeja</translation>
+        </message>
+        <message id="threesea-la-no-sticker-favourites-hint">
+            <source>Long press a sticker in a chat to add it, or add a transparent picture from this device.</source>
+            <translation>Lisää tarra painamalla sitä pitkään keskustelussa tai lisää läpinäkyvä kuva tältä laitteelta.</translation>
+        </message>
+        <message id="threesea-la-sticker-favourite-added">
+            <source>Added to favourite stickers</source>
+            <translation>Lisätty tarrasuosikkeihin</translation>
+        </message>
+        <message id="threesea-me-add-sticker-favourite">
+            <source>Add to favourite stickers</source>
+            <translation>Lisää tarrasuosikkeihin</translation>
+        </message>
         <message id="threesea-la-editing-message">
             <source>Editing message</source>
             <translation>Muokataan viestiä</translation>
@@ -4663,6 +4702,14 @@
         <message id="threesea-la-notification-preview-who-description">
             <source>Otherwise notifications show who wrote, but not what, e.g. on the lock screen.</source>
             <translation>Muuten ilmoitukset näyttävät, kuka kirjoitti, mutta eivät mitä, esim. lukitusnäytöllä.</translation>
+        </message>
+        <message id="threesea-la-notification-pictures">
+            <source>Pictures for a watch</source>
+            <translation>Kuvat kellolle</translation>
+        </message>
+        <message id="threesea-la-notification-pictures-description">
+            <source>So that a connected watch can show a received picture, it stays unencrypted in the phone's memory while its notification is shown. Never for private chats.</source>
+            <translation>Jotta yhdistetty kello voi näyttää vastaanotetun kuvan, se pysyy salaamattomana puhelimen muistissa niin kauan kuin sen ilmoitus näkyy. Ei koskaan yksityisissä keskusteluissa.</translation>
         </message>
         <message id="threesea-se-notifications-calls">
             <source>Calls</source>

@@ -1033,6 +1033,7 @@ mod tests {
                      ALTER TABLE messages DROP COLUMN sort_key;
                      DROP TABLE android_import_ids;
                      DROP TABLE reflected_waiting; DROP TABLE export_files; DROP INDEX messages_download_retry;
+                     ALTER TABLE gif_favourites DROP COLUMN kind;
                      INSERT INTO settings (key, value) VALUES ('pictureRequested:00000BOB', '1000');
                      PRAGMA user_version = 26;",
                 )

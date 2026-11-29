@@ -471,6 +471,45 @@
             <source>Deleting</source>
             <translation type="unfinished" />
         </message>
+        <message id="threesea-la-sending-voice" numerus="yes">
+            <source>Sending %n voice message(s)</source>
+            <translation>
+                <numerusform>Sending voice message</numerusform>
+                <numerusform>Sending %n voice messages</numerusform>
+            </translation>
+        </message>
+        <message id="threesea-la-send-as-sticker">
+            <source>Send as sticker</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-send-as-sticker-hint">
+            <source>Keeps its transparency and arrives as a sticker</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-he-add-sticker">
+            <source>Add sticker</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-error-not-sticker">
+            <source>Only a still picture with a transparent background can be a sticker.</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-no-sticker-favourites">
+            <source>No favourite stickers</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-no-sticker-favourites-hint">
+            <source>Long press a sticker in a chat to add it, or add a transparent picture from this device.</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-sticker-favourite-added">
+            <source>Added to favourite stickers</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-me-add-sticker-favourite">
+            <source>Add to favourite stickers</source>
+            <translation type="unfinished" />
+        </message>
         <message id="threesea-la-editing-message">
             <source>Editing message</source>
             <translation type="unfinished" />
@@ -4662,6 +4701,14 @@
         </message>
         <message id="threesea-la-notification-preview-who-description">
             <source>Otherwise notifications show who wrote, but not what, e.g. on the lock screen.</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-notification-pictures">
+            <source>Pictures for a watch</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-notification-pictures-description">
+            <source>So that a connected watch can show a received picture, it stays unencrypted in the phone's memory while its notification is shown. Never for private chats.</source>
             <translation type="unfinished" />
         </message>
         <message id="threesea-se-notifications-calls">

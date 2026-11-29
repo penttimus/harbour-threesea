@@ -358,6 +358,10 @@ DE = {
     "threesea-la-deleting-message":
         ("Deleting",
          "Wird gelöscht"),
+    "threesea-la-sending-voice":
+        ("Sending %n voice message(s)",
+         ("Sprachnachricht wird gesendet",
+          "%n Sprachnachrichten werden gesendet")),
     "threesea-la-editing-message":
         ("Editing message",
          "Nachricht bearbeiten"),
@@ -2335,6 +2339,30 @@ DE = {
     "threesea-la-edit-photo-failed":
         ("The photo could not be edited.",
          "Das Foto konnte nicht bearbeitet werden."),
+    "threesea-la-send-as-sticker":
+        ("Send as sticker",
+         "Als Sticker senden"),
+    "threesea-la-send-as-sticker-hint":
+        ("Keeps its transparency and arrives as a sticker",
+         "Behält seine Transparenz und kommt als Sticker an"),
+    "threesea-he-add-sticker":
+        ("Add sticker",
+         "Sticker hinzufügen"),
+    "threesea-la-error-not-sticker":
+        ("Only a still picture with a transparent background can be a sticker.",
+         "Nur ein unbewegtes Bild mit transparentem Hintergrund kann ein Sticker sein."),
+    "threesea-la-no-sticker-favourites":
+        ("No favourite stickers",
+         "Keine Lieblingssticker"),
+    "threesea-la-no-sticker-favourites-hint":
+        ("Long press a sticker in a chat to add it, or add a transparent picture from this device.",
+         "Halte einen Sticker in einem Chat gedrückt, um ihn hinzuzufügen, oder füge ein transparentes Bild von diesem Gerät hinzu."),
+    "threesea-la-sticker-favourite-added":
+        ("Added to favourite stickers",
+         "Zu den Lieblingsstickern hinzugefügt"),
+    "threesea-me-add-sticker-favourite":
+        ("Add to favourite stickers",
+         "Zu den Lieblingsstickern"),
     "threesea-la-license-notification":
         ("Threesea is offline",
          "Threesea ist offline"),
@@ -3491,6 +3519,12 @@ DE = {
     "threesea-la-notification-preview-who-description":
         ("Otherwise notifications show who wrote, but not what, e.g. on the lock screen.",
          "Sonst zeigen Benachrichtigungen, wer geschrieben hat, aber nicht was, z. B. auf dem Sperrbildschirm."),
+    "threesea-la-notification-pictures":
+        ("Pictures for a watch",
+         "Bilder für die Uhr"),
+    "threesea-la-notification-pictures-description":
+        ("So that a connected watch can show a received picture, it stays unencrypted in the phone's memory while its notification is shown. Never for private chats.",
+         "Damit eine verbundene Uhr ein empfangenes Bild zeigen kann, bleibt es unverschlüsselt im Arbeitsspeicher des Telefons, solange seine Benachrichtigung angezeigt wird. Nie für private Chats."),
     "threesea-se-notifications-calls":
         ("Calls",
          "Anrufe"),
@@ -3810,6 +3844,10 @@ EN_PLURALS = {
         ("Deleting %n message(s)",
          ("Deleting %n message",
           "Deleting %n messages")),
+    "threesea-la-sending-voice":
+        ("Sending %n voice message(s)",
+         ("Sending voice message",
+          "Sending %n voice messages")),
     "threesea-la-n-messages":
         ("%n message(s)",
          ("%n message",

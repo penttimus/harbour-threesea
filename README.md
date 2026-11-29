@@ -87,14 +87,14 @@ Install one of the two ([why](docs/decisions/0014-lite-full-github-updates.md)).
 
 - **Chats**: 1:1 with Perfect Forward Secrecy, groups, distribution lists, mentions, receipts,
   typing, quotes, reactions, edit, delete, polls, text formatting, emoji with search
-- **Media**: photos (crop, rotate, draw), videos, files, voice messages, GIFs, locations
+- **Media**: photos (crop, rotate, draw), videos, files, voice messages, GIFs, stickers, locations
 - **Calls**: 1:1 and group, audio and video *(Full)*
 - **Devices**: Threema for Desktop (multi-device), Threema Web
 - **Your ID**: license check, new ID, ID backup (text or QR), Threema Safe, Android data backups
 - **Privacy**: app lock, private chats, encrypted storage (SQLCipher), opt-in hashed address book
   matching, spam reports
-- **Sailfish**: notifications with quick reply, cover, background connection, sharing,
-  `threema://` links
+- **Sailfish**: notifications with quick reply (and, opt-in, pictures for a watch), cover,
+  background connection, sharing, `threema://` links
 - **Organise**: archive, pinned chats, mark as unread, search, starred messages, auto-delete,
   chat export
 - **Languages**: English, German, French, Finnish

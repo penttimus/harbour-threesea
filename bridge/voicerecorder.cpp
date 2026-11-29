@@ -85,7 +85,13 @@ VoiceRecorder::VoiceRecorder(QObject *parent)
     }
     const QAudioDeviceInfo device = QAudioDeviceInfo::defaultInputDevice();
     m_pcmAvailable = !device.isNull() && device.isFormatSupported(pcmFormat());
-    qInfo() << "voice recorder:" << (usePlatform() ? "platform AAC" : m_pcmAvailable ? "Opus fallback" : "none");
+#ifdef THREESEA_FULL
+    // Which of the two it becomes is said at the first message (VoiceEncoder).
+    const char *pcmPath = "PCM, then AAC through GStreamer (droidaenc) or the Opus fallback";
+#else
+    const char *pcmPath = "Opus fallback";
+#endif
+    qInfo() << "voice recorder:" << (usePlatform() ? "platform AAC (Qt)" : m_pcmAvailable ? pcmPath : "none");
 
     m_tick.setInterval(200);
     connect(&m_tick, &QTimer::timeout, this, [this]() {

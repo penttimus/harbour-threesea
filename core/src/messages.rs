@@ -3108,6 +3108,7 @@ mod tests {
                      ALTER TABLE groups DROP COLUMN picture_pending;
                      ALTER TABLE messages DROP COLUMN no_receipts;
                      DROP TABLE reflected_waiting; DROP TABLE export_files; DROP INDEX messages_download_retry;
+                     ALTER TABLE gif_favourites DROP COLUMN kind;
                      PRAGMA user_version = 35;",
                 )
                 .unwrap();

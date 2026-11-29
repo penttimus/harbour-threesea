@@ -62,3 +62,15 @@ Other checks:
    accepted in §7.1: what is shared goes unencrypted to the other app anyway. What the chosen app
    and the system's share dialog do with their copy is out of our hands, as with anything shared.
    Severity: informational.
+7. **Pictures for a watch** (ADR 0037, user decision 2026-11-29, issue #39), off by default: with
+   it and the notification previews on, the chat notification of a received image carries the
+   message's thumbnail as a file in the folder Share uses (tmpfs only, checked as there), owner
+   only, under a random name that names neither chat nor sender, one per chat, for its
+   `image-path` hint, which a watch's companion app reads. The core decides and writes it; never
+   for a private chat (hidden or not) or while the app lock is on. It goes when the notification
+   closes or shows another message, the chat is read, deleted or marked private (here or on a
+   linked device), its message is deleted, at the app lock, when the setting, the previews or the
+   notifications go off, at "Delete ID and data", at the process's end and at the next start
+   (leftovers of a crash or kill: until then, or until the device restarts). While it is there,
+   every app of the same user can read it. What the watch's app and the watch do with it is out of
+   our hands. Severity: informational.
