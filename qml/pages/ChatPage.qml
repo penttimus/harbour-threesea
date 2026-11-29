@@ -3249,12 +3249,16 @@ Page {
                     //% "Added to favourite GIFs"
                     Notices.show(ok ? qsTrId("threesea-la-gif-favourite-added") : Errors.text(kind, message),
                                  Notice.Short, Notice.Center)
+                    // The panel may be open on its favourites: they show the new one at once.
+                    if (ok && result.favourites) emojiPanel.setFavourites("gif", result.favourites)
                 })
                 onStickerFavouriteRequested: backend.call("addStickerFavourite", { message: model.id },
                                                           function(ok, result, kind, message) {
                     //% "Added to favourite stickers"
                     Notices.show(ok ? qsTrId("threesea-la-sticker-favourite-added") : Errors.text(kind, message),
                                  Notice.Short, Notice.Center)
+                    // The panel may be open on its favourites: they show the new one at once.
+                    if (ok && result.favourites) emojiPanel.setFavourites("sticker", result.favourites)
                 })
                 onLocationRequested: page.openLocation(model.body)
                 onStarToggled: backend.call("setStarred", { message: model.id, starred: !model.starred },
