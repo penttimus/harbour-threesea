@@ -36,7 +36,7 @@ use Gate::{Hidden, Locked, Missing};
 /// one replaced by a number): the hidden chat `$CHAT`, its group `$GROUP` and list `$LIST`; of
 /// the chat a message `$MESSAGE` (local id) or `$MESSAGE_ID` (message id), our own text message
 /// `$OUTGOING` / `$OUTGOING_ID` (failed), a received file `$FILE`, our file `$OUTGOING_FILE`, our
-/// poll `$POLL`; a favourite GIF `$FAVOURITE`, a folder `$DIR` and an open chat `$OPEN`.
+/// poll `$POLL`; a favourite GIF `$FAVOURITE`, a favourite sticker `$STICKER`, a folder `$DIR` and an open chat `$OPEN`.
 const TABLE: &[(&str, Gate)] = &[
     ("status", Gate::None),
     ("checkLicense", Gate::None),
@@ -286,6 +286,13 @@ const TABLE: &[(&str, Gate)] = &[
         "sendGifFavourite",
         Locked(r#"{"identity":"$CHAT","favourite":"$FAVOURITE"}"#),
     ),
+    ("stickerFavourites", Gate::None),
+    ("addStickerFavourite", Locked(r#"{"message":"$FILE"}"#)),
+    ("removeStickerFavourite", Gate::None),
+    (
+        "sendStickerFavourite",
+        Locked(r#"{"identity":"$CHAT","favourite":"$STICKER"}"#),
+    ),
     ("updateSettings", Gate::None),
     ("setUpdateCheck", Gate::None),
     ("checkForUpdate", Gate::None),
@@ -390,7 +397,24 @@ fn fixture() -> Fixture {
     store
         .set_setting("draft:BBBBBBBB", "PRIVATE DRAFT")
         .unwrap();
-    let (favourite, _) = store.add_gif_favourite("00", Some(1), Some(1), 1).unwrap();
+    let (favourite, _) = store
+        .add_favourite(
+            crate::favourites::FavouriteKind::Gif,
+            "00",
+            Some(1),
+            Some(1),
+            1,
+        )
+        .unwrap();
+    let (sticker, _) = store
+        .add_favourite(
+            crate::favourites::FavouriteKind::Sticker,
+            "01",
+            Some(1),
+            Some(1),
+            1,
+        )
+        .unwrap();
     let group = app
         .create_group("PRIVATE GROUP NAME", &["BBBBBBBB".into()])
         .unwrap()["key"]
@@ -436,6 +460,7 @@ fn fixture() -> Fixture {
             ("OUTGOING_FILE", outgoing_file.id),
             ("POLL", poll),
             ("FAVOURITE", favourite),
+            ("STICKER", sticker),
         ],
         texts: vec![
             ("CHAT", "BBBBBBBB".into()),

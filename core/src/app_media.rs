@@ -4346,6 +4346,151 @@ mod tests {
             .await;
     }
 
+    /// Favourite stickers: only a transparent still picture is kept, a received one without what
+    /// its file says, and one sent from the tab leaves as "Send as sticker" sends it.
+    #[tokio::test(flavor = "current_thread")]
+    async fn a_favourite_sticker_is_kept_and_sent_as_a_sticker() {
+        use crate::favourites::{FavouriteKind, picture_name};
+        use crate::web::images::fixture::{SECRET, png_with_text};
+
+        let (_dir, mut app) = app();
+        app.store
+            .set_identity(&crate::store::StoredIdentity {
+                threema_id: "ABCD1234".into(),
+                client_key: Zeroizing::new([7; 32]),
+                server_group: "a1".into(),
+            })
+            .unwrap();
+        app.store
+            .upsert_contact(&crate::contacts::test_contact("BBBBBBBB"))
+            .unwrap();
+        let contains = |data: &[u8], needle: &[u8]| data.windows(needle.len()).any(|w| w == needle);
+        let add = |app: &mut App, data: Vec<u8>| {
+            app.attachments = vec![Zeroizing::new(data.clone()), Zeroizing::new(data)];
+            app.add_favourite(FavouriteKind::Sticker, None, None, Some(4), Some(4))
+        };
+
+        // From the device: an opaque picture or a GIF is no sticker.
+        for refused in [
+            crate::stickers::fixture::png(false),
+            crate::gif::fixture::clean(),
+        ] {
+            assert!(matches!(add(&mut app, refused), Err(ApiError::NotSticker)));
+        }
+        let sticker = crate::stickers::fixture::png(true);
+        let added = add(&mut app, sticker.clone()).unwrap();
+        let from_device = added["id"].as_i64().unwrap();
+        assert_eq!(added["favourites"].as_array().unwrap().len(), 1);
+        // Not among the GIFs, and their commands don't reach it.
+        assert!(
+            app.favourites_json(FavouriteKind::Gif).unwrap()["favourites"]
+                .as_array()
+                .unwrap()
+                .is_empty()
+        );
+        app.remove_favourite(FavouriteKind::Gif, from_device)
+            .unwrap();
+        assert!(
+            app.media
+                .read_picture(&picture_name(
+                    FavouriteKind::Sticker,
+                    from_device,
+                    MediaPart::File
+                ))
+                .unwrap()
+                .is_some()
+        );
+
+        // From a received sticker: kept without its text, with a transparent thumbnail.
+        let received_bytes = png_with_text(true);
+        let body = json!({"rendering": "sticker", "mediaType": "image/png", "name": "a.png",
+                          "size": received_bytes.len(), "fileState": STATE_LOCAL});
+        let received = app
+            .store
+            .insert_incoming("BBBBBBBB", 1, "file", &body.to_string(), 1)
+            .unwrap()
+            .unwrap();
+        app.media
+            .write(received.id, MediaPart::File, &received_bytes)
+            .unwrap();
+        let kept = app
+            .add_favourite(FavouriteKind::Sticker, Some(received.id), None, None, None)
+            .unwrap()["id"]
+            .as_i64()
+            .unwrap();
+        let read = |app: &App, part| {
+            app.media
+                .read_picture(&picture_name(FavouriteKind::Sticker, kept, part))
+                .unwrap()
+                .unwrap()
+        };
+        assert!(!contains(&read(&app, MediaPart::File), SECRET));
+        assert!(crate::stickers::can_be_sticker(&read(
+            &app,
+            MediaPart::Thumbnail
+        )));
+        // A photo's message is no sticker to keep.
+        let photo =
+            json!({"rendering": "media", "mediaType": "image/png", "fileState": STATE_LOCAL});
+        let photo = app
+            .store
+            .insert_incoming("BBBBBBBB", 2, "file", &photo.to_string(), 1)
+            .unwrap()
+            .unwrap();
+        app.media
+            .write(photo.id, MediaPart::File, &sticker)
+            .unwrap();
+        assert!(matches!(
+            app.add_favourite(FavouriteKind::Sticker, Some(photo.id), None, None, None),
+            Err(ApiError::NotSticker)
+        ));
+
+        let local = tokio::task::LocalSet::new();
+        local
+            .run_until(async {
+                let reply = in_own_set(app.send_favourite(
+                    FavouriteKind::Sticker,
+                    "BBBBBBBB".into(),
+                    from_device,
+                ))
+                .await
+                .unwrap();
+                let id = reply["id"].as_i64().unwrap();
+                let sent: Value =
+                    serde_json::from_str(&app.store.message(id).unwrap().unwrap().body).unwrap();
+                assert_eq!(sent["rendering"], "sticker");
+                assert_eq!(sent["mediaType"], "image/png");
+                assert_eq!(sent["name"], "image.png");
+                assert_eq!(sent["thumbnailMediaType"], "image/png");
+                let stored = app.media.read(id, MediaPart::File).unwrap().unwrap();
+                assert_eq!(stored.as_slice(), sticker.as_slice());
+                // A GIF's id names no sticker.
+                assert!(
+                    in_own_set(app.send_favourite(
+                        FavouriteKind::Gif,
+                        "BBBBBBBB".into(),
+                        from_device
+                    ))
+                    .await
+                    .is_err()
+                );
+            })
+            .await;
+
+        app.remove_favourite(FavouriteKind::Sticker, from_device)
+            .unwrap();
+        assert!(
+            app.media
+                .read_picture(&picture_name(
+                    FavouriteKind::Sticker,
+                    from_device,
+                    MediaPart::File
+                ))
+                .unwrap()
+                .is_none()
+        );
+    }
+
     /// What a video sent as media says about itself stays behind; a file is sent as it is.
     #[tokio::test(flavor = "current_thread")]
     async fn a_media_video_leaves_without_its_metadata() {

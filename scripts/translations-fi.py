@@ -2338,6 +2338,24 @@ FI = {
     "threesea-la-send-as-sticker-hint":
         ("Keeps its transparency and arrives as a sticker",
          "Säilyttää läpinäkyvyytensä ja saapuu tarrana"),
+    "threesea-he-add-sticker":
+        ("Add sticker",
+         "Lisää tarra"),
+    "threesea-la-error-not-sticker":
+        ("Only a still picture with a transparent background can be a sticker.",
+         "Vain liikkumaton kuva, jonka tausta on läpinäkyvä, voi olla tarra."),
+    "threesea-la-no-sticker-favourites":
+        ("No favourite stickers",
+         "Ei tarrasuosikkeja"),
+    "threesea-la-no-sticker-favourites-hint":
+        ("Long press a sticker in a chat to add it, or add a picture with a transparent background from this device.",
+         "Lisää tarra painamalla sitä pitkään keskustelussa tai lisää tältä laitteelta kuva, jonka tausta on läpinäkyvä."),
+    "threesea-la-sticker-favourite-added":
+        ("Added to favourite stickers",
+         "Lisätty tarrasuosikkeihin"),
+    "threesea-me-add-sticker-favourite":
+        ("Add to favourite stickers",
+         "Lisää tarrasuosikkeihin"),
     "threesea-la-license-notification":
         ("Threesea is offline",
          "Threesea on offline-tilassa"),

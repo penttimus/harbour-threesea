@@ -1471,3 +1471,12 @@ Built and tested only as far as the core goes: the bridge and the page are uncom
    - Expect: the switch goes and comes back off for the new picture.
 5. Forward a sticker received from Android to another chat.
    - Expect: it arrives as a sticker again, see-through on Android.
+6. The emoji panel's sticker tab (beside the GIF tab, our own icon).
+   - Expect: empty with its hint and "Add sticker"; a transparent PNG from the picker appears as a
+     tile, see-through, not cropped; an opaque photo is refused with a notice.
+7. Tap a favourite sticker.
+   - Expect: the panel closes and it goes at once, the same as with "Send as sticker" (rendering
+     sticker, PNG thumbnail); Android shows it without a bubble.
+8. Long press a received sticker → "Add to favourite stickers"; long press a tile → Remove.
+   - Expect: a notice, it appears first in the tab; the remorse, then it is gone. The GIF tab
+     is unchanged throughout, and its GIFs still play.

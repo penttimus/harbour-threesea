@@ -148,6 +148,7 @@ var table = {
     findPlaces: { places: [{ name: "Cafe", latitude: 47.21, longitude: 8.81, distance: 120 },
                            { name: "Lake", latitude: 47.3, longitude: 8.9, distance: 12340 }] },
     gifFavourites: { favourites: [] },
+    stickerFavourites: { favourites: [] },
     recentEmoji: { emoji: [] },
     searchMessages: { messages: [] },
     starredMessages: { messages: [] },

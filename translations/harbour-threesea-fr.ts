@@ -479,6 +479,30 @@
             <source>Keeps its transparency and arrives as a sticker</source>
             <translation>Garde sa transparence et arrive comme autocollant</translation>
         </message>
+        <message id="threesea-he-add-sticker">
+            <source>Add sticker</source>
+            <translation>Ajouter un autocollant</translation>
+        </message>
+        <message id="threesea-la-error-not-sticker">
+            <source>Only a still picture with a transparent background can be a sticker.</source>
+            <translation>Seule une image fixe à fond transparent peut être un autocollant.</translation>
+        </message>
+        <message id="threesea-la-no-sticker-favourites">
+            <source>No favourite stickers</source>
+            <translation>Aucun autocollant favori</translation>
+        </message>
+        <message id="threesea-la-no-sticker-favourites-hint">
+            <source>Long press a sticker in a chat to add it, or add a picture with a transparent background from this device.</source>
+            <translation>Appui long sur un autocollant dans une discussion pour l’ajouter, ou ajoutez depuis cet appareil une image à fond transparent.</translation>
+        </message>
+        <message id="threesea-la-sticker-favourite-added">
+            <source>Added to favourite stickers</source>
+            <translation>Ajouté aux autocollants favoris</translation>
+        </message>
+        <message id="threesea-me-add-sticker-favourite">
+            <source>Add to favourite stickers</source>
+            <translation>Ajouter aux autocollants favoris</translation>
+        </message>
         <message id="threesea-la-editing-message">
             <source>Editing message</source>
             <translation>Modification du message</translation>

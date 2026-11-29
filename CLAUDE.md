@@ -418,7 +418,9 @@ notifications for reactions, spam groups as in Android 6.6.0/6.6.1); details in 
   - Own emoji picker like Android (user 2026-10-26): a smiley left of the input swaps
     the keyboard for a panel: recently used, Threema's categories, skin tones on long press,
     backspace, and a GIF tab with the favourite GIFs (add from the device, long press to
-    remove; replaces the chat pulley's "Send GIF" page). Styled like the keyboard (tint, top
+    remove; replaces the chat pulley's "Send GIF" page), and beside it a sticker tab with the
+    favourite stickers, the same in every way (user 2026-11-29; a tap sends it as a sticker,
+    "Add to favourite stickers" on a sticker message). Styled like the keyboard (tint, top
     line, tabs as keys); tab icons from the theme where one fits (history, contact, game
     controller, car, the keyboard's backspace), else ours in the theme's style with its dimmed
     element (`scripts/make-ui-icons.py`); skin tones in a context menu like a bubble's (user); swipe down closes it like the

@@ -13,6 +13,12 @@ Added:
   always as a PNG with its transparency, and its thumbnail too; a forwarded sticker stays one.
   Animated pictures aren't offered, by [penttimus](https://github.com/penttimus), suggested by
   [jmpx448](https://github.com/jmpx448) ([#38](https://github.com/penttimus/harbour-threesea/issues/38)).
+- Favourite stickers, in a tab of their own in the emoji panel beside the favourite GIFs and
+  kept the same way, encrypted on the phone: add a picture with a transparent background from
+  the device, or long press a sticker in a chat → "Add to favourite stickers"; a tap sends it as a
+  sticker, a long press removes it. Threema for Android has no such list; this is Threesea's own,
+  by [penttimus](https://github.com/penttimus), suggested by
+  [jmpx448](https://github.com/jmpx448) ([#38](https://github.com/penttimus/harbour-threesea/issues/38)).
 
 ## [0.4.0] - 2026-11-19
 

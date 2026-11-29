@@ -1182,7 +1182,11 @@ Page {
 
     // A favourite GIF picked in the emoji panel's GIF tab.
     function sendGif(id) {
-        backend.call("sendGifFavourite", { identity: identity, favourite: id }, function(ok, result, kind, message) {
+        sendFavourite("sendGifFavourite", id)
+    }
+    // A favourite from the panel's GIF or sticker tab, sent at once.
+    function sendFavourite(command, id) {
+        backend.call(command, { identity: identity, favourite: id }, function(ok, result, kind, message) {
             if (ok) {
                 page.messageSent(result)
             } else {
@@ -2632,6 +2636,10 @@ Page {
                 page.emojiPanelOpen = false
                 page.sendGif(id)
             }
+            onStickerPicked: {
+                page.emojiPanelOpen = false
+                page.sendFavourite("sendStickerFavourite", id)
+            }
         }
 
         SilicaListView {
@@ -3187,6 +3195,12 @@ Page {
                 onGifFavouriteRequested: backend.call("addGifFavourite", { message: model.id }, function(ok, result, kind, message) {
                     //% "Added to favourite GIFs"
                     Notices.show(ok ? qsTrId("threesea-la-gif-favourite-added") : Errors.text(kind, message),
+                                 Notice.Short, Notice.Center)
+                })
+                onStickerFavouriteRequested: backend.call("addStickerFavourite", { message: model.id },
+                                                          function(ok, result, kind, message) {
+                    //% "Added to favourite stickers"
+                    Notices.show(ok ? qsTrId("threesea-la-sticker-favourite-added") : Errors.text(kind, message),
                                  Notice.Short, Notice.Center)
                 })
                 onLocationRequested: page.openLocation(model.body)

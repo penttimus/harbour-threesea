@@ -412,6 +412,8 @@ public:
     Q_INVOKABLE void dropHeldPicture(int held);
     // Keep a GIF from the device as a favourite (`addGifFavourite`).
     Q_INVOKABLE void addGifFavourite(const QString &path, const QJSValue &callback = QJSValue());
+    // Keep a sticker from the device (`addStickerFavourite`), made as "Send as sticker" makes it.
+    Q_INVOKABLE void addStickerFavourite(const QString &path, const QJSValue &callback = QJSValue());
     VoiceRecorder *voiceRecorder() const;
     // A stored Opus voice message as 16-bit mono 48 kHz PCM; empty if not possible. Thread-safe.
     QByteArray decodeVoice(qint64 message) const;
@@ -508,6 +510,9 @@ private:
     // (a page holding its text, a reply from a notification) would wait for ever. `id`: the
     // sources of a file command, cleaned up after the answer.
     void answerNoCore(const QJSValue &callback, quint64 id = 0);
+    // A favourite from the device, prepared by a FilePreparer as `rendering` asks.
+    void addFavourite(const QString &command, const QString &rendering, const QString &path,
+                      const QJSValue &callback);
     void stopCore();
     void requestDataRemoval(const QString &pin);
     void dataRemovalRefused(const QVariantMap &error, const QString &kind);

@@ -1020,6 +1020,20 @@ void ThreeseBackend::importOldChatTones()
 
 void ThreeseBackend::addGifFavourite(const QString &path, const QJSValue &callback)
 {
+    // Prepared like a GIF sent as media: size and first-frame thumbnail; the core checks it is one.
+    addFavourite(QStringLiteral("addGifFavourite"), QStringLiteral("media"), path, callback);
+}
+
+void ThreeseBackend::addStickerFavourite(const QString &path, const QJSValue &callback)
+{
+    // Prepared as "Send as sticker" prepares it (a PNG and a PNG thumbnail), so a favourite
+    // leaves as that would; the core checks it is one.
+    addFavourite(QStringLiteral("addStickerFavourite"), QStringLiteral("sticker"), path, callback);
+}
+
+void ThreeseBackend::addFavourite(const QString &command, const QString &rendering, const QString &path,
+                                  const QJSValue &callback)
+{
     if (!m_core) {
         answerNoCore(callback);
         return;
@@ -1030,9 +1044,8 @@ void ThreeseBackend::addGifFavourite(const QString &path, const QJSValue &callba
     }
     QVariantMap request;
     request.insert(QStringLiteral("id"), static_cast<double>(id));
-    request.insert(QStringLiteral("cmd"), QStringLiteral("addGifFavourite"));
-    // Prepared like a GIF sent as media: size and first-frame thumbnail; the core checks it is one.
-    request.insert(QStringLiteral("rendering"), QStringLiteral("media"));
+    request.insert(QStringLiteral("cmd"), command);
+    request.insert(QStringLiteral("rendering"), rendering);
     const QString localPath = path.startsWith(QLatin1String("file://")) ? QUrl(path).toLocalFile() : path;
     auto *preparer = new FilePreparer(localPath, request);
     connect(preparer, &FilePreparer::prepared, this, &ThreeseBackend::filePrepared, Qt::QueuedConnection);
