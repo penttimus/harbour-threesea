@@ -490,10 +490,12 @@ Item {
             width: parent.width - 2 * x
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
-            font.pixelSize: Theme.fontSizeMedium
+            // Small: three lines of it and the button still fit the panel (the German and the
+            // sticker's are that long).
+            font.pixelSize: Theme.fontSizeSmall
             color: Theme.secondaryHighlightColor
             text: panel.tab === panel.stickerTab
-                  //% "Long press a sticker in a chat to add it, or add a picture with a transparent background from this device."
+                  //% "Long press a sticker in a chat to add it, or add a transparent picture from this device."
                   ? qsTrId("threesea-la-no-sticker-favourites-hint")
                   //% "Long press a GIF in a chat to add it, or add one from this device."
                   : qsTrId("threesea-la-no-gif-favourites-hint")

@@ -499,8 +499,8 @@
             <translation>Aucun autocollant favori</translation>
         </message>
         <message id="threesea-la-no-sticker-favourites-hint">
-            <source>Long press a sticker in a chat to add it, or add a picture with a transparent background from this device.</source>
-            <translation>Appui long sur un autocollant dans une discussion pour l’ajouter, ou ajoutez depuis cet appareil une image à fond transparent.</translation>
+            <source>Long press a sticker in a chat to add it, or add a transparent picture from this device.</source>
+            <translation>Appui long sur un autocollant dans une discussion pour l’ajouter, ou ajoutez une image transparente depuis cet appareil.</translation>
         </message>
         <message id="threesea-la-sticker-favourite-added">
             <source>Added to favourite stickers</source>

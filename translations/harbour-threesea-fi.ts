@@ -499,8 +499,8 @@
             <translation>Ei tarrasuosikkeja</translation>
         </message>
         <message id="threesea-la-no-sticker-favourites-hint">
-            <source>Long press a sticker in a chat to add it, or add a picture with a transparent background from this device.</source>
-            <translation>Lisää tarra painamalla sitä pitkään keskustelussa tai lisää tältä laitteelta kuva, jonka tausta on läpinäkyvä.</translation>
+            <source>Long press a sticker in a chat to add it, or add a transparent picture from this device.</source>
+            <translation>Lisää tarra painamalla sitä pitkään keskustelussa tai lisää läpinäkyvä kuva tältä laitteelta.</translation>
         </message>
         <message id="threesea-la-sticker-favourite-added">
             <source>Added to favourite stickers</source>

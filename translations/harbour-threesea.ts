@@ -499,7 +499,7 @@
             <translation type="unfinished" />
         </message>
         <message id="threesea-la-no-sticker-favourites-hint">
-            <source>Long press a sticker in a chat to add it, or add a picture with a transparent background from this device.</source>
+            <source>Long press a sticker in a chat to add it, or add a transparent picture from this device.</source>
             <translation type="unfinished" />
         </message>
         <message id="threesea-la-sticker-favourite-added">

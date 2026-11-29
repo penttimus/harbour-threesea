@@ -2355,8 +2355,8 @@ DE = {
         ("No favourite stickers",
          "Keine Lieblingssticker"),
     "threesea-la-no-sticker-favourites-hint":
-        ("Long press a sticker in a chat to add it, or add a picture with a transparent background from this device.",
-         "Halte einen Sticker in einem Chat gedrückt, um ihn hinzuzufügen, oder füge ein Bild mit transparentem Hintergrund von diesem Gerät hinzu."),
+        ("Long press a sticker in a chat to add it, or add a transparent picture from this device.",
+         "Halte einen Sticker in einem Chat gedrückt, um ihn hinzuzufügen, oder füge ein transparentes Bild von diesem Gerät hinzu."),
     "threesea-la-sticker-favourite-added":
         ("Added to favourite stickers",
          "Zu den Lieblingsstickern hinzugefügt"),

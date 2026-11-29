@@ -2352,8 +2352,8 @@ FI = {
         ("No favourite stickers",
          "Ei tarrasuosikkeja"),
     "threesea-la-no-sticker-favourites-hint":
-        ("Long press a sticker in a chat to add it, or add a picture with a transparent background from this device.",
-         "Lisää tarra painamalla sitä pitkään keskustelussa tai lisää tältä laitteelta kuva, jonka tausta on läpinäkyvä."),
+        ("Long press a sticker in a chat to add it, or add a transparent picture from this device.",
+         "Lisää tarra painamalla sitä pitkään keskustelussa tai lisää läpinäkyvä kuva tältä laitteelta."),
     "threesea-la-sticker-favourite-added":
         ("Added to favourite stickers",
          "Lisätty tarrasuosikkeihin"),

@@ -2358,8 +2358,8 @@ FR = {
         ("No favourite stickers",
          "Aucun autocollant favori"),
     "threesea-la-no-sticker-favourites-hint":
-        ("Long press a sticker in a chat to add it, or add a picture with a transparent background from this device.",
-         "Appui long sur un autocollant dans une discussion pour l’ajouter, ou ajoutez depuis cet appareil une image à fond transparent."),
+        ("Long press a sticker in a chat to add it, or add a transparent picture from this device.",
+         "Appui long sur un autocollant dans une discussion pour l’ajouter, ou ajoutez une image transparente depuis cet appareil."),
     "threesea-la-sticker-favourite-added":
         ("Added to favourite stickers",
          "Ajouté aux autocollants favoris"),
