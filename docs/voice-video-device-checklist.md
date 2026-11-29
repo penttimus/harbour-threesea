@@ -1454,3 +1454,22 @@ combination still has to be tried once.
    - Expect: not squeezed; the sides are cut instead.
 5. A group call with the camera.
    - Expect: upright (the group engine has no size limit for the camera yet: watch the load).
+
+# Added 2026-11-29 (pictures for a watch, ADR 0037, issue #39)
+
+Needs a watch paired through Amazfish. Settings → Notifications → "Pictures for a watch" on,
+"Show message content" on.
+
+1. Have someone send a photo while the app is in the background.
+   - Expect: the phone's notification looks as before; on the watch, opening it shows the
+     picture (Amazfish sends it then, some 15–20 s). `ls -l /tmp` (or `/dev/shm` if that is the
+     folder) shows one `threesea-picture-<random>.jpg`, `-rw-------`, owned by the user.
+   - If the watch shows nothing: whether Amazfish, outside the sandbox, sees the file at all
+     (compare `ls` in a terminal with what the app wrote), and whether it wants `file://`.
+2. Then a text in the same chat; open the chat; dismiss a picture's notification; mark a chat
+   private with a picture's notification shown; let the app lock come on (app lock on).
+   - Expect: each time the file is gone at once; the watch shows no picture for the text.
+3. A photo in a private chat; a photo with "Show message content" off; the setting off.
+   - Expect: no file.
+4. Kill the app (`pkill -9 harbour-threesea`) with a picture's notification shown, start it again.
+   - Expect: the file is there until the start, then gone.

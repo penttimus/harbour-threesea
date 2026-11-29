@@ -5,6 +5,17 @@ All notable changes. Versions follow `MAJOR.MINOR.PATCH`; each release is built 
 
 ## [Unreleased]
 
+Added:
+
+- Settings → Notifications → "Pictures for a watch": the notification of a received picture also
+  carries the picture, so that a connected watch (through Amazfish) can show it. Lipstick doesn't
+  draw it, so the phone looks the same. Off by default and only with "Show message content"; never
+  for private chats. The picture is the message's thumbnail, kept unencrypted in the phone's memory
+  only while its notification is shown, under a name that says nothing. The idea is
+  [jmpx448](https://github.com/jmpx448)'s
+  ([#39](https://github.com/penttimus/harbour-threesea/issues/39)), by
+  [penttimus](https://github.com/penttimus).
+
 ## [0.4.0] - 2026-11-19
 
 A new icon and a cover that lists who is waiting, notifications for reactions, and what Threema

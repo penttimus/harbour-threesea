@@ -4664,6 +4664,14 @@
             <source>Otherwise notifications show who wrote, but not what, e.g. on the lock screen.</source>
             <translation type="unfinished" />
         </message>
+        <message id="threesea-la-notification-pictures">
+            <source>Pictures for a watch</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-notification-pictures-description">
+            <source>So that a connected watch can show a received picture, it stays unencrypted in the phone's memory while its notification is shown. Never for private chats.</source>
+            <translation type="unfinished" />
+        </message>
         <message id="threesea-se-notifications-calls">
             <source>Calls</source>
             <translation type="unfinished" />

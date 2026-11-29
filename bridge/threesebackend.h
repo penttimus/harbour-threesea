@@ -69,6 +69,10 @@ class ThreeseBackend : public QObject
                    NOTIFY notificationSettingsChanged)
     Q_PROPERTY(bool notificationPreview READ notificationPreview WRITE setNotificationPreview
                    NOTIFY notificationSettingsChanged)
+    // An image message's thumbnail as the chat notification's picture, for a watch (off by default;
+    // only with the previews; ADR 0037). Device-local; the core hears it with the previews.
+    Q_PROPERTY(bool notificationPictures READ notificationPictures WRITE setNotificationPictures
+                   NOTIFY notificationSettingsChanged)
     // The cover lists who waits; with this also each chat's last message (Settings → Privacy,
     // off by default). Device-local.
     Q_PROPERTY(bool coverPreviews READ coverPreviews WRITE setCoverPreviews NOTIFY notificationSettingsChanged)
@@ -190,6 +194,8 @@ public:
         emit addressBookSyncedAtChanged();
     }
     void setNotificationPreview(bool preview);
+    bool notificationPictures() const;
+    void setNotificationPictures(bool pictures);
     void setCoverPreviews(bool previews);
     void setCoverColour(int colour);
     void setCoverWaves(int waves);
@@ -304,6 +310,9 @@ public:
     // Keeps a chat's notification among the lock screen's icons, also in a category without a
     // priority of its own (im.received). In C++ as QML can't set a hint.
     Q_INVOKABLE void keepOnLockScreen(QObject *notification);
+    // The picture a watch shows with a chat's notification (`image-path`, which lipstick doesn't
+    // draw; ADR 0037): the file the core wrote, or "" for none.
+    Q_INVOKABLE void setNotificationPicture(QObject *notification, const QString &path);
     bool enterToSend() const { return QSettings().value(QStringLiteral("enterToSend"), true).toBool(); }
     void setEnterToSend(bool send)
     {
@@ -491,6 +500,8 @@ private:
     void loadBubbleSettings();
     static void onCoreMessage(void *userData, const char *json);
     void startCore(QByteArray key);
+    // The core decides on the notifications' pictures; this tells it whether they are wanted.
+    void tellNotificationPictures();
     // A 512 px square JPEG as the attachment; with `safeCopy` also Threema Safe's 400 px, q=60
     // version as the second one.
     void sendSquarePicture(const QString &path, QVariantMap request, const QJSValue &callback,

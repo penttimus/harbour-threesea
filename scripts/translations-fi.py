@@ -3488,6 +3488,12 @@ FI = {
     "threesea-la-notification-preview-who-description":
         ("Otherwise notifications show who wrote, but not what, e.g. on the lock screen.",
          "Muuten ilmoitukset näyttävät, kuka kirjoitti, mutta eivät mitä, esim. lukitusnäytöllä."),
+    "threesea-la-notification-pictures":
+        ("Pictures for a watch",
+         "Kuvat kellolle"),
+    "threesea-la-notification-pictures-description":
+        ("So that a connected watch can show a received picture, it stays unencrypted in the phone's memory while its notification is shown. Never for private chats.",
+         "Jotta yhdistetty kello voi näyttää vastaanotetun kuvan, se pysyy salaamattomana puhelimen muistissa niin kauan kuin sen ilmoitus näkyy. Ei koskaan yksityisissä keskusteluissa."),
     "threesea-se-notifications-calls":
         ("Calls",
          "Puhelut"),
