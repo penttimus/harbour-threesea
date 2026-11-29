@@ -921,6 +921,20 @@ pub enum Command {
     SetLogLevel {
         level: String,
     },
+    /// Settings → Notifications → pictures for a watch, with the previews and the notifications
+    /// on: the UI tells us at the start and on every change (ADR 0037). Off takes every picture.
+    SetNotificationPictures {
+        on: bool,
+    },
+    /// The picture for the chat notification now showing this message: `{path}` of its thumbnail
+    /// in memory, or `{}`. The chat's previous picture goes (ADR 0037).
+    NotificationPicture {
+        message: i64,
+    },
+    /// The chat's notification closed: its picture goes.
+    DropNotificationPicture {
+        identity: String,
+    },
     /// Settings → Advanced: `{on, multiDevice}` — forward security (forced off while
     /// multi-device is active, SE-199).
     ForwardSecurity,
@@ -1480,6 +1494,9 @@ pub struct Shared {
     pub(crate) shares_closed: Arc<std::sync::atomic::AtomicBool>,
     /// Whether the wall-clock sweep of shared copies runs ([`crate::app_media::keep_sweeping`]).
     pub(crate) share_sweep_running: std::rc::Rc<std::cell::Cell<bool>>,
+    /// The chat notifications' pictures for a watch (ADR 0037).
+    pub(crate) notification_pictures:
+        std::cell::RefCell<crate::app_notification_pictures::NotificationPictures>,
     /// The app's data directory (store, media, the in-app log).
     pub(crate) data_dir: PathBuf,
     /// A data backup added contacts: what they support is unknown until the next refresh.
@@ -1630,6 +1647,7 @@ impl App {
             shares_voided: std::rc::Rc::default(),
             shares_closed: Arc::default(),
             share_sweep_running: std::rc::Rc::default(),
+            notification_pictures: std::cell::RefCell::default(),
             data_dir: start.data_dir.clone(),
             imported_contacts_unchecked: std::cell::Cell::new(false),
             in_background: std::cell::Cell::new(false),
@@ -2139,6 +2157,8 @@ impl App {
                 current_pin,
             } => {
                 self.check_lock(current_pin.as_deref())?;
+                // Set with the PIN, here: the app is open.
+                self.pictures_app_lock(true);
                 let lock = enabled.then_some(crate::applock::LockOptions {
                     pin: pin.as_deref().or(current_pin.as_deref()),
                     new_pin: pin.is_some(),
@@ -2156,6 +2176,7 @@ impl App {
                 }
                 self.check_lock(Some(&pin))?;
                 self.write_pass = None;
+                self.pictures_app_lock(true);
                 if private_chats {
                     self.unlocked.set(true);
                     self.update_media_gate();
@@ -2166,6 +2187,8 @@ impl App {
             }
             Command::Lock { pending_files } => {
                 self.unlocked.set(false);
+                // With the app lock the notifications show no chat, and their pictures go.
+                self.pictures_app_lock(false);
                 // A share asked for before goes nowhere; one made stays until its deadline, for the
                 // app it went to (ADR 0031).
                 self.void_shares();
@@ -2693,6 +2716,12 @@ impl App {
             }
             Command::SetLogLevel { level } => {
                 crate::runtime::set_log_level(&level);
+                Ok(json!({}))
+            }
+            Command::SetNotificationPictures { on } => Ok(self.set_notification_pictures(on)),
+            Command::NotificationPicture { message } => self.notification_picture(message),
+            Command::DropNotificationPicture { identity } => {
+                self.drop_notification_picture(&identity);
                 Ok(json!({}))
             }
             Command::ForwardSecurity => Ok(json!({

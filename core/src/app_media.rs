@@ -1377,8 +1377,9 @@ thread_local! {
         const { std::cell::RefCell::new(None) };
 }
 
-/// Where copies for sharing go ([`memory_backed_folder`]).
-fn share_folder() -> Option<PathBuf> {
+/// Where copies for sharing go ([`memory_backed_folder`]), and the notifications' pictures
+/// (`app_notification_pictures`).
+pub(crate) fn share_folder() -> Option<PathBuf> {
     #[cfg(test)]
     return SHARE_FOLDER_FOR_TESTS.with(|folder| folder.borrow().clone());
     #[cfg(not(test))]

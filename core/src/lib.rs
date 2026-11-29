@@ -19,6 +19,7 @@ pub mod app_groups;
 pub mod app_media;
 pub mod app_messages;
 pub mod app_multidevice;
+pub mod app_notification_pictures;
 pub mod app_polls;
 pub mod app_safe;
 pub mod app_spam;
