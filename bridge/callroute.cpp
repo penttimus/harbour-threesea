@@ -203,10 +203,20 @@ void CallRoute::setCall(bool running)
 void CallRoute::answeredRoute(const QString &device)
 {
     if (m_running) {
-        m_output = device;
-        settle();
-        followHeadset();
-        show();
+        routed(device);
+    }
+}
+
+// Where the call's sound is now.
+void CallRoute::routed(const QString &device)
+{
+    const bool arrived = device == QLatin1String(BluetoothCall) && m_output != device;
+    m_output = device;
+    settle();
+    followHeadset();
+    show();
+    if (arrived) {
+        emit handsFree();
     }
 }
 
@@ -274,9 +284,6 @@ void CallRoute::giveUp()
 void CallRoute::onRouteChanged(const QString &device, uint type)
 {
     if (m_running && (type & OutputType) && (type & ActiveType)) {
-        m_output = device;
-        settle();
-        followHeadset();
-        show();
+        routed(device);
     }
 }

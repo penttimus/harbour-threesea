@@ -39,3 +39,12 @@ void CallVolume::updateKeys()
 void CallVolume::onSteps(uint, uint)
 {
 }
+
+uint CallVolume::audibleStep(uint, uint)
+{
+    return 0;
+}
+
+void CallVolume::audibleOnHeadset()
+{
+}

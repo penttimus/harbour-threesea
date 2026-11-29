@@ -1690,8 +1690,9 @@ Confirmed on a second phone on 2026-11-29 (issue 26; a Jolla Phone 2026, Sailfis
 Sennheiser Momentum 4): the built-in version puts the call into the headset. The silence in the
 first tries there was the volume: with card, route, profile and port all as they should be, the
 `phone` role's volume on the hands-free route stood at 0 %, and the volume keys on the call's page
-brought it to 100 % and the sound with it. What the app should do about a volume that is zero
-when such a call starts is open (user decision 2026-11-10: zero is zero).
+brought it to 100 % and the sound with it. A call that comes to the hands-free route with the
+volume at zero now sets it once to a low, audible step (user decision 2026-11-29, the one
+exception to "zero is zero"; ADR 0034's update of that day). Not heard on a phone yet.
 
 ## Reaction notifications as in Android 6.6.1 (2026-11-18)
 

@@ -32,6 +32,9 @@ const char *const VolumeInterface = "com.Meego.MainVolume2";
 const char *const Properties = "org.freedesktop.DBus.Properties";
 // From the top step down to the lowest.
 const double RangeDb = 24.0;
+// How long after a call came to the hands-free route a step of zero is still taken for that
+// route's stored one, and not for the user's doing.
+const qint64 ArrivalMs = 3000;
 
 QString busAddress()
 {
@@ -75,6 +78,47 @@ double CallVolume::gainFor(uint stepCount, uint currentStep)
     return std::pow(10.0, -RangeDb * (1.0 - position) / 20.0);
 }
 
+uint CallVolume::audibleStep(uint stepCount, uint safeStep)
+{
+    if (stepCount < 2) {
+        return 0;
+    }
+    uint step = qMax(1u, (stepCount - 1) * 2 / 5);
+    if (safeStep > 0 && step > safeStep) {
+        step = safeStep;
+    }
+    return step;
+}
+
+void CallVolume::audibleOnHeadset()
+{
+    if (m_raised || !m_held) {
+        return;
+    }
+    m_raisePending = true;
+    m_arrival.start();
+    raiseFromZero();
+}
+
+// The step as it is now is the hands-free route's stored one: at zero it goes up, once.
+void CallVolume::raiseFromZero()
+{
+    if (!m_raisePending || !m_listening || m_stepCount < 2) {
+        return;
+    }
+    if (m_arrival.elapsed() > ArrivalMs) {
+        m_raisePending = false;
+        return;
+    }
+    if (m_step != 0) {
+        return;
+    }
+    m_raisePending = false;
+    m_raised = true;
+    qInfo("threesea: the call's volume on the headset was at zero, raised to a low step");
+    setStep(audibleStep(m_stepCount, m_safeStep));
+}
+
 void CallVolume::follow(GstElement *volume)
 {
     if (!volume) {
@@ -114,6 +158,8 @@ void CallVolume::onHeld(bool held)
     listen(held);
     updateKeys();
     if (!held) {
+        m_raisePending = false;
+        m_raised = false;
         {
             std::lock_guard<std::mutex> guard(m_lock);
             for (GstElement *element : m_elements) {
@@ -180,6 +226,15 @@ void CallVolume::onSteps(uint stepCount, uint currentStep)
         m_stepCount = stepCount;
         m_step = currentStep;
         apply();
+        // The route's own step, reported after the route's news: zero goes up, anything else
+        // is the user's and ends the wait.
+        if (m_raisePending) {
+            if (currentStep == 0) {
+                raiseFromZero();
+            } else {
+                m_raisePending = false;
+            }
+        }
     }
 }
 
@@ -194,9 +249,16 @@ void CallVolume::step(int by)
         top = m_safeStep;
     }
     const uint wanted = by > 0 ? qMin(m_step + 1, qMax(top, m_step)) : (m_step > 0 ? m_step - 1 : 0);
+    // The keys are the user's word: what the step is from here on is not ours to change.
+    m_raisePending = false;
     if (wanted == m_step) {
         return;
     }
+    setStep(wanted);
+}
+
+void CallVolume::setStep(uint wanted)
+{
     m_step = wanted;
     apply();
     QDBusMessage set = QDBusMessage::createMethodCall(QString(), QLatin1String(VolumePath),

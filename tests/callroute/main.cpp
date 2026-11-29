@@ -29,9 +29,11 @@ public:
     QList<bool> sent;
     QList<bool> headset;
     int failed = 0;
+    int handsFree = 0;
     Route()
     {
         connect(this, &CallRoute::failed, [this]() { ++failed; });
+        connect(this, &CallRoute::handsFree, [this]() { ++handsFree; });
     }
     using CallRoute::answeredRoute;
     using CallRoute::answeredSend;
@@ -151,11 +153,31 @@ void testBluetoothHeadset()
     check(!r.available(), "a Bluetooth headset has no button");
     r.route("bluetootha2dp");
     check(r.headset.size() == 1, "a headset without hands-free: not asked again");
+    check(r.handsFree == 0, "on A2DP: not yet on the hands-free route");
     r.route("bluetoothsco");
     check(r.headset.size() == 1 && !r.available(), "on hands-free: nothing more");
     check(r.sent.isEmpty(), "the loudspeaker was never touched");
+    // What the volume waits for (issue 26): said when the call gets there, not while it stays.
+    check(r.handsFree == 1, "on hands-free: said once");
+    r.route("bluetoothsco");
+    check(r.handsFree == 1, "still on hands-free: not said again");
+    r.route("bluetootha2dp");
+    r.route("bluetoothsco");
+    check(r.handsFree == 2, "back on hands-free: said again");
     r.setCall(false);
-    check(r.headset == (QList<bool>{ true, false }), "taken back with the call");
+    check(r.headset.last() == false, "taken back with the call");
+    r.route("bluetoothsco");
+    check(r.handsFree == 2, "no call: nothing said");
+
+    // A call that starts with the sound already on the hands-free route.
+    Route there;
+    there.setCall(true);
+    there.answeredRoute(QStringLiteral("bluetoothsco"));
+    check(there.handsFree == 1, "a call that starts on hands-free: said");
+    there.setCall(false);
+    there.setCall(true);
+    there.answeredRoute(QStringLiteral("bluetoothsco"));
+    check(there.handsFree == 2, "the next call there: said again");
 
     // Connected during the call, gone, and back.
     Route later;

@@ -2,6 +2,7 @@
 #ifndef CALLVOLUME_H
 #define CALLVOLUME_H
 
+#include <QElapsedTimer>
 #include <QObject>
 #include <QVector>
 
@@ -28,7 +29,14 @@ class ResourceSet;
 //
 // Zero is zero (user decision 2026-11-10): at the media volume's lowest step a call or a message
 // is silent, and `silent` has the UI say so, rather than the app deciding that something is to
-// be heard. Full only.
+// be heard: nothing is to come out of the phone louder than its owner set it.
+//
+// One exception (user decision 2026-11-29, issue 26): a call on a Bluetooth headset's hands-free
+// route. That route has a step of its own, which nobody sets on purpose (music goes over the
+// headset's other profile), and with the headset on nobody looks at the page that says "turn
+// the volume up". When a call's sound comes to that route and the step is zero, it is set once
+// to a low, clearly audible one (`audibleStep`). Once a call: turned down to zero after that, it
+// stays there. Full only.
 class CallVolume : public QObject
 {
     Q_OBJECT
@@ -45,6 +53,13 @@ public:
 
     // The top step plays as it comes, the first step 24 dB below it, zero is silent.
     static double gainFor(uint stepCount, uint currentStep);
+    // The step a call on a headset is raised to from zero: two fifths of the way up, at least the
+    // first step, and not above the step from which the system warns (0: no such step).
+    static uint audibleStep(uint stepCount, uint safeStep);
+
+public slots:
+    // A call's sound has come to a Bluetooth headset's hands-free route (CallRoute::handsFree).
+    void audibleOnHeadset();
 
 signals:
     void silentChanged();
@@ -61,6 +76,8 @@ private:
     explicit CallVolume(QObject *parent = nullptr);
     void listen(bool on);
     void step(int by);
+    void setStep(uint wanted);
+    void raiseFromZero();
     void apply();
 
     std::mutex m_lock;
@@ -75,6 +92,12 @@ private:
     bool m_silent = false;
     bool m_listening = false;
     bool m_keysAsked = false;
+    // A call has come to the hands-free route: the step the system reports for it is waited for
+    // (it may come before or after the route's news), for as long as `m_arrival` runs.
+    bool m_raisePending = false;
+    // Raised once in this call: not again.
+    bool m_raised = false;
+    QElapsedTimer m_arrival;
     ResourcePolicy::ResourceSet *m_keys = nullptr;
 };
 

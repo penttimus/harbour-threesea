@@ -271,6 +271,8 @@ int main(int argc, char *argv[])
     // Here, on this thread and before anything holds the call class: it listens for that and for
     // the keys, and the engines first reach it from a streaming thread.
     view->rootContext()->setContextProperty(QStringLiteral("callVolume"), CallVolume::instance());
+    // A call on a Bluetooth headset is not left silent by a volume nobody chose (issue 26).
+    QObject::connect(callRoute, &CallRoute::handsFree, CallVolume::instance(), &CallVolume::audibleOnHeadset);
 #else
     view->rootContext()->setContextProperty(QStringLiteral("callVolume"), static_cast<QObject *>(nullptr));
 #endif

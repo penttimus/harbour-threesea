@@ -149,3 +149,32 @@ Tried by hand on a phone before it was built (Jolla Phone 2026, 0.3.1, `dbus-sen
 string:bluetoothsco uint32:1 uint32:1` during a call): the call moved from the phone into the
 headphones, the other side heard the headset's microphone, and after taking it back the routes
 were `bluetootha2dp` and `microphone` again.
+
+## Update 2026-11-29: confirmed on a second phone, and a volume of zero there (issue 26)
+On a second Jolla Phone 2026 (Sailfish OS 5.2, a Sennheiser Momentum 4) the built-in version
+does what the try by hand did: card on the hands-free profile, route `bluetoothsco`, the droid
+card on `voicecall` with the port `output-bluetooth_sco`. The first calls there were silent all
+the same. The reporter found why: the `phone` role's volume stood at 0 %, and the volume keys on
+the call's page brought it to 100 % and the sound with it.
+
+The media volume has a step per route, and `CallVolume` follows the step of the route the call
+is on. The hands-free route's step is one nobody sets on purpose: music goes over the headset's
+other profile, so the step is whatever was left there. On the first phone it was not zero, which
+is all that made that phone work.
+
+"Zero is zero" (user decision 2026-11-10) is there so that nothing comes out of the phone
+louder than its owner set it. On this route it kept a call silent that nobody had turned down,
+and the page that says "Turn the volume up to hear the call" is in a pocket while the headset is
+on. So one exception (user decision 2026-11-29): when a call's sound comes to the hands-free
+route, at the call's start or from somewhere else, and the step is zero, `CallVolume` sets it
+once to a low, clearly audible one: two fifths of the way up, at least the first step, not above
+the step from which the system warns on a headset. Once a call: turned down to zero after that,
+it stays there. The earpiece, the loudspeaker, a wired headset and a voice message at the ear
+keep zero as zero.
+
+`CallRoute::handsFree` says when the sound gets there. The step the system reports for the
+route can come before that or after it, so a zero within three seconds of the arrival counts as
+the route's own; a volume key ends the wait, as the keys are the user's word.
+
+Not known: why the first of the reporter's calls was heard from the phone itself with the route
+on `bluetoothsco`. And the level: two fifths is a guess until someone has heard it.

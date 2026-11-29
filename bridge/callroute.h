@@ -45,6 +45,9 @@ signals:
     void changed();
     // What the user asked for didn't happen: the sound stays where it was.
     void failed();
+    // A running call's sound has come to a Bluetooth headset's hands-free route, at its start or
+    // from somewhere else (CallVolume: a volume of zero there is nobody's choice).
+    void handsFree();
 
 protected:
     // The bus, apart from the logic.
@@ -66,6 +69,7 @@ private:
     void giveUp();
     void show();
     void followHeadset();
+    void routed(const QString &device);
 
     bool m_running = false;
     bool m_available = false;

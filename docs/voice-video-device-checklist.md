@@ -668,6 +668,12 @@ Full, unless it says otherwise. With a second phone calling.
       the headset's microphone (it did when tried by hand). After the call: music in the headphones
       again, `ActiveRoutes` back to `bluetootha2dp`. Headphones without a microphone (no
       hands-free profile): note where the call goes.
+    - A volume of zero there (2026-11-29, issue 26). During a call in the headphones turn the
+      volume all the way down with the keys, end the call, and call again: the new call is heard,
+      low but clearly, and the journal (log on "Detailed") says `the call's volume on the headset
+      was at zero, raised to a low step`. Say whether that level is right. Then turn it down to
+      zero during this call: it stays silent, and the page says "Turn the volume up to hear the
+      call". The same on the earpiece (no headset): a call with the volume at zero stays silent.
 12. Bluetooth headset goes out of range or off during a call.
     - Note where the sound goes. Android has a setting that ends the call then; we only add one if
       the sound ends up somewhere you wouldn't want.
