@@ -253,6 +253,7 @@ impl App {
     /// marked private (or not) takes its older messages along.
     pub(crate) fn gate_media(&self, event: &crate::providers::CoreEvent) {
         use crate::providers::CoreEvent;
+        self.follow_notification_pictures(event);
         if let CoreEvent::PrivateChanged { private, .. } = event {
             // From any source (this device, another one, a restored group): copies under a now
             // private chat's names go, and a share on its way with them.
@@ -408,6 +409,8 @@ impl Shared {
             // Under the chat's name, in a folder the user's other apps can list.
             self.void_shares();
             crate::app_media::remove_shared_files();
+            // Its notification's picture, readable there too (ADR 0037).
+            self.drop_notification_picture(key);
         }
         self.update_media_gate();
         let _ = self

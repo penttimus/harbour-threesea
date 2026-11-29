@@ -247,6 +247,17 @@ Rules:
    process and when the app starts again, not at the lock. Its limits: until that deadline the
    user's other apps can read it, since Sailjail gives no private `/tmp`; after a crash or kill
    it stays until the app starts again or the device restarts.
+   Pictures for a watch (Settings → Notifications, off by default; ADR 0037; user decision
+   2026-11-29, issue #39): with it and the notification previews on, the core writes the
+   thumbnail of a received image message, decrypted, into the same tmpfs folder as Share,
+   owner only, under a random name, one per chat, for the chat notification's `image-path` hint
+   (a watch's companion app, e.g. Amazfish, reads it by its path); never for a private chat, nor
+   while the app lock is on. It goes when the notification closes or shows another message, when
+   the chat is read, deleted or marked private (here or on a linked device), when its message is
+   deleted, at the app lock, when the setting, the previews or the notifications go off, at
+   "Delete ID and data", at the end of the process and when the app starts again. Its limits:
+   while it is there the user's other apps can read it; after a crash or kill it stays until
+   the app starts again or the device restarts.
    Keep pictures in memory (Settings → Media and storage, off by default, the user's choice):
    Qt's image cache may keep decoded pictures of non-private chats, unwiped, while the app
    runs; a private chat's bubbles never ask for it. `purgeImageCache` empties it of every

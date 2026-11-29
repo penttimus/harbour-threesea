@@ -28,6 +28,7 @@ QtObject {
         property double addressBookSyncedAt: 0
         property bool notificationsEnabled: true
         property bool notificationPreview: true
+        property bool notificationPictures: false
         property bool reactionsChats: true
         property bool reactionsGroups: true
         property bool passphraseKeyboard: true
@@ -90,6 +91,9 @@ QtObject {
         }
         function refreshUnread() { }
         function chatTone() { return "" }
+        // The `image-path` hint each notification was given last (ADR 0037), by its chat.
+        property var pictureHints: ({})
+        function setNotificationPicture(n, path) { pictureHints[n.identity] = path }
         // What the camera pages were told to remove.
         property var removedCaptures: []
         function captureFile(extension) { return "/cache/capture/test." + extension }

@@ -44,6 +44,18 @@ Page {
                 onClicked: backend.notificationPreview = !checked
             }
 
+            // A watch's companion app (e.g. Amazfish) reads the picture by its path (ADR 0037).
+            TextSwitch {
+                automaticCheck: false
+                enabled: backend.notificationsEnabled && backend.notificationPreview
+                checked: backend.notificationPictures
+                //% "Pictures for a watch"
+                text: qsTrId("threesea-la-notification-pictures")
+                //% "So that a connected watch can show a received picture, it stays unencrypted in the phone's memory while its notification is shown. Never for private chats."
+                description: qsTrId("threesea-la-notification-pictures-description")
+                onClicked: backend.notificationPictures = !checked
+            }
+
             // Android's sound and vibration, for chats and for groups.
             SectionHeader {
                 //% "Chats"

@@ -647,6 +647,7 @@ void ThreeseBackend::startCore(QByteArray key)
     }
     QJSValue none;
     call(QStringLiteral("setImageSize"), QVariantMap{{QStringLiteral("side"), imageSize()}}, none);
+    tellNotificationPictures();
 }
 
 void ThreeseBackend::fail(const QString &kind, const QString &detail)
@@ -1429,6 +1430,14 @@ void ThreeseBackend::keepOnLockScreen(QObject *notification)
     }
 }
 
+void ThreeseBackend::setNotificationPicture(QObject *notification, const QString &path)
+{
+    // Never an invalid QVariant: the hints go over D-Bus, where it would fail the whole call.
+    if (auto *n = qobject_cast<Notification *>(notification)) {
+        n->setHintValue(QStringLiteral("image-path"), path);
+    }
+}
+
 void ThreeseBackend::purgeImageCache()
 {
     for (QWindow *window : QGuiApplication::topLevelWindows()) {
@@ -1452,6 +1461,7 @@ void ThreeseBackend::setNotificationsEnabled(bool enabled)
 {
     if (enabled != notificationsEnabled()) {
         QSettings().setValue(QStringLiteral("notifications"), enabled);
+        tellNotificationPictures();
         emit notificationSettingsChanged();
     }
 }
@@ -1465,8 +1475,34 @@ void ThreeseBackend::setNotificationPreview(bool preview)
 {
     if (preview != notificationPreview()) {
         QSettings().setValue(QStringLiteral("notificationPreview"), preview);
+        tellNotificationPictures();
         emit notificationSettingsChanged();
     }
+}
+
+bool ThreeseBackend::notificationPictures() const
+{
+    return QSettings().value(QStringLiteral("notificationPictures"), false).toBool();
+}
+
+void ThreeseBackend::setNotificationPictures(bool pictures)
+{
+    if (pictures != notificationPictures()) {
+        QSettings().setValue(QStringLiteral("notificationPictures"), pictures);
+        tellNotificationPictures();
+        emit notificationSettingsChanged();
+    }
+}
+
+// Wanted only with the notifications and their previews on; off, the core removes every picture.
+void ThreeseBackend::tellNotificationPictures()
+{
+    if (!m_core) {
+        return;
+    }
+    const bool on = notificationsEnabled() && notificationPreview() && notificationPictures();
+    QJSValue none;
+    call(QStringLiteral("setNotificationPictures"), QVariantMap{{QStringLiteral("on"), on}}, none);
 }
 
 bool ThreeseBackend::coverPreviews() const

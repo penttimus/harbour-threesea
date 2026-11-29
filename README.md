@@ -93,8 +93,8 @@ Install one of the two ([why](docs/decisions/0014-lite-full-github-updates.md)).
 - **Your ID**: license check, new ID, ID backup (text or QR), Threema Safe, Android data backups
 - **Privacy**: app lock, private chats, encrypted storage (SQLCipher), opt-in hashed address book
   matching, spam reports
-- **Sailfish**: notifications with quick reply, cover, background connection, sharing,
-  `threema://` links
+- **Sailfish**: notifications with quick reply (and, opt-in, pictures for a watch), cover,
+  background connection, sharing, `threema://` links
 - **Organise**: archive, pinned chats, mark as unread, search, starred messages, auto-delete,
   chat export
 - **Languages**: English, German, French, Finnish

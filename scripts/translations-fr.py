@@ -3498,6 +3498,12 @@ FR = {
     "threesea-la-notification-preview-who-description":
         ("Otherwise notifications show who wrote, but not what, e.g. on the lock screen.",
          "Sinon, les notifications indiquent qui a écrit, mais pas quoi, par exemple sur l’écran de verrouillage."),
+    "threesea-la-notification-pictures":
+        ("Pictures for a watch",
+         "Images pour la montre"),
+    "threesea-la-notification-pictures-description":
+        ("So that a connected watch can show a received picture, it stays unencrypted in the phone's memory while its notification is shown. Never for private chats.",
+         "Pour qu’une montre connectée puisse afficher une image reçue, celle-ci reste non chiffrée dans la mémoire du téléphone tant que sa notification est affichée. Jamais pour les discussions privées."),
     "threesea-se-notifications-calls":
         ("Calls",
          "Appels"),

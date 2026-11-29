@@ -970,6 +970,8 @@ ApplicationWindow {
             // chat's token, which lipstick still holds (bridge/dbusinterface.h).
             property bool renewToken: true
             property string token
+            // The file of its picture for a watch (ADR 0037), "" for none.
+            property string picture
             // Once both are set (a binding would run before them and renew too early).
             Component.onCompleted: token = dbus.actionToken(identity, renewToken)
             onClosed: {
@@ -1296,6 +1298,35 @@ ApplicationWindow {
     function setCategory(n, sound) {
         n.category = sound ? "x-nemo.messaging.im" : "im.received"
         backend.keepOnLockScreen(n)
+        if (n.picture) backend.setNotificationPicture(n, n.picture)
+    }
+
+    // Pictures for a watch (Settings → Notifications; ADR 0037): only with the previews. The core
+    // decides which message gets one and writes it; this passes the path on.
+    readonly property bool notificationPicturesWanted: backend.notificationsEnabled
+                                                       && backend.notificationPreview
+                                                       && backend.notificationPictures
+    // Turned off: the core has removed the files, so the hints name nothing any more.
+    onNotificationPicturesWantedChanged: {
+        if (notificationPicturesWanted) return
+        Object.keys(notifications).forEach(function(key) {
+            if (notifications[key].picture) setNotificationPicture(notifications[key], "")
+        })
+    }
+    function setNotificationPicture(n, path) {
+        n.picture = path
+        backend.setNotificationPicture(n, path)
+    }
+    // Asks the core for the picture of `message`, for `n`, which shows it; `then(changed)` once
+    // `n` has the answer, unless a newer message, the lock or a close came meanwhile.
+    function askNotificationPicture(identity, n, message, then) {
+        backend.call("notificationPicture", { message: message.id }, function(ok, result) {
+            if (notifications[identity] !== n || n.messageId !== message.id || lockActive()) return
+            var path = ok && result.path ? result.path : ""
+            var changed = path !== n.picture
+            if (changed) setNotificationPicture(n, path)
+            then(changed)
+        })
     }
 
     function alertNow(n, identity, group, title, text) {
@@ -1456,6 +1487,7 @@ ApplicationWindow {
     // has taken its place.
     function notificationClosed(identity, n) {
         if (notifications[identity] === n) {
+            if (n.picture) backend.call("dropNotificationPicture", { identity: identity })
             delete notifications[identity]
             delete reactionNews[identity]
             dbus.releaseToken(identity)
@@ -1505,7 +1537,15 @@ ApplicationWindow {
         n.timestamp = new Date(message.createdAt)
         // A missed call isn't one more of a chat's messages.
         if (message.kind === "status") n.alertedAt = 0
-        alert(n, identity, identity.indexOf("g:") === 0, title, notificationText(sender, message))
+        var text = notificationText(sender, message)
+        // Also to take the previous message's picture away.
+        if (notificationPicturesWanted || n.picture) {
+            askNotificationPicture(identity, n, message, function() {
+                window.alert(n, identity, identity.indexOf("g:") === 0, title, text)
+            })
+            return
+        }
+        alert(n, identity, identity.indexOf("g:") === 0, title, text)
     }
 
     // Quietly, as this isn't news: no sound or vibration (this category only has the light), and
@@ -1548,6 +1588,15 @@ ApplicationWindow {
                 if (message.kind !== "deleted" && !message.editedAt) return
                 text = qsTrId("threesea-la-new-message")
                 n = ownNotification(message.conversation, n)
+            }
+            // Its thumbnail may have come only now; a deleted one takes its picture along.
+            if (n.messageId === message.id
+                    && (n.picture || (notificationPicturesWanted && message.kind === "file"))) {
+                var shown = n
+                askNotificationPicture(message.conversation, shown, message, function(changed) {
+                    if (changed || shown.body !== text) window.publishQuietly(shown, shown.summary, text, false)
+                })
+                return
             }
             if (n.body !== text) publishQuietly(n, n.summary, text, false)
         })
@@ -1982,6 +2031,7 @@ ApplicationWindow {
         delete reactionNews[identity]
         var n = notifications[identity]
         if (!n) return false
+        if (n.picture) backend.call("dropNotificationPicture", { identity: identity })
         n.close()
         delete notifications[identity]
         // A taken-over one belongs to the JavaScript engine, which collects it from here.

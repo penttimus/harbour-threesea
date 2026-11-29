@@ -3495,6 +3495,12 @@ DE = {
     "threesea-la-notification-preview-who-description":
         ("Otherwise notifications show who wrote, but not what, e.g. on the lock screen.",
          "Sonst zeigen Benachrichtigungen, wer geschrieben hat, aber nicht was, z. B. auf dem Sperrbildschirm."),
+    "threesea-la-notification-pictures":
+        ("Pictures for a watch",
+         "Bilder für die Uhr"),
+    "threesea-la-notification-pictures-description":
+        ("So that a connected watch can show a received picture, it stays unencrypted in the phone's memory while its notification is shown. Never for private chats.",
+         "Damit eine verbundene Uhr ein empfangenes Bild zeigen kann, bleibt es unverschlüsselt im Arbeitsspeicher des Telefons, solange seine Benachrichtigung angezeigt wird. Nie für private Chats."),
     "threesea-se-notifications-calls":
         ("Calls",
          "Anrufe"),
