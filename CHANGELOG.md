@@ -15,7 +15,6 @@ Added:
   [jmpx448](https://github.com/jmpx448)'s
   ([#39](https://github.com/penttimus/harbour-threesea/issues/39)), by
   [penttimus](https://github.com/penttimus).
-
 - "Send as sticker" for a picked PNG or WebP picture with transparent pixels: it goes out as a
   sticker, as Threema for Android sends one from the keyboard, so the other side shows it
   without a bubble. Like a photo it is made anew without what its file says about itself, but
@@ -29,6 +28,11 @@ Added:
   by [penttimus](https://github.com/penttimus), suggested by
   [jmpx448](https://github.com/jmpx448) ([#38](https://github.com/penttimus/harbour-threesea/issues/38)).
 
+Changed:
+
+- Bundled libraries are up to date: the Rust crates within their pinned lines, among them url
+  2.5.9 for the advisory RUSTSEC-2026-0592, by [penttimus](https://github.com/penttimus).
+
 Fixed:
 
 - Sending a voice message showed nothing until its bubble was there, which for a long one on a
@@ -37,12 +41,16 @@ Fixed:
   typing and recording stay free meanwhile. A voice message whose answer came only after its
   chat had been closed no longer runs into the closed page, and its error is still shown, by
   [penttimus](https://github.com/penttimus).
-
 - Voice messages reached iPhones as files, as Threema for iOS only shows AAC in MP4 as a voice
   message and Qt's recorder offers no AAC on Sailfish phones, so they went as Opus. The Full
-  flavour now makes them AAC in MP4 like Threema for Android, through the phone's own Android
-  encoder (gst-droid's `droidaenc`), and still sends Opus if that fails; Lite is unchanged, by
+  flavour now makes them AAC in MP4 like Threema for Android (mono, 32 kbit/s), through the
+  phone's own Android encoder (gst-droid's `droidaenc`), and still sends Opus if that fails or
+  the phone has no such encoder. Nothing is bundled for it and the recording stays in memory.
+  The sent audio can end with up to 170 ms of silence, which the encoder needs to give out the
+  recording's end. Lite is unchanged and sends Opus, by
   [penttimus](https://github.com/penttimus).
+- A GIF added to the favourites from a message only showed in the emoji panel after it had been
+  closed and opened again; it is there at once now, by [penttimus](https://github.com/penttimus).
 
 ## [0.4.0] - 2026-11-19
 
