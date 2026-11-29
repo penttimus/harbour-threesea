@@ -74,6 +74,7 @@ pub mod rendezvous;
 pub mod runtime;
 pub mod safe;
 pub mod sdp;
+pub mod stickers;
 pub mod store;
 pub mod sync;
 pub mod transport;

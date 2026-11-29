@@ -410,7 +410,8 @@ pub enum Command {
         typing: bool,
     },
     /// Send a file. The file is attachment 0 (or read from `path` if that is empty), an
-    /// optional JPEG thumbnail attachment 1. `rendering`: `file`, `media` or `sticker`.
+    /// optional thumbnail attachment 1 (JPEG; a sticker's PNG). `rendering`: `file`, `media` or
+    /// `sticker`.
     SendFile {
         identity: String,
         #[serde(default)]

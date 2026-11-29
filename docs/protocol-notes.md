@@ -458,6 +458,20 @@ Width and height in the file message are the picture's as shown (`tkhd`, with it
 the thumbnail's, which is a square. The name is generic ("video.mp4", "image.jpg"), as on Android
 (`MessageServiceImpl`: "to prevent privacy leaks").
 
+## Stickers
+
+A sticker is a `file` message with rendering type 2 (`j: 2`, `FileRenderingType::Sticker`),
+otherwise a picture sent as media. Android shows it without a bubble, from its thumbnail like
+any media picture (`FileChatAdapterDecorator`), so the thumbnail must keep the transparency:
+Android sends a sticker's as a 512 px PNG with thumbnail media type `image/png` (`p`), where every
+other picture's is a JPEG. It sends stickers only from the keyboard (`ContentCommitComposeEditText`):
+a PNG or GIF with transparent pixels (a JPEG never). A still one is made anew as a PNG at the image
+size setting, with a generic file name; an animated GIF goes unchanged, marked `animated`. Ours
+(issue #38): a still PNG with a transparent pixel, or a still WebP whose header says it has
+alpha (libwebp writes the flag only for a picture with transparency), made anew as a PNG by the
+bridge like a photo (so its text chunks and EXIF go too); the core names it `image.png` and says
+`image/png` for a PNG thumbnail by its bytes. A forwarded sticker gets a new PNG thumbnail.
+
 ## Voice messages
 
 - A voice message is a `file` message with an `audio/*` media type and rendering type media
