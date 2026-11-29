@@ -46,11 +46,28 @@ void wipeAndFree(gpointer data)
 struct Progress
 {
     std::atomic<gint64> last { 0 };
+    // How much it gave out, for the log when the file is not what it should be.
+    std::atomic<quint64> buffers { 0 };
+    std::atomic<quint64> bytes { 0 };
 };
 
-GstPadProbeReturn onEncoded(GstPad *, GstPadProbeInfo *, gpointer data)
+GstPadProbeReturn onEncoded(GstPad *, GstPadProbeInfo *info, gpointer data)
 {
-    static_cast<Progress *>(data)->last.store(g_get_monotonic_time());
+    Progress *progress = static_cast<Progress *>(data);
+    progress->last.store(g_get_monotonic_time());
+    if (GST_PAD_PROBE_INFO_TYPE(info) & GST_PAD_PROBE_TYPE_BUFFER) {
+        GstBuffer *buffer = GST_PAD_PROBE_INFO_BUFFER(info);
+        if (buffer) {
+            progress->buffers.fetch_add(1);
+            progress->bytes.fetch_add(gst_buffer_get_size(buffer));
+        }
+    } else if (GST_PAD_PROBE_INFO_TYPE(info) & GST_PAD_PROBE_TYPE_BUFFER_LIST) {
+        GstBufferList *list = GST_PAD_PROBE_INFO_BUFFER_LIST(info);
+        if (list) {
+            progress->buffers.fetch_add(gst_buffer_list_length(list));
+            progress->bytes.fetch_add(gst_buffer_list_calculate_size(list));
+        }
+    }
     return GST_PAD_PROBE_OK;
 }
 
@@ -219,7 +236,38 @@ bool VoiceTranscoder::isM4a(const QByteArray &data)
     return moov && mdat;
 }
 
-QByteArray VoiceTranscoder::toM4a(const QByteArray &pcm, const Options &options, QString *failure)
+QString VoiceTranscoder::layout(const QByteArray &data)
+{
+    // Sizes and the boxes' four-letter names (letters and digits only): nothing of the content.
+    QString text = QStringLiteral("%1 bytes:").arg(data.size());
+    const uchar *bytes = reinterpret_cast<const uchar *>(data.constData());
+    const quint64 size = static_cast<quint64>(data.size());
+    quint64 at = 0;
+    for (int boxes = 0; at < size; ++boxes) {
+        if (boxes == 12 || size - at < 8) {
+            text += QStringLiteral(" …");
+            break;
+        }
+        quint64 length = qFromBigEndian<quint32>(bytes + at);
+        QString kind;
+        for (int i = 4; i < 8; ++i) {
+            const char c = data.at(static_cast<int>(at) + i);
+            kind += (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ? QChar::fromLatin1(c)
+                                                                                             : QLatin1Char('?');
+        }
+        if (length == 1 && size - at >= 16) {
+            length = qFromBigEndian<quint64>(bytes + at + 8);
+        }
+        text += QStringLiteral(" %1 %2").arg(kind).arg(length);
+        if (length < 8 || length > size - at) {
+            break;
+        }
+        at += length;
+    }
+    return text;
+}
+
+QByteArray VoiceTranscoder::toM4a(const QByteArray &pcm, const Options &options, QString *failure, QString *produced)
 {
     auto fail = [failure](const QString &why) {
         if (failure) {
@@ -365,6 +413,9 @@ QByteArray VoiceTranscoder::toM4a(const QByteArray &pcm, const Options &options,
         }
         gst_object_unref(bus);
     }
+    if (produced) {
+        *produced = QStringLiteral("%1 buffers, %2 bytes").arg(progress->buffers.load()).arg(progress->bytes.load());
+    }
     // The progress belongs to the pipeline from here on.
     progress = nullptr;
     unrefAll();
@@ -405,7 +456,8 @@ void VoiceEncoder::run()
     }
     if (can) {
         QString why;
-        QByteArray m4a = VoiceTranscoder::toM4a(m_pcm, m_options, &why);
+        QString encoded;
+        QByteArray m4a = VoiceTranscoder::toM4a(m_pcm, m_options, &why, &encoded);
         if (!m4a.isEmpty() && VoiceTranscoder::isM4a(m4a)) {
             request.remove(QStringLiteral("encode"));
             request.insert(QStringLiteral("mediaType"), QStringLiteral("audio/aac"));
@@ -418,11 +470,13 @@ void VoiceEncoder::run()
             return;
         }
         if (!m4a.isEmpty()) {
+            why = QStringLiteral("not a complete MP4 (%1)").arg(VoiceTranscoder::layout(m4a));
             m4a.fill('\0');
-            why = QStringLiteral("not a complete MP4");
         }
         // log-ok: fixed texts and GStreamer's own error text (elements and codecs, no content)
         qWarning() << "voice message: AAC encoding failed, sending Opus:" << why;
+        // log-ok: counts only
+        qWarning() << "voice message: of" << m_pcm.size() << "bytes of audio the encoder gave" << encoded;
     }
     // As it came: the PCM, for the core's Opus.
     emit prepared(request, m_pcm, QByteArray(), QString());

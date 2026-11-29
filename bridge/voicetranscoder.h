@@ -49,7 +49,11 @@ public:
     static bool available(const Options &options);
     // 16-bit little-endian mono PCM at SampleRate → an MP4 file in memory; empty on failure,
     // with `failure` saying why (fixed texts and GStreamer's own, nothing of the content).
-    static QByteArray toM4a(const QByteArray &pcm, const Options &options, QString *failure);
+    // `produced`: how much the encoder gave out (counts), whatever came of it.
+    static QByteArray toM4a(const QByteArray &pcm, const Options &options, QString *failure,
+                            QString *produced = nullptr);
+    // The top-level boxes' names and sizes, for the log: nothing of the content.
+    static QString layout(const QByteArray &data);
     // Cheap sanity check of what is about to be sent: the top-level boxes fill the data exactly,
     // the first is `ftyp`, and there is a `moov` and a non-empty `mdat`.
     static bool isM4a(const QByteArray &data);
