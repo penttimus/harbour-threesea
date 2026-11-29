@@ -610,6 +610,15 @@ ApplicationWindow {
         }
     }
 
+    // A voice message's (sendVoice): its chat counts it off while it is there; a refused one is
+    // said even when the chat has gone meanwhile.
+    function voiceAnswer(chat, alive) {
+        return function(ok, result, kind, message) {
+            if (alive.yes) chat.voiceAnswered(ok, result)
+            if (!ok) Notices.show(Errors.text(kind, message), Notice.Long, Notice.Center)
+        }
+    }
+
     // Close the page holding a PIN (pushWithPin or the app lock settings; it and what it opened):
     // the next person gets the prompt again. Its PIN goes first, in case the stack can't pop right
     // now; settleStack takes the page away.

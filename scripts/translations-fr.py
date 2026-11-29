@@ -361,6 +361,10 @@ FR = {
     "threesea-la-deleting-message":
         ("Deleting",
          "Suppression"),
+    "threesea-la-sending-voice":
+        ("Sending %n voice message(s)",
+         ("Envoi du message vocal",
+          "Envoi de %n messages vocaux")),
     "threesea-la-editing-message":
         ("Editing message",
          "Modification du message"),

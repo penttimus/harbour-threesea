@@ -358,6 +358,10 @@ DE = {
     "threesea-la-deleting-message":
         ("Deleting",
          "Wird gelöscht"),
+    "threesea-la-sending-voice":
+        ("Sending %n voice message(s)",
+         ("Sprachnachricht wird gesendet",
+          "%n Sprachnachrichten werden gesendet")),
     "threesea-la-editing-message":
         ("Editing message",
          "Nachricht bearbeiten"),
@@ -3810,6 +3814,10 @@ EN_PLURALS = {
         ("Deleting %n message(s)",
          ("Deleting %n message",
           "Deleting %n messages")),
+    "threesea-la-sending-voice":
+        ("Sending %n voice message(s)",
+         ("Sending voice message",
+          "Sending %n voice messages")),
     "threesea-la-n-messages":
         ("%n message(s)",
          ("%n message",

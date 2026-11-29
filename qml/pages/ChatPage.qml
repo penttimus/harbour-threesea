@@ -1653,14 +1653,22 @@ Page {
         }
     }
 
+    // From the tap until the bubble is there, the core encoding, encrypting and storing it takes
+    // a moment (seconds for a long one on a phone): the bar above the input says it is on its
+    // way. Stopping counts while the platform's recorder finishes its file; then each recording
+    // handed to the core counts until its answer. The input stays free meanwhile.
+    property bool voiceStopping: false
+    property int voicesSending: 0
+    readonly property int voicesOnTheirWay: voicesSending + (voiceStopping && recordingHere ? 1 : 0)
     function sendRecording(duration) {
-        backend.sendVoice(page.identity, duration, function(ok, result, kind, message) {
-            if (ok) {
-                page.messageSent(result)
-            } else {
-                Notices.show(Errors.text(kind, message), Notice.Long, Notice.Center)
-            }
-        })
+        voicesSending++
+        // The answer can outlive the page (window.voiceAnswer).
+        backend.sendVoice(page.identity, duration, window.voiceAnswer(page, pageAlive))
+    }
+    function voiceAnswered(ok, result) {
+        voicesSending = Math.max(0, voicesSending - 1)
+        // Nothing to show for one that went while its chat was hidden.
+        if (ok && result.id !== undefined) messageSent(result)
     }
     function sayRecordingDiscarded() {
         recordingDiscarded = false
@@ -1679,6 +1687,9 @@ Page {
     Connections {
         target: voiceRecorder
         onFinished: if (page.recordingHere) page.sendRecording(duration)
+        // Sent, held or discarded: the platform's recorder has stopped either way.
+        onRecordingChanged: if (!voiceRecorder.recording) page.voiceStopping = false
+        onOwnerChanged: if (!page.recordingHere) page.voiceStopping = false
         onHeldChanged: {
             if (voiceRecorder.held && page.recordingHere) {
                 if (page.listenWhenHeld) {
@@ -1750,8 +1761,13 @@ Page {
         if (sendingText || editsRunning > 0) return
         if (recordingHere) {
             recordingRemorse.cancel()
-            if (voiceRecorder.held) sendRecording(voiceRecorder.duration)
-            else voiceRecorder.stop()
+            if (voiceRecorder.held) {
+                sendRecording(voiceRecorder.duration)
+            } else {
+                // Without the platform's recorder it stops, and is sent, within this call.
+                voiceStopping = voiceRecorder.recording
+                voiceRecorder.stop()
+            }
             return
         }
         if (canRecord) {
@@ -2656,7 +2672,8 @@ Page {
                 // Space between the newest message and the input (the list runs bottom to top).
                 readonly property real gap: Theme.paddingLarge
                 width: listView.width
-                height: gap + editBar.height + attachmentBar.height + quoteBar.height + mentionBar.height
+                height: gap + voiceSendingBar.height + editBar.height + attachmentBar.height + quoteBar.height
+                        + mentionBar.height
                         + Math.max(input.height, sendButton.height + 2 * Theme.paddingMedium) + Theme.paddingSmall
                 // Bars appearing above the input (mentions, quote…) must not push it off the screen.
                 onHeightChanged: if (input.activeFocus) listView.positionViewAtBeginning()
@@ -2665,11 +2682,46 @@ Page {
                 enabled: !page.selecting
                 Behavior on opacity { FadeAnimation { } }
 
+                // Voice messages on their way to the core, where their bubbles will be.
+                Item {
+                    id: voiceSendingBar
+                    y: parent.gap
+                    width: parent.width
+                    height: page.voicesOnTheirWay > 0
+                            ? Math.max(Theme.itemSizeExtraSmall, voiceSendingBusy.height) : 0
+                    visible: height > 0
+
+                    Label {
+                        anchors {
+                            left: parent.left
+                            leftMargin: Theme.horizontalPageMargin
+                            right: voiceSendingBusy.left
+                            rightMargin: Theme.paddingMedium
+                            verticalCenter: parent.verticalCenter
+                        }
+                        //% "Sending %n voice message(s)"
+                        text: qsTrId("threesea-la-sending-voice", page.voicesOnTheirWay)
+                        font.pixelSize: Theme.fontSizeSmall
+                        color: Theme.highlightColor
+                        truncationMode: TruncationMode.Fade
+                    }
+                    BusyIndicator {
+                        id: voiceSendingBusy
+                        anchors {
+                            right: parent.right
+                            rightMargin: Theme.horizontalPageMargin
+                            verticalCenter: parent.verticalCenter
+                        }
+                        size: BusyIndicatorSize.Small
+                        running: parent.visible
+                    }
+                }
+
                 // The picked file above the input, with a button to drop it; the input's text becomes
                 // its caption.
                 Item {
                     id: attachmentBar
-                    y: parent.gap
+                    y: parent.gap + voiceSendingBar.height
                     width: parent.width
                     height: page.attachment ? Theme.itemSizeMedium : 0
                     visible: height > 0
@@ -2740,7 +2792,7 @@ Page {
                 // "Editing message" with a cancel button above the input while editing.
                 Item {
                     id: editBar
-                    y: parent.gap + attachmentBar.height
+                    y: parent.gap + voiceSendingBar.height + attachmentBar.height
                     width: parent.width
                     // A read-only chat has no input to edit in. What it was stays, for an unblock.
                     height: page.editingMessageId !== "" && !page.readOnly ? cancelEdit.height : 0
@@ -2870,7 +2922,7 @@ Page {
                 // "Quoting <name>" with the beginning of the quoted message and a cancel button.
                 Item {
                     id: quoteBar
-                    y: parent.gap + attachmentBar.height + editBar.height
+                    y: parent.gap + voiceSendingBar.height + attachmentBar.height + editBar.height
                     width: parent.width
                     height: page.quoting && !page.readOnly ? Math.max(cancelQuote.height, quoteColumn.height) : 0
                     visible: height > 0
@@ -2922,7 +2974,7 @@ Page {
                 // Group members matching the "@…" being typed (Android's mention popup).
                 Column {
                     id: mentionBar
-                    y: parent.gap + attachmentBar.height + editBar.height + quoteBar.height
+                    y: parent.gap + voiceSendingBar.height + attachmentBar.height + editBar.height + quoteBar.height
                     width: parent.width
                     Repeater {
                         model: page.mentionCandidates(page.mentionQuery)
@@ -2950,7 +3002,8 @@ Page {
                     inputMethodHints: window.incognitoHints
                     opacity: page.recordingHere || page.readOnly ? 0 : 1
                     enabled: !page.readOnly
-                    y: parent.gap + attachmentBar.height + editBar.height + quoteBar.height + mentionBar.height
+                    y: parent.gap + voiceSendingBar.height + attachmentBar.height + editBar.height + quoteBar.height
+                       + mentionBar.height
                        + Theme.paddingSmall
                     x: emojiButton.x + emojiButton.width
                     textLeftMargin: Theme.paddingSmall
