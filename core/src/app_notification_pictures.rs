@@ -225,7 +225,8 @@ fn remove_picture(path: &std::path::Path) {
 /// Every picture of ours in the folder, also from before a restart (a crash, a kill): at the start
 /// before the store is opened, at the end of the process, and when all of them go.
 pub(crate) fn remove_all_notification_pictures() {
-    if let Some(folder) = crate::app_media::share_folder() {
+    // Every folder they may be in: an earlier version wrote into the temporary folder.
+    for folder in crate::app_media::share_folders() {
         remove_all_in(&folder);
     }
 }

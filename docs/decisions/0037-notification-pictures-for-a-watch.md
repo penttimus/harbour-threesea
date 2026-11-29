@@ -26,6 +26,11 @@ chosen because the system's share dialog, outside the sandbox, reads from it (AD
 system's temporary folder or `/dev/shm`, both tmpfs, and not private to the app. So that is
 where these go too.
 
+Amended 2026-11-29, after the first try with a watch (issue #39): the reporter measured, on a
+Jolla Phone 2026 with Sailfish OS 5.2, that the sandbox has a `/tmp` and a runtime directory of
+its own, and that `/dev/shm` is the system's. The picture was written to `/tmp` and Amazfish
+found nothing at its path. `/dev/shm` comes first now, for these and for Share (ADR 0031).
+
 `setHintValue` isn't available to QML (ADR 0033), so the hint is set through the bridge, as the
 priority is.
 
@@ -63,7 +68,7 @@ priority is.
 ## Consequences
 
 - An exception to CLAUDE.md §7.1, stated there: while a notification has its picture, every app of
-  the same user can read it (and list the folder): Sailjail gives no private `/tmp`. That is the
+  the same user can read it (and list the folder): `/dev/shm` is everyone's. That is the
   point for Amazfish, and the user's choice. A private chat's never gets one.
 - Only our process removes pictures. After a crash or kill they stay until the app is started
   again or the device restarts.
