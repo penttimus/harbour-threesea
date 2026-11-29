@@ -18,7 +18,7 @@ aes 0.8.4: MIT OR Apache-2.0; https://github.com/RustCrypto/block-ciphers
 aes 0.9.4: MIT OR Apache-2.0; https://github.com/RustCrypto/block-ciphers
 aes-gcm 0.10.3: Apache-2.0 OR MIT; https://github.com/RustCrypto/AEADs
 aho-corasick 1.1.5: Unlicense OR MIT; https://github.com/BurntSushi/aho-corasick
-anyhow 1.0.104: MIT OR Apache-2.0; https://github.com/dtolnay/anyhow
+anyhow 1.0.105: MIT OR Apache-2.0; https://github.com/dtolnay/anyhow
 argon2 0.5.3: MIT OR Apache-2.0; https://github.com/RustCrypto/password-hashes/tree/master/argon2
 atomic-waker 1.1.2: Apache-2.0 OR MIT; https://github.com/smol-rs/atomic-waker
 autocfg 1.5.1: Apache-2.0 OR MIT; https://github.com/cuviper/autocfg
@@ -32,7 +32,7 @@ block-padding 0.3.3: MIT OR Apache-2.0; https://github.com/RustCrypto/utils
 bytemuck 1.25.2: Zlib OR Apache-2.0 OR MIT; https://github.com/Lokathor/bytemuck
 byteorder-lite 0.1.0: Unlicense OR MIT; https://github.com/image-rs/byteorder-lite
 bytes 1.12.2: MIT; https://github.com/tokio-rs/bytes
-cc 1.11.2: MIT OR Apache-2.0; https://github.com/rust-lang/cc-rs
+cc 1.12.0: MIT OR Apache-2.0; https://github.com/rust-lang/cc-rs
 cfg-if 1.0.5: MIT OR Apache-2.0; https://github.com/rust-lang/cfg-if
 chacha20 0.9.1: Apache-2.0 OR MIT; https://github.com/RustCrypto/stream-ciphers
 chacha20poly1305 0.10.1: Apache-2.0 OR MIT; https://github.com/RustCrypto/AEADs/tree/master/chacha20poly1305
@@ -42,12 +42,12 @@ cmov 0.5.4: Apache-2.0 OR MIT; https://github.com/RustCrypto/utils
 const-oid 0.10.3: Apache-2.0 OR MIT; https://github.com/RustCrypto/formats
 const_format 0.2.37: Zlib; https://github.com/rodrimati1992/const_format_crates/
 const_format_proc_macros 0.2.37: Zlib; https://github.com/rodrimati1992/const_format_crates/
-constant_time_eq 0.6.1: CC0-1.0 OR MIT-0 OR Apache-2.0; https://codeberg.org/cesarb/constant_time_eq
+constant_time_eq 0.6.2: CC0-1.0 OR MIT-0 OR Apache-2.0; https://codeberg.org/cesarb/constant_time_eq
 convert_case 0.11.0: MIT; https://github.com/rutrum/convert-case
 cpubits 0.1.1: MIT OR Apache-2.0; https://github.com/RustCrypto/utils
 cpufeatures 0.2.17: MIT OR Apache-2.0; https://github.com/RustCrypto/utils
 cpufeatures 0.3.1: MIT OR Apache-2.0; https://github.com/RustCrypto/utils
-crc32fast 1.5.5: MIT OR Apache-2.0; https://github.com/srijs/rust-crc32fast
+crc32fast 1.5.6: MIT OR Apache-2.0; https://github.com/srijs/rust-crc32fast
 crypto-common 0.1.7: MIT OR Apache-2.0; https://github.com/RustCrypto/traits
 crypto-common 0.2.2: MIT OR Apache-2.0; https://github.com/RustCrypto/traits
 crypto_secretbox 0.1.1: Apache-2.0 OR MIT; https://github.com/RustCrypto/nacl-compat/tree/master/crypto_secretbox
@@ -71,7 +71,7 @@ fallible-iterator 0.3.0: MIT/Apache-2.0; https://github.com/sfackler/rust-fallib
 fallible-streaming-iterator 0.1.9: MIT/Apache-2.0; https://github.com/sfackler/fallible-streaming-iterator
 fastrand 2.5.0: Apache-2.0 OR MIT; https://github.com/smol-rs/fastrand
 fdeflate 0.3.7: MIT OR Apache-2.0; https://github.com/image-rs/fdeflate
-find-msvc-tools 0.1.15: MIT OR Apache-2.0; https://github.com/rust-lang/cc-rs
+find-msvc-tools 0.1.16: MIT OR Apache-2.0; https://github.com/rust-lang/cc-rs
 fixedbitset 0.5.9: MIT OR Apache-2.0; https://github.com/petgraph/fixedbitset
 flate2 1.1.11: MIT OR Apache-2.0; https://github.com/rust-lang/flate2-rs
 fnv 1.0.7: Apache-2.0 / MIT; https://github.com/servo/rust-fnv
@@ -91,9 +91,9 @@ getrandom 0.2.17: MIT OR Apache-2.0; https://github.com/rust-random/getrandom
 getrandom 0.3.4: MIT OR Apache-2.0; https://github.com/rust-random/getrandom
 getrandom 0.4.3: MIT OR Apache-2.0; https://github.com/rust-random/getrandom
 ghash 0.5.1: Apache-2.0 OR MIT; https://github.com/RustCrypto/universal-hashes
-h2 0.4.20: MIT; https://github.com/hyperium/h2
+h2 0.4.21: MIT; https://github.com/hyperium/h2
 hashbrown 0.15.5: MIT OR Apache-2.0; https://github.com/rust-lang/hashbrown
-hashbrown 0.17.1: MIT OR Apache-2.0; https://github.com/rust-lang/hashbrown
+hashbrown 0.17.2: MIT OR Apache-2.0; https://github.com/rust-lang/hashbrown
 hashlink 0.12.2: MIT OR Apache-2.0; https://github.com/djc/hashlink
 heck 0.5.0: MIT OR Apache-2.0; https://github.com/withoutboats/heck
 hmac 0.12.1: MIT OR Apache-2.0; https://github.com/RustCrypto/MACs
@@ -103,7 +103,7 @@ http-body 1.1.0: MIT; https://github.com/hyperium/http-body
 http-body-util 0.1.5: MIT; https://github.com/hyperium/http-body
 httparse 1.10.1: MIT OR Apache-2.0; https://github.com/seanmonstar/httparse
 hybrid-array 0.4.15: MIT OR Apache-2.0; https://github.com/RustCrypto/hybrid-array
-hyper 1.12.0: MIT; https://github.com/hyperium/hyper
+hyper 1.13.0: MIT; https://github.com/hyperium/hyper
 hyper-rustls 0.27.10: Apache-2.0 OR ISC OR MIT; https://github.com/rustls/hyper-rustls
 hyper-util 0.1.21: MIT; https://github.com/hyperium/hyper-util
 icu_collections 2.4.0: Unicode-3.0; https://github.com/unicode-org/icu4x
@@ -119,7 +119,7 @@ image 0.25.10: MIT OR Apache-2.0; https://github.com/image-rs/image
 indexmap 2.14.2: Apache-2.0 OR MIT; https://github.com/indexmap-rs/indexmap
 inout 0.1.4: MIT OR Apache-2.0; https://github.com/RustCrypto/utils
 inout 0.2.6: MIT OR Apache-2.0; https://github.com/RustCrypto/utils
-ipnet 2.12.2: MIT OR Apache-2.0; https://github.com/krisprice/ipnet
+ipnet 2.12.3: MIT OR Apache-2.0; https://github.com/krisprice/ipnet
 itertools 0.14.0: MIT OR Apache-2.0; https://github.com/rust-itertools/itertools
 itertools 0.15.0: MIT OR Apache-2.0; https://github.com/rust-itertools/itertools
 itoa 1.0.19: MIT OR Apache-2.0; https://github.com/dtolnay/itoa
@@ -149,7 +149,7 @@ pbkdf2 0.12.2: MIT OR Apache-2.0; https://github.com/RustCrypto/password-hashes/
 pbkdf2 0.13.0: MIT OR Apache-2.0; https://github.com/RustCrypto/password-hashes
 percent-encoding 2.3.2: MIT OR Apache-2.0; https://github.com/servo/rust-url/
 petgraph 0.8.3: MIT OR Apache-2.0; https://github.com/petgraph/petgraph
-pin-project-lite 0.2.17: Apache-2.0 OR MIT; https://github.com/taiki-e/pin-project-lite
+pin-project-lite 0.2.18: Apache-2.0 OR MIT; https://github.com/taiki-e/pin-project-lite
 pkg-config 0.3.34: MIT OR Apache-2.0; https://github.com/rust-lang/pkg-config-rs
 png 0.18.1: MIT OR Apache-2.0; https://github.com/image-rs/image-png
 poly1305 0.8.0: Apache-2.0 OR MIT; https://github.com/RustCrypto/universal-hashes
@@ -254,7 +254,7 @@ writeable 0.6.4: Unicode-3.0; https://github.com/unicode-org/icu4x
 x25519-dalek 2.0.1: BSD-3-Clause; https://github.com/dalek-cryptography/curve25519-dalek/tree/main/x25519-dalek
 yoke 0.8.4: Unicode-3.0; https://github.com/unicode-org/icu4x
 yoke-derive 0.8.4: Unicode-3.0; https://github.com/unicode-org/icu4x
-zerocopy 0.8.63: BSD-2-Clause OR Apache-2.0 OR MIT; https://github.com/google/zerocopy
+zerocopy 0.8.66: BSD-2-Clause OR Apache-2.0 OR MIT; https://github.com/google/zerocopy
 zerofrom 0.1.8: Unicode-3.0; https://github.com/unicode-org/icu4x
 zerofrom-derive 0.1.8: Unicode-3.0; https://github.com/unicode-org/icu4x
 zeroize 1.9.2: Apache-2.0 OR MIT; https://github.com/RustCrypto/utils
@@ -2834,7 +2834,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-Used by: adler2 2.0.1 (LICENSE-MIT), anyhow 1.0.104 (LICENSE-MIT), atomic-waker 1.1.2 (LICENSE-MIT), displaydoc 0.2.7 (LICENSE-MIT), fastrand 2.5.0 (LICENSE-MIT), itoa 1.0.19 (LICENSE-MIT), lazy_static 1.5.1 (LICENSE-MIT), linux-raw-sys 0.12.1 (LICENSE-MIT), once_cell 1.21.4 (LICENSE-MIT), pin-project-lite 0.2.17 (LICENSE-MIT), prettyplease 0.2.37 (LICENSE-MIT), proc-macro2 1.0.107 (LICENSE-MIT), quote 1.0.47 (LICENSE-MIT), rustix 1.1.6 (LICENSE-MIT), rustversion 1.0.23 (LICENSE-MIT), semver 1.0.28 (LICENSE-MIT), serde 1.0.229 (LICENSE-MIT), serde_core 1.0.229 (LICENSE-MIT), serde_derive 1.0.229 (LICENSE-MIT), serde_json 1.0.154 (LICENSE-MIT), serde_repr 0.1.21 (LICENSE-MIT), syn 2.0.119 (LICENSE-MIT), syn 3.0.10 (LICENSE-MIT), thiserror 2.0.21 (LICENSE-MIT), thiserror-impl 2.0.21 (LICENSE-MIT), typed-path 0.13.0 (LICENSE-MIT), unicode-ident 1.0.27 (LICENSE-MIT), zmij 1.0.23 (LICENSE-MIT)
+Used by: adler2 2.0.1 (LICENSE-MIT), anyhow 1.0.105 (LICENSE-MIT), atomic-waker 1.1.2 (LICENSE-MIT), displaydoc 0.2.7 (LICENSE-MIT), fastrand 2.5.0 (LICENSE-MIT), itoa 1.0.19 (LICENSE-MIT), lazy_static 1.5.1 (LICENSE-MIT), linux-raw-sys 0.12.1 (LICENSE-MIT), once_cell 1.21.4 (LICENSE-MIT), pin-project-lite 0.2.18 (LICENSE-MIT), prettyplease 0.2.37 (LICENSE-MIT), proc-macro2 1.0.107 (LICENSE-MIT), quote 1.0.47 (LICENSE-MIT), rustix 1.1.6 (LICENSE-MIT), rustversion 1.0.23 (LICENSE-MIT), semver 1.0.28 (LICENSE-MIT), serde 1.0.229 (LICENSE-MIT), serde_core 1.0.229 (LICENSE-MIT), serde_derive 1.0.229 (LICENSE-MIT), serde_json 1.0.154 (LICENSE-MIT), serde_repr 0.1.21 (LICENSE-MIT), syn 2.0.119 (LICENSE-MIT), syn 3.0.10 (LICENSE-MIT), thiserror 2.0.21 (LICENSE-MIT), thiserror-impl 2.0.21 (LICENSE-MIT), typed-path 0.13.0 (LICENSE-MIT), unicode-ident 1.0.27 (LICENSE-MIT), zmij 1.0.23 (LICENSE-MIT)
 ==============================================================================
 
 Permission is hereby granted, free of charge, to any
@@ -3253,7 +3253,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 For more information, please refer to <http://unlicense.org/>
 
 ==============================================================================
-Used by: anyhow 1.0.104 (LICENSE-APACHE), constant_time_eq 0.6.1 (LICENSE-APACHE), itoa 1.0.19 (LICENSE-APACHE), libc 0.2.191 (LICENSE-APACHE), prettyplease 0.2.37 (LICENSE-APACHE), proc-macro2 1.0.107 (LICENSE-APACHE), proc-macro2-diagnostics 0.10.1 (LICENSE-APACHE), quote 1.0.47 (LICENSE-APACHE), rustversion 1.0.23 (LICENSE-APACHE), semver 1.0.28 (LICENSE-APACHE), serde 1.0.229 (LICENSE-APACHE), serde_core 1.0.229 (LICENSE-APACHE), serde_derive 1.0.229 (LICENSE-APACHE), serde_json 1.0.154 (LICENSE-APACHE), serde_repr 0.1.21 (LICENSE-APACHE), syn 2.0.119 (LICENSE-APACHE), syn 3.0.10 (LICENSE-APACHE), thiserror 2.0.21 (LICENSE-APACHE), thiserror-impl 2.0.21 (LICENSE-APACHE), typed-path 0.13.0 (LICENSE-APACHE), unicode-ident 1.0.27 (LICENSE-APACHE)
+Used by: anyhow 1.0.105 (LICENSE-APACHE), constant_time_eq 0.6.2 (LICENSE-APACHE), itoa 1.0.19 (LICENSE-APACHE), libc 0.2.191 (LICENSE-APACHE), prettyplease 0.2.37 (LICENSE-APACHE), proc-macro2 1.0.107 (LICENSE-APACHE), proc-macro2-diagnostics 0.10.1 (LICENSE-APACHE), quote 1.0.47 (LICENSE-APACHE), rustversion 1.0.23 (LICENSE-APACHE), semver 1.0.28 (LICENSE-APACHE), serde 1.0.229 (LICENSE-APACHE), serde_core 1.0.229 (LICENSE-APACHE), serde_derive 1.0.229 (LICENSE-APACHE), serde_json 1.0.154 (LICENSE-APACHE), serde_repr 0.1.21 (LICENSE-APACHE), syn 2.0.119 (LICENSE-APACHE), syn 3.0.10 (LICENSE-APACHE), thiserror 2.0.21 (LICENSE-APACHE), thiserror-impl 2.0.21 (LICENSE-APACHE), typed-path 0.13.0 (LICENSE-APACHE), unicode-ident 1.0.27 (LICENSE-APACHE)
 ==============================================================================
 
 Apache License
@@ -3464,7 +3464,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Used by: atomic-waker 1.1.2 (LICENSE-APACHE), autocfg 1.5.1 (LICENSE-APACHE), base64 0.23.1 (LICENSE-APACHE), bitflags 2.13.2 (LICENSE-APACHE), cc 1.11.2 (LICENSE-APACHE), cfg-if 1.0.5 (LICENSE-APACHE), displaydoc 0.2.7 (LICENSE-APACHE), either 1.19.0 (LICENSE-APACHE), equivalent 1.0.3 (LICENSE-APACHE), errno 0.3.15 (LICENSE-APACHE), fastrand 2.5.0 (LICENSE-APACHE), find-msvc-tools 0.1.15 (LICENSE-APACHE), fixedbitset 0.5.9 (LICENSE-APACHE), flate2 1.1.11 (LICENSE-APACHE), fnv 1.0.7 (LICENSE-APACHE), form_urlencoded 1.2.3 (LICENSE-APACHE), hashbrown 0.15.5 (LICENSE-APACHE), hashbrown 0.17.1 (LICENSE-APACHE), heck 0.5.0 (LICENSE-APACHE), httparse 1.10.1 (LICENSE-APACHE), hyper-rustls 0.27.10 (LICENSE-APACHE), idna 1.1.0 (LICENSE-APACHE), idna_adapter 1.2.2 (LICENSE-APACHE), indexmap 2.14.2 (LICENSE-APACHE), itertools 0.14.0 (LICENSE-APACHE), itertools 0.15.0 (LICENSE-APACHE), lazy_static 1.5.1 (LICENSE-APACHE), linux-raw-sys 0.12.1 (LICENSE-APACHE), log 0.4.35 (LICENSE-APACHE), multimap 0.10.1 (LICENSE-APACHE), num-traits 0.2.19 (LICENSE-APACHE), once_cell 1.21.4 (LICENSE-APACHE), openssl-probe 0.2.2 (LICENSE-APACHE), percent-encoding 2.3.2 (LICENSE-APACHE), petgraph 0.8.3 (LICENSE-APACHE), pkg-config 0.3.34 (LICENSE-APACHE), png 0.18.1 (LICENSE-APACHE), prost 0.14.4 (LICENSE), prost-build 0.14.4 (LICENSE), prost-derive 0.14.6 (LICENSE), prost-types 0.14.4 (LICENSE), regex 1.13.2 (LICENSE-APACHE), regex-automata 0.4.19 (LICENSE-APACHE), regex-syntax 0.8.12 (LICENSE-APACHE), rustc_version 0.4.1 (LICENSE-APACHE), rustix 1.1.6 (LICENSE-APACHE), rustls 0.23.46 (LICENSE-APACHE), rustls-native-certs 0.8.5 (LICENSE-APACHE), smallvec 1.16.6 (LICENSE-APACHE), socket2 0.6.5 (LICENSE-APACHE), stable_deref_trait 1.2.1 (LICENSE-APACHE), tempfile 3.27.0 (LICENSE-APACHE), thread_local 1.1.10 (LICENSE-APACHE), tungstenite 0.29.0 (LICENSE-APACHE), unicode-segmentation 1.13.3 (LICENSE-APACHE), unicode-xid 0.2.6 (LICENSE-APACHE), url 2.5.9 (LICENSE-APACHE), vcpkg 0.2.15 (LICENSE-APACHE), version_check 0.9.5 (LICENSE-APACHE)
+Used by: atomic-waker 1.1.2 (LICENSE-APACHE), autocfg 1.5.1 (LICENSE-APACHE), base64 0.23.1 (LICENSE-APACHE), bitflags 2.13.2 (LICENSE-APACHE), cc 1.12.0 (LICENSE-APACHE), cfg-if 1.0.5 (LICENSE-APACHE), displaydoc 0.2.7 (LICENSE-APACHE), either 1.19.0 (LICENSE-APACHE), equivalent 1.0.3 (LICENSE-APACHE), errno 0.3.15 (LICENSE-APACHE), fastrand 2.5.0 (LICENSE-APACHE), find-msvc-tools 0.1.16 (LICENSE-APACHE), fixedbitset 0.5.9 (LICENSE-APACHE), flate2 1.1.11 (LICENSE-APACHE), fnv 1.0.7 (LICENSE-APACHE), form_urlencoded 1.2.3 (LICENSE-APACHE), hashbrown 0.15.5 (LICENSE-APACHE), hashbrown 0.17.2 (LICENSE-APACHE), heck 0.5.0 (LICENSE-APACHE), httparse 1.10.1 (LICENSE-APACHE), hyper-rustls 0.27.10 (LICENSE-APACHE), idna 1.1.0 (LICENSE-APACHE), idna_adapter 1.2.2 (LICENSE-APACHE), indexmap 2.14.2 (LICENSE-APACHE), itertools 0.14.0 (LICENSE-APACHE), itertools 0.15.0 (LICENSE-APACHE), lazy_static 1.5.1 (LICENSE-APACHE), linux-raw-sys 0.12.1 (LICENSE-APACHE), log 0.4.35 (LICENSE-APACHE), multimap 0.10.1 (LICENSE-APACHE), num-traits 0.2.19 (LICENSE-APACHE), once_cell 1.21.4 (LICENSE-APACHE), openssl-probe 0.2.2 (LICENSE-APACHE), percent-encoding 2.3.2 (LICENSE-APACHE), petgraph 0.8.3 (LICENSE-APACHE), pkg-config 0.3.34 (LICENSE-APACHE), png 0.18.1 (LICENSE-APACHE), prost 0.14.4 (LICENSE), prost-build 0.14.4 (LICENSE), prost-derive 0.14.6 (LICENSE), prost-types 0.14.4 (LICENSE), regex 1.13.2 (LICENSE-APACHE), regex-automata 0.4.19 (LICENSE-APACHE), regex-syntax 0.8.12 (LICENSE-APACHE), rustc_version 0.4.1 (LICENSE-APACHE), rustix 1.1.6 (LICENSE-APACHE), rustls 0.23.46 (LICENSE-APACHE), rustls-native-certs 0.8.5 (LICENSE-APACHE), smallvec 1.16.6 (LICENSE-APACHE), socket2 0.6.5 (LICENSE-APACHE), stable_deref_trait 1.2.1 (LICENSE-APACHE), tempfile 3.27.0 (LICENSE-APACHE), thread_local 1.1.10 (LICENSE-APACHE), tungstenite 0.29.0 (LICENSE-APACHE), unicode-segmentation 1.13.3 (LICENSE-APACHE), unicode-xid 0.2.6 (LICENSE-APACHE), url 2.5.9 (LICENSE-APACHE), vcpkg 0.2.15 (LICENSE-APACHE), version_check 0.9.5 (LICENSE-APACHE)
 ==============================================================================
 
 Apache License
@@ -4054,7 +4054,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Used by: cc 1.11.2 (LICENSE-MIT), cfg-if 1.0.5 (LICENSE-MIT), find-msvc-tools 0.1.15 (LICENSE-MIT), openssl-probe 0.2.2 (LICENSE-MIT), pkg-config 0.3.34 (LICENSE-MIT), socket2 0.6.5 (LICENSE-MIT)
+Used by: cc 1.12.0 (LICENSE-MIT), cfg-if 1.0.5 (LICENSE-MIT), find-msvc-tools 0.1.16 (LICENSE-MIT), openssl-probe 0.2.2 (LICENSE-MIT), pkg-config 0.3.34 (LICENSE-MIT), socket2 0.6.5 (LICENSE-MIT)
 ==============================================================================
 
 Copyright (c) 2014 Alex Crichton
@@ -4462,7 +4462,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 ==============================================================================
-Used by: constant_time_eq 0.6.1 (LICENSE-CC0)
+Used by: constant_time_eq 0.6.2 (LICENSE-CC0)
 ==============================================================================
 
 Creative Commons Legal Code
@@ -4588,7 +4588,7 @@ express Statement of Purpose.
     this CC0 or use of the Work.
 
 ==============================================================================
-Used by: constant_time_eq 0.6.1 (LICENSE-MIT0)
+Used by: constant_time_eq 0.6.2 (LICENSE-MIT0)
 ==============================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a
@@ -4693,7 +4693,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Used by: crc32fast 1.5.5 (LICENSE-APACHE), fallible-iterator 0.3.0 (LICENSE-APACHE), fallible-streaming-iterator 0.1.9 (LICENSE-APACHE)
+Used by: crc32fast 1.5.6 (LICENSE-APACHE), fallible-iterator 0.3.0 (LICENSE-APACHE), fallible-streaming-iterator 0.1.9 (LICENSE-APACHE)
 ==============================================================================
 
 Apache License
@@ -4899,7 +4899,7 @@ Apache License
    limitations under the License.
 
 ==============================================================================
-Used by: crc32fast 1.5.5 (LICENSE-MIT)
+Used by: crc32fast 1.5.6 (LICENSE-MIT)
 ==============================================================================
 
 MIT License
@@ -5873,7 +5873,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-Used by: fdeflate 0.3.7 (LICENSE-APACHE), image 0.25.10 (LICENSE-APACHE), miniz_oxide 0.8.9 (LICENSE-APACHE.md), miniz_oxide 0.9.1 (LICENSE-APACHE.md), pin-project-lite 0.2.17 (LICENSE-APACHE), sync_wrapper 1.0.2 (LICENSE)
+Used by: fdeflate 0.3.7 (LICENSE-APACHE), image 0.25.10 (LICENSE-APACHE), miniz_oxide 0.8.9 (LICENSE-APACHE.md), miniz_oxide 0.9.1 (LICENSE-APACHE.md), pin-project-lite 0.2.18 (LICENSE-APACHE), sync_wrapper 1.0.2 (LICENSE)
 ==============================================================================
 
 Apache License
@@ -7058,7 +7058,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Used by: h2 0.4.20 (LICENSE)
+Used by: h2 0.4.21 (LICENSE)
 ==============================================================================
 
 Copyright (c) 2017 h2 authors
@@ -7088,7 +7088,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Used by: hashbrown 0.15.5 (LICENSE-MIT), hashbrown 0.17.1 (LICENSE-MIT)
+Used by: hashbrown 0.15.5 (LICENSE-MIT), hashbrown 0.17.2 (LICENSE-MIT)
 ==============================================================================
 
 Copyright (c) 2016 Amanieu d'Antras
@@ -7675,7 +7675,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-Used by: hyper 1.12.0 (LICENSE)
+Used by: hyper 1.13.0 (LICENSE)
 ==============================================================================
 
 Copyright (c) 2014-2026 Sean McArthur
@@ -7976,7 +7976,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Used by: ipnet 2.12.2 (LICENSE-APACHE)
+Used by: ipnet 2.12.3 (LICENSE-APACHE)
 ==============================================================================
 
 Apache License
@@ -8182,7 +8182,7 @@ Apache License
    limitations under the License.
 
 ==============================================================================
-Used by: ipnet 2.12.2 (LICENSE-MIT)
+Used by: ipnet 2.12.3 (LICENSE-MIT)
 ==============================================================================
 
 Copyright 2017 Juniper Networks, Inc.
@@ -12642,7 +12642,7 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-Used by: zerocopy 0.8.63 (LICENSE-APACHE)
+Used by: zerocopy 0.8.66 (LICENSE-APACHE)
 ==============================================================================
 
 Apache License
@@ -12848,7 +12848,7 @@ Apache License
    limitations under the License.
 
 ==============================================================================
-Used by: zerocopy 0.8.63 (LICENSE-BSD)
+Used by: zerocopy 0.8.66 (LICENSE-BSD)
 ==============================================================================
 
 Copyright 2019 The Fuchsia Authors.
@@ -12877,7 +12877,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-Used by: zerocopy 0.8.63 (LICENSE-MIT)
+Used by: zerocopy 0.8.66 (LICENSE-MIT)
 ==============================================================================
 
 Copyright 2023 The Fuchsia Authors
