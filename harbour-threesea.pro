@@ -153,9 +153,9 @@ full {
     SOURCES += bridge/callclass.cpp bridge/callvolume.cpp
     HEADERS += bridge/callclass.h bridge/callvolume.h
     SOURCES += bridge/callengine.cpp bridge/dtlscertificate.cpp bridge/groupcallengine.cpp \
-        bridge/earpieceplayer.cpp bridge/videotranscoder.cpp
+        bridge/earpieceplayer.cpp bridge/videotranscoder.cpp bridge/voicetranscoder.cpp
     HEADERS += bridge/callengine.h bridge/dtlscertificate.h bridge/groupcallengine.h bridge/vp8filter.h bridge/camerabranch.h bridge/aec/echocanceller.h \
-        bridge/earpieceplayer.h bridge/videotranscoder.h
+        bridge/earpieceplayer.h bridge/videotranscoder.h bridge/voicetranscoder.h
     # Echo cancellation: the bundled webrtc-audio-processing, built statically by the spec file
     # into WAP_PREFIX (meson, third_party/webrtc-audio-processing). Our wrapper is the only file
     # that sees its headers and needs C++17 like the library (abseil); the app stays C++14.
@@ -174,6 +174,7 @@ full {
 DISTFILES += bridge/callengine.cpp bridge/callengine.h bridge/dtlscertificate.cpp bridge/dtlscertificate.h \
     bridge/groupcallengine.cpp bridge/groupcallengine.h bridge/vp8filter.h bridge/camerabranch.h bridge/aec/echocanceller.cpp bridge/aec/echocanceller.h \
     bridge/earpieceplayer.cpp bridge/earpieceplayer.h bridge/videotranscoder.cpp bridge/videotranscoder.h \
+    bridge/voicetranscoder.cpp bridge/voicetranscoder.h \
     bridge/callclass.cpp bridge/callclass.h bridge/callvolume.cpp bridge/callvolume.h
 DISTFILES += systemd/harbour-threesea.service
 

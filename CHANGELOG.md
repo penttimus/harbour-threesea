@@ -5,6 +5,14 @@ All notable changes. Versions follow `MAJOR.MINOR.PATCH`; each release is built 
 
 ## [Unreleased]
 
+Fixed:
+
+- Voice messages reached iPhones as files, as Threema for iOS only shows AAC in MP4 as a voice
+  message and Qt's recorder offers no AAC on Sailfish phones, so they went as Opus. The Full
+  flavour now makes them AAC in MP4 like Threema for Android, through the phone's own Android
+  encoder (gst-droid's `droidaenc`), and still sends Opus if that fails; Lite is unchanged, by
+  [penttimus](https://github.com/penttimus).
+
 ## [0.4.0] - 2026-11-19
 
 A new icon and a cover that lists who is waiting, notifications for reactions, and what Threema

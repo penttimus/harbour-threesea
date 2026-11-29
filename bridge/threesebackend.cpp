@@ -42,6 +42,9 @@
 #include "photoedit.h"
 #include "voicerecorder.h"
 #include "secretstore.h"
+#ifdef THREESEA_FULL
+#include "voicetranscoder.h"
+#endif
 
 namespace {
 
@@ -161,6 +164,10 @@ ThreeseBackend::ThreeseBackend(QJSEngine *engine)
 void ThreeseBackend::prepareToEnd()
 {
     m_ending = true;
+#ifdef THREESEA_FULL
+    // A voice message being made AAC goes as Opus at once: that is quick, and it gets there.
+    VoiceTranscoder::giveUp();
+#endif
 }
 
 bool ThreeseBackend::shutdown()
@@ -1200,6 +1207,20 @@ void ThreeseBackend::sendVoice(const QString &identity, int durationMs, const QJ
         // The core makes Ogg Opus of it (and sets type, name and exact duration).
         request.insert(QStringLiteral("encode"), QStringLiteral("opus"));
     }
+#ifdef THREESEA_FULL
+    // Qt offers no AAC, but the phone's GStreamer may (droidaenc): AAC in MP4 like Threema Android,
+    // which Threema iOS shows as a voice message. Opus if that fails. On a worker thread, counted
+    // among the files on their way (lock, end of the process) until it is handed to the core.
+    if (pcm && !data.isEmpty()) {
+        m_filesPreparing.insert(id, identity);
+        // filePrepared wipes what it gets, which the worker shares.
+        m_wipeWhenPrepared.insert(id);
+        auto *encoder = new VoiceEncoder(std::move(data), request);
+        connect(encoder, &VoiceEncoder::prepared, this, &ThreeseBackend::filePrepared, Qt::QueuedConnection);
+        QThreadPool::globalInstance()->start(encoder);
+        return;
+    }
+#endif
     filePrepared(request, data, QByteArray(), data.isEmpty() ? QStringLiteral("empty recording") : QString());
     data.fill('\0');
 }
