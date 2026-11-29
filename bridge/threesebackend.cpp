@@ -165,7 +165,7 @@ void ThreeseBackend::prepareToEnd()
 {
     m_ending = true;
 #ifdef THREESEA_FULL
-    // A voice message being made AAC goes as Opus at once: that is quick, and it gets there.
+    // A voice message being made AAC goes as MP3 at once: the core encodes it, and it gets there.
     VoiceTranscoder::giveUp();
 #endif
 }
@@ -1235,12 +1235,12 @@ void ThreeseBackend::sendVoice(const QString &identity, int durationMs, const QJ
                    QStringLiteral("voice-%1.aac").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"))));
     request.insert(QStringLiteral("duration"), durationMs / 1000.0);
     if (pcm) {
-        // The core makes Ogg Opus of it (and sets type, name and exact duration).
-        request.insert(QStringLiteral("encode"), QStringLiteral("opus"));
+        // The core makes MP3 of it (and sets type, name and exact duration; ADR 0039).
+        request.insert(QStringLiteral("encode"), QStringLiteral("mp3"));
     }
 #ifdef THREESEA_FULL
     // Qt offers no AAC, but the phone's GStreamer may (droidaenc): AAC in MP4 like Threema Android,
-    // which Threema iOS shows as a voice message. Opus if that fails. On a worker thread, counted
+    // which Threema iOS shows as a voice message. MP3 if that fails. On a worker thread, counted
     // among the files on their way (lock, end of the process) until it is handed to the core.
     if (pcm && !data.isEmpty()) {
         m_filesPreparing.insert(id, identity);

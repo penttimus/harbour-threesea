@@ -477,7 +477,7 @@ void VoiceEncoder::run()
     static std::atomic<bool> told { false };
     if (!told.exchange(true)) {
         // log-ok: our own label for the path, no content
-        qInfo() << "voice recorder:" << (can ? m_options.label : QStringLiteral("Opus fallback (no AAC encoder)"));
+        qInfo() << "voice recorder:" << (can ? m_options.label : QStringLiteral("MP3 fallback (no AAC encoder)"));
     }
     if (can) {
         QString why;
@@ -501,11 +501,11 @@ void VoiceEncoder::run()
             m4a.fill('\0');
         }
         // log-ok: fixed texts and GStreamer's own error text (elements and codecs, no content)
-        qWarning() << "voice message: AAC encoding failed, sending Opus:" << why;
+        qWarning() << "voice message: AAC encoding failed, sending MP3:" << why;
         // log-ok: counts only
         qWarning() << "voice message: of" << m_pcm.size() << "bytes of audio the encoder gave" << encoded;
     }
-    // As it came: the PCM, for the core's Opus.
+    // As it came: the PCM, for the core's MP3.
     emit prepared(request, m_pcm, QByteArray(), QString());
     m_pcm = QByteArray();
 }

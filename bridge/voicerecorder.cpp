@@ -28,7 +28,7 @@ const int FinalizeWaitMs = 5000;
 const int PcmBytesPerMs = 48000 * 2 / 1000;
 
 // GStreamer names AAC "audio/mpeg, mpegversion=(int)4"; other backends say "aac".
-// The Opus fallback's input: what the core expects (voice.rs).
+// The MP3 fallback's input: what the core expects (voice.rs).
 QAudioFormat pcmFormat()
 {
     QAudioFormat format;
@@ -87,9 +87,9 @@ VoiceRecorder::VoiceRecorder(QObject *parent)
     m_pcmAvailable = !device.isNull() && device.isFormatSupported(pcmFormat());
 #ifdef THREESEA_FULL
     // Which of the two it becomes is said at the first message (VoiceEncoder).
-    const char *pcmPath = "PCM, then AAC through GStreamer (droidaenc) or the Opus fallback";
+    const char *pcmPath = "PCM, then AAC through GStreamer (droidaenc) or the MP3 fallback";
 #else
-    const char *pcmPath = "Opus fallback";
+    const char *pcmPath = "MP3 fallback";
 #endif
     qInfo() << "voice recorder:" << (usePlatform() ? "platform AAC (Qt)" : m_pcmAvailable ? pcmPath : "none");
 

@@ -103,7 +103,8 @@ and `devel-su pkcon install-local harbour-threesea-*-full.rpm` (or `rpm -U`).
 Full RELRO for the binary (`-Wl,-z,relro,-z,now`), and `-fstack-protector-strong
 -D_FORTIFY_SOURCE=2` for all C and C++ we compile: the bridge and the AEC wrapper
 (`harbour-threesea.pro`), webrtc-audio-processing (`rpm/harbour-threesea.spec`) and the bundled
-SQLCipher (`scripts/build-core.sh`). Check a build with `readelf -d` on the binary (`BIND_NOW`, flag
+SQLCipher and LAME (`scripts/build-core.sh`: `CFLAGS_<target>` reaches every C file the `cc` crate
+compiles). Check a build with `readelf -d` on the binary (`BIND_NOW`, flag
 `NOW`) and `readelf -l` (`GNU_RELRO`), `nm -D` for `__stack_chk_fail` and `__*_chk`, and `-O2` in
 the bridge's compile lines of the build log. rpm's `%build` starts with `CFLAGS` and `CXXFLAGS`
 exported as `%{optflags}`, and `%qmake5` uses them for the bridge: the spec adds to them for the

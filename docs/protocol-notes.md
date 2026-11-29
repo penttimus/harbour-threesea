@@ -489,16 +489,22 @@ bridge like a photo (so its text chunks and EXIF go too); the core names it `ima
   a Jolla Phone (SFOS 5.2, gst-droid 0.20260508.1) it lists vorbis, speex, PCM, FLAC, opus in
   matroska, ogg, wav, avi, flv, raw, while GStreamer has `droidaenc`, `aacparse` and `mp4mux`.
   So the Full flavour drives `droidaenc` itself (ADR 0038).
-- Policy (user, 2026-10-21; ADR 0038): AAC first, automatic fallback to something without legal
-  questions: **Opus in Ogg** (royalty-free), recorded as raw PCM (`QAudioInput`, 48 kHz mono) and
-  encoded by the core with `opus-pure` (pure Rust, BSD; from crates.io since 0.2.3, which builds for i686), sent as
-  `audio/ogg`, which Threema Android plays. AAC comes from Qt's recorder where it offers it (both
-  flavours), else, Full only, from that PCM at sending: `appsrc ! droidaenc name=enc
-  target-bitrate=32000 ! aacparse ! mp4mux ! fdsink` into a memfd (`bridge/voicetranscoder.cpp`),
-  sent as `audio/aac` `voice-….aac`; any failure sends that message as Opus. Playback: the
-  platform player (AAC and Opus); without one, Opus is decoded by the core and played through
-  `QAudioOutput`. Received AAC without a platform player can't be played (we don't ship an AAC
-  decoder) — that includes our own AAC messages.
+- Policy (user, 2026-10-21; ADR 0038, 0039): AAC first, automatic fallback to something without
+  legal questions: since 2026-11-29 **MP3** (patents expired 2017; ADR 0039), before that Opus in
+  Ogg. Recorded as raw PCM (`QAudioInput`, 48 kHz mono) and encoded by the core with LAME
+  (`mp3lame-encoder`, encoder only) as MPEG-2 Layer III, 24 kHz mono, 48 kbit/s CBR (144-byte
+  frames of 576 samples, 6 kB/s), no ID3 tag, no Xing/Info frame (a CBR file's duration follows
+  from its size: ExoPlayer's `Mp3Extractor` falls back to a `ConstantBitrateSeeker`), sent as
+  `audio/mpeg` `voice-….mp3` with the duration from the PCM's length. LAME writes `LAME4.0` into
+  unused ancillary bits of some frames, which no option turns off. AAC comes from Qt's recorder
+  where it offers it (both flavours), else, Full only, from that PCM at sending: `appsrc !
+  droidaenc name=enc target-bitrate=32000 ! aacparse ! mp4mux ! fdsink` into a memfd
+  (`bridge/voicetranscoder.cpp`), sent as `audio/aac` `voice-….aac`; any failure sends that
+  message as MP3. Playback: the platform player (AAC, MP3 and Opus, as far as the phone's
+  GStreamer decodes them); without one, Opus (received, or ours from before 0039) is decoded by
+  the core (`opus-pure`, pure Rust, BSD) and played through `QAudioOutput`. Received AAC or MP3
+  without a platform player can't be played (we ship no decoder for them) — that includes our own
+  AAC and MP3 messages.
 - `droidaenc`, from gst-droid's source (sailfishos/gst-droid master 7335ebca, 2026-11-02;
   `gst/droidcodec/gstdroidaenc.c`, `gst-libs/gst/droid/gstdroidcodec.c`) and droidmedia's
   (`droidmediacodec.cpp`, master):

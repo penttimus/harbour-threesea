@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The voice messages' AAC step (bridge/voicetranscoder.cpp) without the phone's encoder, which the
 // SDK doesn't have (droidaenc needs the Android codecs): the sanity check of what is sent, an
-// encoder that is missing, fails, stalls or is given up on ends in the Opus fallback, quickly
+// encoder that is missing, fails, stalls or is given up on ends in the MP3 fallback, quickly
 // and with the recording as it was; and, where the SDK has an encoder mp4mux takes (opusenc), the
 // same pipeline makes a complete MP4 without tags. Exit 0: passed.
 #include "voicetranscoder.h"
@@ -71,7 +71,7 @@ QVariantMap voiceRequest()
                          { QStringLiteral("mediaType"), QStringLiteral("audio/aac") },
                          { QStringLiteral("name"), QStringLiteral("voice-20260101-120000.aac") },
                          { QStringLiteral("duration"), 2.0 },
-                         { QStringLiteral("encode"), QStringLiteral("opus") } };
+                         { QStringLiteral("encode"), QStringLiteral("mp3") } };
 }
 
 struct Prepared
@@ -151,9 +151,9 @@ int main(int argc, char **argv)
         const Prepared prepared = runEncoder(pcm, missing());
         check(prepared.count == 1 && prepared.error.isEmpty(), "fallback: prepared once, no error");
         check(prepared.data == pcm, "fallback: the recording as it was");
-        check(prepared.request.value(QStringLiteral("encode")).toString() == QLatin1String("opus")
+        check(prepared.request.value(QStringLiteral("encode")).toString() == QLatin1String("mp3")
                   && prepared.request.value(QStringLiteral("name")).toString().endsWith(QLatin1String(".aac")),
-              "fallback: for the core's Opus, the request unchanged");
+              "fallback: for the core's MP3, the request unchanged");
     }
 
     if (!VoiceTranscoder::available(opus())) {
@@ -214,8 +214,8 @@ int main(int argc, char **argv)
             check(timer.elapsed() < 1800, "stall: without waiting for the pipeline to stop");
             const Prepared prepared = runEncoder(pcm, slow);
             check(prepared.count == 1 && prepared.data == pcm
-                      && prepared.request.value(QStringLiteral("encode")).toString() == QLatin1String("opus"),
-                  "stall: goes as Opus");
+                      && prepared.request.value(QStringLiteral("encode")).toString() == QLatin1String("mp3"),
+                  "stall: goes as MP3");
         }
         {
             VoiceTranscoder::giveUp();
@@ -223,7 +223,7 @@ int main(int argc, char **argv)
             timer.start();
             const Prepared prepared = runEncoder(pcm, opus());
             check(prepared.count == 1 && prepared.data == pcm && timer.elapsed() < 1000,
-                  "the app ends: Opus at once");
+                  "the app ends: MP3 at once");
         }
         // The stalled pipelines are torn down on their own threads: done before the process goes.
         QThread::sleep(3);

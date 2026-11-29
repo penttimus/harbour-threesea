@@ -389,7 +389,7 @@ public:
     // Whether the picture at `path` may go as a sticker (one still PNG or WebP with transparent
     // pixels; the core decides): `callback(bool)`, after a worker thread's look at the file.
     Q_INVOKABLE void checkSticker(const QString &path, const QJSValue &callback);
-    // Send the voice recorder's finished recording (AAC, or PCM that the core encodes as Opus).
+    // Send the voice recorder's finished recording (AAC, or PCM that the core encodes as MP3).
     Q_INVOKABLE void sendVoice(const QString &identity, int durationMs, const QJSValue &callback = QJSValue());
     // Notification tones (device-local, file paths): the system's tones as [{path, title}];
     // a tone's title; the tone of all chats / all groups and of one chat ("": the default, i.e.

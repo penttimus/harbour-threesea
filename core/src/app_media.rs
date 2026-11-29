@@ -1133,7 +1133,7 @@ pub(crate) struct PreparedFile {
 }
 
 /// Everything about a file to send that takes long, and needs no store: for a blocking thread.
-/// Reads it if it didn't come along, makes a voice recording Opus, takes a video's or a GIF's
+/// Reads it if it didn't come along, makes a voice recording MP3, takes a video's or a GIF's
 /// metadata off, and encrypts it. Nothing is left behind if this or the rest fails.
 fn prepare_file(
     media: &MediaStore,
@@ -1156,16 +1156,22 @@ fn prepare_file(
         }
         data = Zeroizing::new(std::fs::read(path).map_err(|e| ApiError::Internal(e.to_string()))?);
     }
-    if file.encode.as_deref() == Some("opus") {
-        let (encoded, seconds) =
-            crate::voice::encode(&data).map_err(|e| ApiError::Internal(e.to_string()))?;
-        data = Zeroizing::new(encoded);
-        file.media_type = "audio/ogg".into();
-        file.duration = Some(seconds);
-        file.name = file.name.map(|name| match name.rsplit_once('.') {
-            Some((stem, _)) => format!("{stem}.ogg"),
-            None => format!("{name}.ogg"),
-        });
+    // A recording as raw PCM, for us to make MP3 of (ADR 0039); nothing else is asked for, and
+    // whatever else is asked for is refused rather than sent as the PCM it is.
+    match file.encode.as_deref() {
+        None => {}
+        Some("mp3") => {
+            let (encoded, seconds) =
+                crate::voice::encode_mp3(&data).map_err(|e| ApiError::Internal(e.to_string()))?;
+            data = encoded;
+            file.media_type = "audio/mpeg".into();
+            file.duration = Some(seconds);
+            file.name = file.name.map(|name| match name.rsplit_once('.') {
+                Some((stem, _)) => format!("{stem}.mp3"),
+                None => format!("{name}.mp3"),
+            });
+        }
+        Some(_) => return Err(ApiError::Internal("unknown encoding".into())),
     }
     // Sent as media it is the picture that counts, not what the file says about itself, and
     // the recipient gets told the real size. What can't be vouched for leaves only if the user
@@ -4241,6 +4247,84 @@ mod tests {
         assert_eq!(changed[0].id, voice.id);
         let heard: Value = serde_json::from_str(&changed[0].body).unwrap();
         assert_eq!(heard["listened"], true);
+    }
+
+    /// A recording the bridge hands over as PCM (`encode: "mp3"`, ADR 0039) is stored and sent as
+    /// an MP3 voice message: media type `audio/mpeg`, rendered as media, named `….mp3`, with the
+    /// recording's exact duration instead of the bridge's estimate. Any other encoding is
+    /// refused, never sent as the PCM it is.
+    #[tokio::test(flavor = "current_thread")]
+    async fn a_pcm_recording_leaves_as_an_mp3_voice_message() {
+        let (_dir, mut app) = app();
+        app.store
+            .set_identity(&crate::store::StoredIdentity {
+                threema_id: "ABCD1234".into(),
+                client_key: Zeroizing::new([7; 32]),
+                server_group: "a1".into(),
+            })
+            .unwrap();
+        app.store
+            .upsert_contact(&crate::contacts::test_contact("BBBBBBBB"))
+            .unwrap();
+        // 1.5 s of a 300 Hz tone at 48 kHz, 16-bit mono, as the recorder gives it.
+        let pcm: Vec<u8> = (0..72_000)
+            .flat_map(|i| {
+                let t = f64::from(i) / 48_000.0;
+                #[expect(clippy::cast_possible_truncation, reason = "test tone")]
+                let s = ((t * 300.0 * std::f64::consts::TAU).sin() * 8_000.0) as i16;
+                s.to_le_bytes()
+            })
+            .collect();
+        let file = |encode: &str| OutgoingFile {
+            identity: "BBBBBBBB".to_owned(),
+            path: None,
+            name: Some("voice-20261129-120000.aac".to_owned()),
+            media_type: "audio/aac".to_owned(),
+            caption: None,
+            rendering: "media".to_owned(),
+            width: None,
+            height: None,
+            duration: Some(1.4),
+            encode: Some(encode.to_owned()),
+            keep_metadata: false,
+        };
+        let local = tokio::task::LocalSet::new();
+        local
+            .run_until(async {
+                app.attachments = vec![Zeroizing::new(pcm.clone())];
+                let reply = in_own_set(app.send_file(file("mp3"))).await.unwrap();
+                let id = reply["id"].as_i64().unwrap();
+                let sent: Value =
+                    serde_json::from_str(&app.store.message(id).unwrap().unwrap().body).unwrap();
+                assert_eq!(sent["mediaType"], "audio/mpeg");
+                assert_eq!(sent["rendering"], "media");
+                assert_eq!(sent["name"], "voice-20261129-120000.mp3");
+                assert_eq!(sent["duration"], 1.5);
+                let stored = app.media.read(id, MediaPart::File).unwrap().unwrap();
+                // MPEG-2 Layer III, 48 kbit/s, 24 kHz, mono: whole 144-byte frames.
+                assert_eq!(&stored[..3], &[0xFF, 0xF3, 0x64]);
+                assert_eq!(stored.len() % 144, 0);
+                assert_eq!(sent["size"], stored.len());
+
+                // What goes out once it is uploaded: a voice message to Android and iOS.
+                let mut uploaded = sent.clone();
+                uploaded["uploadState"] = json!(STATE_LOCAL);
+                let keys = FileKeys {
+                    key: Zeroizing::new([4; 32]),
+                    blob_id: Some(libthreema::common::BlobId([1; 16])),
+                    thumbnail_blob_id: None,
+                };
+                let message = outgoing_file_message(&uploaded, &keys).unwrap();
+                assert_eq!(message.rendering_type, FileRenderingType::Media);
+                assert_eq!(message.media_type, "audio/mpeg");
+
+                // Opus is not made any more, and nothing unknown goes as raw PCM.
+                for encode in ["opus", "flac"] {
+                    app.attachments = vec![Zeroizing::new(pcm.clone())];
+                    assert!(in_own_set(app.send_file(file(encode))).await.is_err());
+                }
+            })
+            .await;
     }
 
     /// A sticker (issue #38) goes with rendering type 2, a name that says nothing and a PNG
