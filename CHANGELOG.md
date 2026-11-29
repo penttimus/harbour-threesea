@@ -5,6 +5,15 @@ All notable changes. Versions follow `MAJOR.MINOR.PATCH`; each release is built 
 
 ## [Unreleased]
 
+Fixed:
+
+- Sending a voice message showed nothing until its bubble was there, which for a long one on a
+  phone could take seconds. Now "Sending voice message" with a busy indicator stands above the
+  input from the tap until the bubble appears (with the count when several are on their way);
+  typing and recording stay free meanwhile. A voice message whose answer came only after its
+  chat had been closed no longer runs into the closed page, and its error is still shown, by
+  [penttimus](https://github.com/penttimus).
+
 ## [0.4.0] - 2026-11-19
 
 A new icon and a cover that lists who is waiting, notifications for reactions, and what Threema

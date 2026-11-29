@@ -355,6 +355,10 @@ FI = {
     "threesea-la-deleting-message":
         ("Deleting",
          "Poistetaan"),
+    "threesea-la-sending-voice":
+        ("Sending %n voice message(s)",
+         ("Lähetetään ääniviesti",
+          "Lähetetään %n ääniviestiä")),
     "threesea-la-editing-message":
         ("Editing message",
          "Muokataan viestiä"),

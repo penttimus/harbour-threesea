@@ -471,6 +471,13 @@
             <source>Deleting</source>
             <translation>Poistetaan</translation>
         </message>
+        <message id="threesea-la-sending-voice" numerus="yes">
+            <source>Sending %n voice message(s)</source>
+            <translation>
+                <numerusform>Lähetetään ääniviesti</numerusform>
+                <numerusform>Lähetetään %n ääniviestiä</numerusform>
+            </translation>
+        </message>
         <message id="threesea-la-editing-message">
             <source>Editing message</source>
             <translation>Muokataan viestiä</translation>

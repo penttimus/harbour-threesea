@@ -471,6 +471,13 @@
             <source>Deleting</source>
             <translation>Wird gelöscht</translation>
         </message>
+        <message id="threesea-la-sending-voice" numerus="yes">
+            <source>Sending %n voice message(s)</source>
+            <translation>
+                <numerusform>Sprachnachricht wird gesendet</numerusform>
+                <numerusform>%n Sprachnachrichten werden gesendet</numerusform>
+            </translation>
+        </message>
         <message id="threesea-la-editing-message">
             <source>Editing message</source>
             <translation>Nachricht bearbeiten</translation>
