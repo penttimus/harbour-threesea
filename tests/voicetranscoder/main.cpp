@@ -167,7 +167,12 @@ int main(int argc, char **argv)
             }
             check(VoiceTranscoder::isM4a(m4a), "encoding: a complete MP4");
             check(m4a.contains("Opus"), "encoding: the encoder's track");
-            check(!m4a.contains("ilst") && !m4a.contains("\xa9too"), "encoding: no tags (encoder, title, …)");
+            // mp4mux always writes its tag list's box; nothing may be in it (an empty box is 8 bytes).
+            bool noTags = !m4a.contains("\xa9too");
+            for (int at = m4a.indexOf("ilst"); at >= 0; at = m4a.indexOf("ilst", at + 4)) {
+                noTags = noTags && at >= 4 && m4a.mid(at - 4, 4) == QByteArray("\0\0\0\x08", 4);
+            }
+            check(noTags, "encoding: no tags (encoder, title, …)");
             check(m4a.size() < pcm.size() / 4, "encoding: compressed");
         }
         {
