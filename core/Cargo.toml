@@ -22,7 +22,7 @@ store = []
 [dependencies]
 # Voice-message fallback where the platform has no AAC: pure-Rust Opus/Ogg (BSD-3-Clause, no
 # dependencies, no C), royalty-free codec. See docs/protocol-notes.md "Voice messages".
-opus-pure = "=0.2.3"
+opus-pure = "=0.2.5"
 # Contact verification QR codes (Threema's 3mid: format): generate and decode, pure Rust,
 # MIT/Apache, without their optional image dependencies.
 # Address book matching: HMAC-SHA256 of normalised e-mails / phone numbers (as Android); the
@@ -80,7 +80,7 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"] 
 # Android full data backups: Zip4j writes AES-256 (WinZip AE) ZIP entries with DEFLATE
 # (FileHandlingZipOutputStream.kt); read-only here, minimal features (no zopfli/zstd/…),
 # the same flate2 as above. MIT, MSRV 1.88, pinned.
-zip = { version = "=9.7.0", default-features = false, features = ["aes-crypto", "deflate-flate2"] }
+zip = { version = "=9.9.0", default-features = false, features = ["aes-crypto", "deflate-flate2"] }
 
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

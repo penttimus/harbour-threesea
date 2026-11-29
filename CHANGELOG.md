@@ -35,7 +35,10 @@ Changed:
   on, messages are searched as you type, as before. Two characters used to go through the whole
   history at every pause, by [penttimus](https://github.com/penttimus).
 - Bundled libraries are up to date: the Rust crates within their pinned lines, among them url
-  2.5.9 for the advisory RUSTSEC-2026-0592, by [penttimus](https://github.com/penttimus).
+  2.5.9 for the advisory RUSTSEC-2026-0592; zip 9.9.0, which checks an archive's directory more
+  strictly when reading a backup; and opus-pure 0.2.5, whose 0.2.4 fixed voice messages in Opus
+  that came out corrupt for very low-pitched sound (around 47 Hz), by
+  [penttimus](https://github.com/penttimus).
 
 Fixed:
 
