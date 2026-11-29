@@ -175,6 +175,9 @@ Threesea stands on the work of others. Thank you!
 - **[Twemoji](https://github.com/jdecked/twemoji)**: emoji graphics (CC-BY 4.0)
 - **[opus-pure](https://crates.io/crates/opus-pure)** by Stephen Berry, from Rust ports of
   [libopus](https://opus-codec.org/) (BSD-3-Clause): voice messages
+- **[LAME](https://lame.sourceforge.io/)** by Mark Taylor, Robert Hegemann and others (LGPL), through
+  [mp3lame-encoder](https://github.com/DoumanAsh/mp3lame-encoder) by Douman (LGPL-3.0): voice
+  messages sent as MP3
 - **[webrtc-audio-processing](https://gitlab.freedesktop.org/pulseaudio/webrtc-audio-processing)**
   (BSD-3-Clause): echo cancellation in calls
 - **[MapLibre Native](https://github.com/maplibre/maplibre-native)** and its
