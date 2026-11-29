@@ -238,7 +238,11 @@ Rules:
    key in memory to start the core and to (un)wrap it; the Full call engines generate a per-call
    DTLS key in C++ for WebRTC: the engine's own copy is wiped when the call ends, GStreamer's
    copies of it are freed but not cleared; decrypted media pass through the UI's readers in
-   memory only (wiped buffers). Share (ADR 0031; user decision 2026-11-06: what is
+   memory only (wiped buffers). A voice message on its way out (Full, ADR 0038; user decision
+   2026-11-29): the recording passes, in memory only, through GStreamer and the phone's Android
+   AAC encoder to become the file that is sent. Our own copies and the in-memory file are wiped;
+   GStreamer's buffers and the codec's are freed but not cleared, and an encoder that hangs can
+   keep its part of the recording in the process's memory until the process ends. Share (ADR 0031; user decision 2026-11-06: what is
    shared goes unencrypted to the other app anyway): on the user's word, the core writes a
    decrypted copy of the chosen files into a tmpfs folder (`/dev/shm`, the system's temporary
    folder only without it; never the flash), owner only, private chats' files as `file.<ext>`, all copies
