@@ -194,3 +194,26 @@ on `bluetoothsco`; why the headset's card was once left on the profile `off` aft
 next call went to the earpiece until the headset was switched off and on); and where the
 warning `Failed to get sink information` at the start of every call comes from (not our text).
 And the level: two fifths is a guess until someone has heard it.
+
+## Update 2026-12-01: the second version works, and why the first did not
+Confirmed on the reporter's phone (1a61e44, the same Momentum 4): a call that comes to the
+headset with the volume at zero is heard, "low but clearly", and turned down to zero with the
+keys in that call it stays silent with the page's hint. The level, step 6 of 15, stays.
+
+The log shows what the first version tripped over, and it was not the three seconds. When the
+call comes to the route the system reports steps of three scales one after the other:
+
+    the call is on the headset's hands-free route, volume step 10 of 19
+    the system reports for the headset, volume step 0 of 15      (0.76 s later)
+    raised to step 6 of 15
+
+and in another call "1 of 11", then "10 of 19", then "1 of 15" before the route's own. The first
+version ended its wait at the first report that was not zero, taking it for the route's step; it
+was the step of the route before, on that route's scale. `HeadsetVolume` ends its wait only on a
+key or a raise, so a report of another scale changes nothing.
+
+Still not known: the warning `Failed to get sink information`, and the very loud ringtone in the
+headset. The headset's card was not left on `off` this time. New: one call the reporter hung up
+normally ended as failed with the engine's code `media`, a pipeline error whose own line
+(`call pipeline error: … from …`) names the element; that line is asked for.
+

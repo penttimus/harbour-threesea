@@ -1694,8 +1694,10 @@ brought it to 100 % and the sound with it. A call that comes to the hands-free r
 volume at zero now sets it to a low, audible step (user decision 2026-11-29, the one
 exception to "zero is zero"; ADR 0034's update of that day). The first version waited three
 seconds for the route's step and never raised on the reporter's phone; the second (2026-12-01)
-goes by where the call is and whether the user has pressed a key, not by time. Not heard on a
-phone yet.
+goes by where the call is and whether the user has pressed a key, not by time. Confirmed on the
+reporter's phone on 2026-12-01: heard, low but clearly, at step 6 of 15, and silent once turned
+down with the keys. What stopped the first version were reports of other routes' steps on other
+scales arriving first (ADR 0034's update of that day).
 
 ## Reaction notifications as in Android 6.6.1 (2026-11-18)
 
