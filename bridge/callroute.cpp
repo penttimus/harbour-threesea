@@ -191,8 +191,12 @@ void CallRoute::setCall(bool running)
             m_confirm.stop();
             m_pending = false;
             m_ours = false;
+            const bool was = m_output == QLatin1String(BluetoothCall);
             m_output.clear();
             show();
+            if (was) {
+                emit handsFree(false);
+            }
             return;
         }
         busListen(true);
@@ -210,13 +214,14 @@ void CallRoute::answeredRoute(const QString &device)
 // Where the call's sound is now.
 void CallRoute::routed(const QString &device)
 {
-    const bool arrived = device == QLatin1String(BluetoothCall) && m_output != device;
+    const bool was = m_output == QLatin1String(BluetoothCall);
+    const bool is = device == QLatin1String(BluetoothCall);
     m_output = device;
     settle();
     followHeadset();
     show();
-    if (arrived) {
-        emit handsFree();
+    if (was != is) {
+        emit handsFree(is);
     }
 }
 

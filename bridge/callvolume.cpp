@@ -32,9 +32,6 @@ const char *const VolumeInterface = "com.Meego.MainVolume2";
 const char *const Properties = "org.freedesktop.DBus.Properties";
 // From the top step down to the lowest.
 const double RangeDb = 24.0;
-// How long after a call came to the hands-free route a step of zero is still taken for that
-// route's stored one, and not for the user's doing.
-const qint64 ArrivalMs = 3000;
 
 QString busAddress()
 {
@@ -58,6 +55,7 @@ CallVolume *CallVolume::instance()
 CallVolume::CallVolume(QObject *parent)
     : QObject(parent)
 {
+    m_clock.start();
     connect(CallClass::instance(), &CallClass::held, this, &CallVolume::onHeld);
     connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, &CallVolume::updateKeys);
     qGuiApp->installEventFilter(this);
@@ -78,45 +76,35 @@ double CallVolume::gainFor(uint stepCount, uint currentStep)
     return std::pow(10.0, -RangeDb * (1.0 - position) / 20.0);
 }
 
-uint CallVolume::audibleStep(uint stepCount, uint safeStep)
+void CallVolume::onHeadset(bool on)
 {
-    if (stepCount < 2) {
-        return 0;
+    m_headset.route(on);
+    if (on) {
+        sayStep("the call is on the headset's hands-free route");
+        raiseFromZero();
     }
-    uint step = qMax(1u, (stepCount - 1) * 2 / 5);
-    if (safeStep > 0 && step > safeStep) {
-        step = safeStep;
-    }
-    return step;
 }
 
-void CallVolume::audibleOnHeadset()
+// For the log: what the system says the volume is (counts, nothing else).
+void CallVolume::sayStep(const char *when)
 {
-    if (m_raised || !m_held) {
-        return;
-    }
-    m_raisePending = true;
-    m_arrival.start();
-    raiseFromZero();
+    qInfo("threesea: %s, volume step %u of %u%s", when, m_step, m_stepCount > 0 ? m_stepCount - 1 : 0,
+          m_listening ? "" : " (not known: no connection to the system's volume)");
 }
 
-// The step as it is now is the hands-free route's stored one: at zero it goes up, once.
+// The step as it is now, on the headset's route: at zero it goes up, unless it is the user's.
 void CallVolume::raiseFromZero()
 {
-    if (!m_raisePending || !m_listening || m_stepCount < 2) {
+    if (!m_listening || !m_held) {
         return;
     }
-    if (m_arrival.elapsed() > ArrivalMs) {
-        m_raisePending = false;
+    const int wanted = m_headset.decide(m_stepCount, m_step, m_safeStep, m_clock.elapsed());
+    if (wanted < 0) {
         return;
     }
-    if (m_step != 0) {
-        return;
-    }
-    m_raisePending = false;
-    m_raised = true;
-    qInfo("threesea: the call's volume on the headset was at zero, raised to a low step");
-    setStep(audibleStep(m_stepCount, m_safeStep));
+    qInfo("threesea: the call's volume on the headset was at zero, raised to step %d of %u", wanted,
+          m_stepCount - 1);
+    setStep(static_cast<uint>(wanted));
 }
 
 void CallVolume::follow(GstElement *volume)
@@ -158,8 +146,7 @@ void CallVolume::onHeld(bool held)
     listen(held);
     updateKeys();
     if (!held) {
-        m_raisePending = false;
-        m_raised = false;
+        m_headset.callEnded();
         {
             std::lock_guard<std::mutex> guard(m_lock);
             for (GstElement *element : m_elements) {
@@ -226,14 +213,11 @@ void CallVolume::onSteps(uint stepCount, uint currentStep)
         m_stepCount = stepCount;
         m_step = currentStep;
         apply();
-        // The route's own step, reported after the route's news: zero goes up, anything else
-        // is the user's and ends the wait.
-        if (m_raisePending) {
-            if (currentStep == 0) {
-                raiseFromZero();
-            } else {
-                m_raisePending = false;
-            }
+        // On a headset's hands-free route a zero is the route's leftover, until the user has
+        // had a hand in it (HeadsetVolume).
+        if (m_headset.onRoute()) {
+            sayStep("the system reports for the headset");
+            raiseFromZero();
         }
     }
 }
@@ -250,7 +234,7 @@ void CallVolume::step(int by)
     }
     const uint wanted = by > 0 ? qMin(m_step + 1, qMax(top, m_step)) : (m_step > 0 ? m_step - 1 : 0);
     // The keys are the user's word: what the step is from here on is not ours to change.
-    m_raisePending = false;
+    m_headset.userKey();
     if (wanted == m_step) {
         return;
     }

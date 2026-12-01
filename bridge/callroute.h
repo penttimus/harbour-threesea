@@ -46,8 +46,9 @@ signals:
     // What the user asked for didn't happen: the sound stays where it was.
     void failed();
     // A running call's sound has come to a Bluetooth headset's hands-free route, at its start or
-    // from somewhere else (CallVolume: a volume of zero there is nobody's choice).
-    void handsFree();
+    // from somewhere else (true), or has left it, also with the call's end (false). CallVolume: a
+    // volume of zero there is nobody's choice.
+    void handsFree(bool on);
 
 protected:
     // The bus, apart from the logic.

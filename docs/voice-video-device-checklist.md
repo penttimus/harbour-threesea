@@ -671,7 +671,9 @@ Full, unless it says otherwise. With a second phone calling.
     - A volume of zero there (2026-11-29, issue 26). During a call in the headphones turn the
       volume all the way down with the keys, end the call, and call again: the new call is heard,
       low but clearly, and the journal (log on "Detailed") says `the call's volume on the headset
-      was at zero, raised to a low step`. Say whether that level is right. Then turn it down to
+      was at zero, raised to step N of M`, after a line `the call is on the headset's hands-free
+      route, volume step …` (and `the system reports for the headset, volume step …` for every
+      report after it). Say whether that level is right. Then turn it down to
       zero during this call: it stays silent, and the page says "Turn the volume up to hear the
       call". The same on the earpiece (no headset): a call with the volume at zero stays silent.
 12. Bluetooth headset goes out of range or off during a call.

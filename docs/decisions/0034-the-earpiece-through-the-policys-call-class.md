@@ -167,14 +167,30 @@ louder than its owner set it. On this route it kept a call silent that nobody ha
 and the page that says "Turn the volume up to hear the call" is in a pocket while the headset is
 on. So one exception (user decision 2026-11-29): when a call's sound comes to the hands-free
 route, at the call's start or from somewhere else, and the step is zero, `CallVolume` sets it
-once to a low, clearly audible one: two fifths of the way up, at least the first step, not above
-the step from which the system warns on a headset. Once a call: turned down to zero after that,
+to a low, clearly audible one: two fifths of the way up, at least the first step, not above
+the step from which the system warns on a headset. Turned down to zero by the user after that,
 it stays there. The earpiece, the loudspeaker, a wired headset and a voice message at the ear
 keep zero as zero.
 
-`CallRoute::handsFree` says when the sound gets there. The step the system reports for the
-route can come before that or after it, so a zero within three seconds of the arrival counts as
-the route's own; a volume key ends the wait, as the keys are the user's word.
+`CallRoute::handsFree` says when the sound is on the route and when it has left. The rule
+itself is `HeadsetVolume` (`bridge/headsetvolume.h`), apart from the bus so that it is tested
+(`tests/callroute`): while the call is on the route a step of zero is raised, until the user
+has pressed a volume key in that call, or it has been raised. A zero reported within five
+seconds of a raise is taken for the system's answer for the route it has only now switched to,
+and raised again, three times at most.
+
+The first version (63d68d4) went by time: a zero counted as the route's own only within three
+seconds of the arrival. On the reporter's phone it never raised and logged nothing; the page
+did say "Turn the volume up to hear the call", so the zero was reported, at a moment the three
+seconds didn't cover. When the system reports a route's step is not ours to know, so nothing
+goes by the time since the arrival any more, and the log says what was reported and when the
+call came to the route.
+
+Left as it is: with the app behind another one the keys are the system's, so a volume turned
+to zero there before any raise is raised once like the route's leftover.
 
 Not known: why the first of the reporter's calls was heard from the phone itself with the route
-on `bluetoothsco`. And the level: two fifths is a guess until someone has heard it.
+on `bluetoothsco`; why the headset's card was once left on the profile `off` after a call (the
+next call went to the earpiece until the headset was switched off and on); and where the
+warning `Failed to get sink information` at the start of every call comes from (not our text).
+And the level: two fifths is a guess until someone has heard it.

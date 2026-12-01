@@ -6,6 +6,8 @@
 #include <QObject>
 #include <QVector>
 
+#include "headsetvolume.h"
+
 #include <mutex>
 
 typedef struct _GstElement GstElement;
@@ -34,9 +36,9 @@ class ResourceSet;
 // One exception (user decision 2026-11-29, issue 26): a call on a Bluetooth headset's hands-free
 // route. That route has a step of its own, which nobody sets on purpose (music goes over the
 // headset's other profile), and with the headset on nobody looks at the page that says "turn
-// the volume up". When a call's sound comes to that route and the step is zero, it is set once
-// to a low, clearly audible one (`audibleStep`). Once a call: turned down to zero after that, it
-// stays there. Full only.
+// the volume up". While a call's sound is on that route and the step is zero, it is set to a
+// low, clearly audible one, until the user has pressed a volume key in that call: turned down to
+// zero by them, it stays there (HeadsetVolume has the rule). Full only.
 class CallVolume : public QObject
 {
     Q_OBJECT
@@ -53,13 +55,11 @@ public:
 
     // The top step plays as it comes, the first step 24 dB below it, zero is silent.
     static double gainFor(uint stepCount, uint currentStep);
-    // The step a call on a headset is raised to from zero: two fifths of the way up, at least the
-    // first step, and not above the step from which the system warns (0: no such step).
-    static uint audibleStep(uint stepCount, uint safeStep);
 
 public slots:
-    // A call's sound has come to a Bluetooth headset's hands-free route (CallRoute::handsFree).
-    void audibleOnHeadset();
+    // A call's sound has come to a Bluetooth headset's hands-free route, or left it
+    // (CallRoute::handsFree).
+    void onHeadset(bool on);
 
 signals:
     void silentChanged();
@@ -78,6 +78,7 @@ private:
     void step(int by);
     void setStep(uint wanted);
     void raiseFromZero();
+    void sayStep(const char *when);
     void apply();
 
     std::mutex m_lock;
@@ -92,12 +93,9 @@ private:
     bool m_silent = false;
     bool m_listening = false;
     bool m_keysAsked = false;
-    // A call has come to the hands-free route: the step the system reports for it is waited for
-    // (it may come before or after the route's news), for as long as `m_arrival` runs.
-    bool m_raisePending = false;
-    // Raised once in this call: not again.
-    bool m_raised = false;
-    QElapsedTimer m_arrival;
+    // The call on a Bluetooth headset and its volume of zero.
+    HeadsetVolume m_headset;
+    QElapsedTimer m_clock;
     ResourcePolicy::ResourceSet *m_keys = nullptr;
 };
 
