@@ -151,7 +151,7 @@ full {
     # of the resource policy, on every device.
     PKGCONFIG += libresourceqt5
     SOURCES += bridge/callclass.cpp bridge/callvolume.cpp
-    HEADERS += bridge/callclass.h bridge/callvolume.h
+    HEADERS += bridge/callclass.h bridge/callvolume.h bridge/headsetvolume.h
     SOURCES += bridge/callengine.cpp bridge/dtlscertificate.cpp bridge/groupcallengine.cpp \
         bridge/earpieceplayer.cpp bridge/videotranscoder.cpp bridge/voicetranscoder.cpp
     HEADERS += bridge/callengine.h bridge/dtlscertificate.h bridge/groupcallengine.h bridge/vp8filter.h bridge/camerabranch.h bridge/aec/echocanceller.h \
@@ -175,7 +175,7 @@ DISTFILES += bridge/callengine.cpp bridge/callengine.h bridge/dtlscertificate.cp
     bridge/groupcallengine.cpp bridge/groupcallengine.h bridge/vp8filter.h bridge/camerabranch.h bridge/aec/echocanceller.cpp bridge/aec/echocanceller.h \
     bridge/earpieceplayer.cpp bridge/earpieceplayer.h bridge/videotranscoder.cpp bridge/videotranscoder.h \
     bridge/voicetranscoder.cpp bridge/voicetranscoder.h \
-    bridge/callclass.cpp bridge/callclass.h bridge/callvolume.cpp bridge/callvolume.h
+    bridge/callclass.cpp bridge/callclass.h bridge/callvolume.cpp bridge/callvolume.h bridge/headsetvolume.h
 DISTFILES += systemd/harbour-threesea.service
 
 TRANSLATIONS += translations/harbour-threesea.ts \

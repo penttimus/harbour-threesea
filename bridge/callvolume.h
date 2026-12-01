@@ -2,8 +2,11 @@
 #ifndef CALLVOLUME_H
 #define CALLVOLUME_H
 
+#include <QElapsedTimer>
 #include <QObject>
 #include <QVector>
+
+#include "headsetvolume.h"
 
 #include <mutex>
 
@@ -28,7 +31,14 @@ class ResourceSet;
 //
 // Zero is zero (user decision 2026-11-10): at the media volume's lowest step a call or a message
 // is silent, and `silent` has the UI say so, rather than the app deciding that something is to
-// be heard. Full only.
+// be heard: nothing is to come out of the phone louder than its owner set it.
+//
+// One exception (user decision 2026-11-29, issue 26): a call on a Bluetooth headset's hands-free
+// route. That route has a step of its own, which nobody sets on purpose (music goes over the
+// headset's other profile), and with the headset on nobody looks at the page that says "turn
+// the volume up". While a call's sound is on that route and the step is zero, it is set to a
+// low, clearly audible one, until the user has pressed a volume key in that call: turned down to
+// zero by them, it stays there (HeadsetVolume has the rule). Full only.
 class CallVolume : public QObject
 {
     Q_OBJECT
@@ -46,6 +56,11 @@ public:
     // The top step plays as it comes, the first step 24 dB below it, zero is silent.
     static double gainFor(uint stepCount, uint currentStep);
 
+public slots:
+    // A call's sound has come to a Bluetooth headset's hands-free route, or left it
+    // (CallRoute::handsFree).
+    void onHeadset(bool on);
+
 signals:
     void silentChanged();
 
@@ -61,6 +76,9 @@ private:
     explicit CallVolume(QObject *parent = nullptr);
     void listen(bool on);
     void step(int by);
+    void setStep(uint wanted);
+    void raiseFromZero();
+    void sayStep(const char *when);
     void apply();
 
     std::mutex m_lock;
@@ -75,6 +93,9 @@ private:
     bool m_silent = false;
     bool m_listening = false;
     bool m_keysAsked = false;
+    // The call on a Bluetooth headset and its volume of zero.
+    HeadsetVolume m_headset;
+    QElapsedTimer m_clock;
     ResourcePolicy::ResourceSet *m_keys = nullptr;
 };
 

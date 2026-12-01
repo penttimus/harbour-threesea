@@ -39,3 +39,7 @@ void CallVolume::updateKeys()
 void CallVolume::onSteps(uint, uint)
 {
 }
+
+void CallVolume::onHeadset(bool)
+{
+}

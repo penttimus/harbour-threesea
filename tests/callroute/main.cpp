@@ -3,6 +3,7 @@
 // ear guard away with the sound still at the ear. And only the user moves a call.
 // Exit 0: passed.
 #include "callroute.h"
+#include "headsetvolume.h"
 
 #include <QCoreApplication>
 #include <cstdio>
@@ -27,10 +28,20 @@ class Route : public CallRoute
 {
 public:
     QList<bool> sent;
+    QList<bool> headset;
     int failed = 0;
+    // How often the sound came to the hands-free route, and whether it is there now.
+    int handsFree = 0;
+    bool onHandsFree = false;
     Route()
     {
         connect(this, &CallRoute::failed, [this]() { ++failed; });
+        connect(this, &CallRoute::handsFree, [this](bool on) {
+            onHandsFree = on;
+            if (on) {
+                ++handsFree;
+            }
+        });
     }
     using CallRoute::answeredRoute;
     using CallRoute::answeredSend;
@@ -50,6 +61,7 @@ protected:
     void busListen(bool) override {}
     void busQuery() override {}
     void busSend(bool on) override { sent.append(on); }
+    void busSendHeadset(bool on) override { headset.append(on); }
 };
 
 void testLightsOnlyWhenConfirmed()
@@ -129,6 +141,61 @@ void testNoEarpiece()
     check(r.sent.isEmpty(), "no earpiece: nothing sent");
 }
 
+// The volume of a call on a Bluetooth headset (issue 26): zero there is the route's leftover and
+// goes up, until the user has had a hand in it.
+void testHeadsetVolume()
+{
+    const uint steps = 16; // 0..15
+    const int low = static_cast<int>(HeadsetVolume::audibleStep(steps, 0));
+    check(low == 6, "two fifths of the way up");
+    check(HeadsetVolume::audibleStep(steps, 4) == 4, "not above the step the system warns from");
+    check(HeadsetVolume::audibleStep(2, 0) == 1, "at least the first step");
+    check(HeadsetVolume::audibleStep(1, 0) == 0, "no steps: nothing to set");
+
+    // The route's news first, the system's step for it only later: how late doesn't matter (the
+    // first version gave up after three seconds, and a phone took longer).
+    HeadsetVolume late;
+    check(late.decide(steps, 0, 0, 0) == -1, "not on the route: zero stays");
+    late.route(true);
+    check(late.decide(steps, 9, 0, 100) == -1, "the step of the route before: nothing to do");
+    check(late.decide(steps, 0, 0, 60000) == low, "zero a minute later: raised");
+    check(late.decide(steps, 6, 0, 60100) == -1, "our own step coming back: fine");
+    check(late.decide(steps, 0, 0, 200000) == -1, "zero long after the raise: someone's doing, it stays");
+
+    // The step known first, then the route's news.
+    HeadsetVolume early;
+    early.route(true);
+    check(early.decide(steps, 0, 0, 0) == low, "already zero on arrival: raised");
+
+    // Our raise went to the route before, and the system answers with the new route's zero.
+    HeadsetVolume again;
+    again.route(true);
+    check(again.decide(steps, 0, 0, 0) == low, "raised");
+    check(again.decide(steps, 0, 0, 800) == low, "zero right after: raised again");
+    check(again.decide(steps, 0, 0, 1600) == low, "and a third time");
+    check(again.decide(steps, 0, 0, 2400) == -1, "then no more");
+
+    // The user's word.
+    HeadsetVolume user;
+    user.route(true);
+    check(user.decide(steps, 0, 0, 0) == low, "raised");
+    user.userKey();
+    check(user.decide(steps, 0, 0, 500) == -1, "turned down by the keys: it stays down");
+    HeadsetVolume first;
+    first.route(true);
+    first.userKey();
+    check(first.decide(steps, 0, 0, 0) == -1, "a key before anything: theirs from the start");
+
+    // Elsewhere, and the next call.
+    HeadsetVolume gone;
+    gone.route(true);
+    gone.route(false);
+    check(gone.decide(steps, 0, 0, 0) == -1, "off the route: zero is zero");
+    user.callEnded();
+    user.route(true);
+    check(user.decide(steps, 0, 0, 0) == low, "the next call starts anew");
+}
+
 void testHeadset()
 {
     Route headset;
@@ -137,6 +204,69 @@ void testHeadset()
     check(!headset.available(), "a headset has no button");
     headset.setSpeaker(true);
     check(headset.sent.isEmpty(), "and stays as it is");
+}
+
+void testBluetoothHeadset()
+{
+    // The policy leaves our call on the music profile: the hands-free one is asked for, once.
+    Route r;
+    r.setCall(true);
+    r.answeredRoute(QStringLiteral("bluetootha2dp"));
+    check(r.headset == QList<bool>{ true }, "on A2DP: the hands-free route is asked for");
+    check(!r.available(), "a Bluetooth headset has no button");
+    r.route("bluetootha2dp");
+    check(r.headset.size() == 1, "a headset without hands-free: not asked again");
+    check(r.handsFree == 0, "on A2DP: not yet on the hands-free route");
+    r.route("bluetoothsco");
+    check(r.headset.size() == 1 && !r.available(), "on hands-free: nothing more");
+    check(r.sent.isEmpty(), "the loudspeaker was never touched");
+    // What the volume waits for (issue 26): said when the call gets there, not while it stays.
+    check(r.handsFree == 1, "on hands-free: said once");
+    r.route("bluetoothsco");
+    check(r.handsFree == 1, "still on hands-free: not said again");
+    r.route("bluetootha2dp");
+    check(!r.onHandsFree, "off hands-free: said too");
+    r.route("bluetoothsco");
+    check(r.handsFree == 2 && r.onHandsFree, "back on hands-free: said again");
+    r.setCall(false);
+    check(r.headset.last() == false, "taken back with the call");
+    check(!r.onHandsFree, "the call's end takes it off the route");
+    r.route("bluetoothsco");
+    check(r.handsFree == 2, "no call: nothing said");
+
+    // A call that starts with the sound already on the hands-free route.
+    Route there;
+    there.setCall(true);
+    there.answeredRoute(QStringLiteral("bluetoothsco"));
+    check(there.handsFree == 1, "a call that starts on hands-free: said");
+    there.setCall(false);
+    there.setCall(true);
+    there.answeredRoute(QStringLiteral("bluetoothsco"));
+    check(there.handsFree == 2, "the next call there: said again");
+
+    // Connected during the call, gone, and back.
+    Route later;
+    later.started();
+    check(later.headset.isEmpty(), "no headset: nothing asked");
+    later.route("bluetootha2dp");
+    later.route("bluetoothsco");
+    later.route("earpiece");
+    check(later.available(), "headset gone: the earpiece's button is back");
+    later.route("bluetootha2dp");
+    check(later.headset == (QList<bool>{ true, true }), "asked again when it comes back");
+
+    // The loudspeaker is the user's choice: a headset arriving doesn't take the call away.
+    Route loud;
+    loud.started();
+    loud.setSpeaker(true);
+    loud.route("speaker");
+    loud.route("bluetootha2dp");
+    check(loud.headset.isEmpty(), "on the loudspeaker by choice: not asked");
+
+    Route none;
+    none.started();
+    none.setCall(false);
+    check(none.headset.isEmpty(), "no headset: nothing to take back");
 }
 
 void testEnd()
@@ -172,6 +302,8 @@ int main(int argc, char **argv)
     testOtherSignalsDoNotCount();
     testNoEarpiece();
     testHeadset();
+    testBluetoothHeadset();
+    testHeadsetVolume();
     testEnd();
     if (failures == 0) {
         std::printf("passed\n");

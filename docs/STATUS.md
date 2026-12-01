@@ -1670,6 +1670,35 @@ call stream on `sink.fast`, and PulseAudio logged `dbusif.c: can't set profiles/
 voicecall` at the call's start. Not known whether 0.3.1 did the same (device checklist, "Ringing,
 routes and the screen in calls", step 11).
 
+## Calls in Bluetooth headsets (2026-11-18)
+
+The call on the phone with Bluetooth headphones connected is as old as the calls (0.3.1 does it
+too). The policy keeps a call of the class `call` on A2DP unless the telephony knows of it; the
+route manager's preference for `bluetoothsco` gets it to the hands-free profile, tried by hand on
+a phone. `CallRoute` now asks for it when a call finds the sound on A2DP and takes it back with
+the call (ADR 0034's update of 2026-11-18, `tests/callroute`). Full only. By hand the other side
+heard the headset's microphone. Open: the built-in version on a phone, and headphones without the
+hands-free profile (device checklist).
+
+For the try the emulator was the second device: a new ID there, the VM's sound through
+VirtualBox's PulseAudio driver with input on, the media volume raised over PulseAudio's
+`com.Meego.MainVolume2` (it starts at step 0, and the emulator has no volume keys), and the window
+through X11 (`VBoxManage startvm … --type gui -E QT_QPA_PLATFORM=xcb`): on Wayland the separate
+window flickered and the normal one took no mouse.
+
+Confirmed on a second phone on 2026-11-29 (issue 26; a Jolla Phone 2026, Sailfish OS 5.2, a
+Sennheiser Momentum 4): the built-in version puts the call into the headset. The silence in the
+first tries there was the volume: with card, route, profile and port all as they should be, the
+`phone` role's volume on the hands-free route stood at 0 %, and the volume keys on the call's page
+brought it to 100 % and the sound with it. A call that comes to the hands-free route with the
+volume at zero now sets it to a low, audible step (user decision 2026-11-29, the one
+exception to "zero is zero"; ADR 0034's update of that day). The first version waited three
+seconds for the route's step and never raised on the reporter's phone; the second (2026-12-01)
+goes by where the call is and whether the user has pressed a key, not by time. Confirmed on the
+reporter's phone on 2026-12-01: heard, low but clearly, at step 6 of 15, and silent once turned
+down with the keys. What stopped the first version were reports of other routes' steps on other
+scales arriving first (ADR 0034's update of that day).
+
 ## Reaction notifications as in Android 6.6.1 (2026-11-18)
 
 Android 6.6.1 (`6.6.1-1240`; nothing in libthreema or the protocol files changed, the reference

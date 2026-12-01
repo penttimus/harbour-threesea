@@ -5,4 +5,4 @@ QT = core dbus
 CONFIG += c++14 console
 INCLUDEPATH += ../../bridge
 SOURCES += main.cpp ../../bridge/callroute.cpp
-HEADERS += ../../bridge/callroute.h
+HEADERS += ../../bridge/callroute.h ../../bridge/headsetvolume.h

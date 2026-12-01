@@ -55,6 +55,7 @@ CallVolume *CallVolume::instance()
 CallVolume::CallVolume(QObject *parent)
     : QObject(parent)
 {
+    m_clock.start();
     connect(CallClass::instance(), &CallClass::held, this, &CallVolume::onHeld);
     connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, &CallVolume::updateKeys);
     qGuiApp->installEventFilter(this);
@@ -73,6 +74,37 @@ double CallVolume::gainFor(uint stepCount, uint currentStep)
     }
     const double position = (qMin(currentStep, stepCount - 1) - 1) / double(stepCount - 2);
     return std::pow(10.0, -RangeDb * (1.0 - position) / 20.0);
+}
+
+void CallVolume::onHeadset(bool on)
+{
+    m_headset.route(on);
+    if (on) {
+        sayStep("the call is on the headset's hands-free route");
+        raiseFromZero();
+    }
+}
+
+// For the log: what the system says the volume is (counts, nothing else).
+void CallVolume::sayStep(const char *when)
+{
+    qInfo("threesea: %s, volume step %u of %u%s", when, m_step, m_stepCount > 0 ? m_stepCount - 1 : 0,
+          m_listening ? "" : " (not known: no connection to the system's volume)");
+}
+
+// The step as it is now, on the headset's route: at zero it goes up, unless it is the user's.
+void CallVolume::raiseFromZero()
+{
+    if (!m_listening || !m_held) {
+        return;
+    }
+    const int wanted = m_headset.decide(m_stepCount, m_step, m_safeStep, m_clock.elapsed());
+    if (wanted < 0) {
+        return;
+    }
+    qInfo("threesea: the call's volume on the headset was at zero, raised to step %d of %u", wanted,
+          m_stepCount - 1);
+    setStep(static_cast<uint>(wanted));
 }
 
 void CallVolume::follow(GstElement *volume)
@@ -114,6 +146,7 @@ void CallVolume::onHeld(bool held)
     listen(held);
     updateKeys();
     if (!held) {
+        m_headset.callEnded();
         {
             std::lock_guard<std::mutex> guard(m_lock);
             for (GstElement *element : m_elements) {
@@ -180,6 +213,12 @@ void CallVolume::onSteps(uint stepCount, uint currentStep)
         m_stepCount = stepCount;
         m_step = currentStep;
         apply();
+        // On a headset's hands-free route a zero is the route's leftover, until the user has
+        // had a hand in it (HeadsetVolume).
+        if (m_headset.onRoute()) {
+            sayStep("the system reports for the headset");
+            raiseFromZero();
+        }
     }
 }
 
@@ -194,9 +233,16 @@ void CallVolume::step(int by)
         top = m_safeStep;
     }
     const uint wanted = by > 0 ? qMin(m_step + 1, qMax(top, m_step)) : (m_step > 0 ? m_step - 1 : 0);
+    // The keys are the user's word: what the step is from here on is not ours to change.
+    m_headset.userKey();
     if (wanted == m_step) {
         return;
     }
+    setStep(wanted);
+}
+
+void CallVolume::setStep(uint wanted)
+{
     m_step = wanted;
     apply();
     QDBusMessage set = QDBusMessage::createMethodCall(QString(), QLatin1String(VolumePath),

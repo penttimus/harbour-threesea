@@ -76,6 +76,14 @@ Fixed:
   encoder needs to give out the recording's end. Where that fails or the phone has no such
   encoder, and in Lite, the message goes as MP3 (see "Changed"), by
   [penttimus](https://github.com/penttimus).
+- Calls are heard in a Bluetooth headset, with its microphone (Full): they stayed on the phone
+  while Bluetooth headphones were connected. The volume for calls in a headset is one of its own,
+  which nobody sets on purpose; where it stood at zero the call was silent. A call in the headset
+  now sets a volume of zero to a low, audible one; turned down again with the keys, it stays
+  down. Everywhere else zero stays zero. Reported and tried out by
+  [jmpx448](https://github.com/jmpx448)
+  ([#26](https://github.com/penttimus/harbour-threesea/issues/26)), by
+  [penttimus](https://github.com/penttimus).
 - What is handed to other apps as a file, the copies for Share and the pictures for a watch, is
   written to `/dev/shm` instead of the temporary folder. On Sailfish OS 5.2 the app's sandbox has
   a temporary folder of its own, where nothing outside finds a file: the watch got no picture.
