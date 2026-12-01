@@ -1826,3 +1826,28 @@ GStreamer 1.26 headers passed). Open: everything on the phone
 (docs/voice-video-device-checklist.md, "AAC voice messages through droidaenc"), above all
 whether `droidaenc` runs inside Sailjail, whether iOS shows the message, and whether the phone
 plays our own AAC back.
+
+## Voice messages as MP3 where there is no AAC (2026-11-29)
+
+iPhones still got files from Lite (no AAC there at all) and from Full phones without
+`droidaenc`, as the fallback was Ogg Opus. The fallback is now MP3 (ADR 0039, the maintainer's
+decision): the core encodes the recorded PCM with LAME 4.0 (`mp3lame-encoder` 0.3.0 /
+`mp3lame-sys` 0.2.0, LGPL; built from the crate's C with `cc` and our CFLAGS, encoder only) as
+MPEG-2 Layer III, 24 kHz mono, 48 kbit/s CBR, no tags and no info frame, sent as `audio/mpeg`.
+Opus is only decoded now (received and older messages, the demo chats). On this computer a minute
+encodes in 0.24 s, the longest message (15 minutes) in 3.5 s, to 360 kB and 5.4 MB; ffprobe reads
+them as mp3, 24000 Hz, mono, 48 kb/s, 60.048 s and 900.048 s, and ffmpeg decodes them without an
+error.
+
+Tested: `core::voice` (the frames parsed by the test itself: sync, MPEG-2 Layer III, bitrate,
+rate, mono, lengths adding up to the file, the frame count against the input; empty input; the
+longest recording in the buffer reserved for it) and the request path (`sendFile` with `encode:
+"mp3"` ends up as `audio/mpeg` with the exact duration; other encodings refused); the bridge's
+request in `tests/voicetranscoder`. Built: the core for aarch64, armv7hl and i486 in the SDK, the
+Lite RPM for aarch64 (Jolla's validator passes) and the Full RPM for i486, both through
+`scripts/check-package.sh`; LAME compiled with our hardening flags (`__stack_chk_fail`,
+`__*_chk` in its objects) and without any decoder symbol. The binary grew by 256 KiB, the RPMs
+by about 140 kB. Open: everything on a device (docs/voice-video-device-
+checklist.md, "MP3 voice messages"), above all whether iOS shows and plays them with the right
+length, and whether the phone's player plays our own MP3 back: without an MP3 decoder in its
+GStreamer the sender can't, where Opus always could.

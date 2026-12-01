@@ -5173,5 +5173,9 @@
             <source>Rising: the water climbs with every chat that has something new. Leveled keeps it low, Always risen keeps it high.</source>
             <translation>Nouseva: vesi nousee jokaisen keskustelun myötä, jossa on uutta. Matala pitää sen alhaalla, Aina korkealla pitää sen ylhäällä.</translation>
         </message>
+        <message id="threesea-la-credit-lame">
+            <source>LAME by Mark Taylor, Robert Hegemann and others (lame.sourceforge.io; LGPL), through mp3lame-encoder by Douman (LGPL-3.0): voice messages sent as MP3.</source>
+            <translation>LAME, tekijät Mark Taylor, Robert Hegemann ja muut (lame.sourceforge.io; LGPL), mp3lame-encoder-kirjaston kautta, tekijä Douman (LGPL-3.0): MP3-muodossa lähetetyt ääniviestit.</translation>
+        </message>
     </context>
 </TS>

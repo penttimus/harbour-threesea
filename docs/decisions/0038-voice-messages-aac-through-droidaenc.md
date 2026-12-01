@@ -1,5 +1,8 @@
 # 0038 — Voice messages: AAC through gst-droid's encoder (amends 0007)
 
+**Amended by 0039**: where this fails or `droidaenc` is missing, and always in Lite, the message
+goes as MP3 (LAME in the core), not Opus; read "Opus" below as the fallback of that time.
+
 ## Context
 An iPhone user received our voice messages as plain audio files. Threema iOS shows a voice
 message only for a file message rendered as media (or sticker) whose media type is one of
@@ -36,7 +39,8 @@ Rejected (one line each):
 - FLAC (iOS lists `audio/flac`): four to six times the size of AAC at 32 kbit/s.
 
 Left open (the maintainer has not decided): MP3 through LAME, now patent-free and in iOS's list
-(`audio/mpeg`), as the answer for Lite and for phones without `droidaenc`.
+(`audio/mpeg`), as the answer for Lite and for phones without `droidaenc`. Decided 2026-11-29:
+ADR 0039.
 
 ## Consequences
 - On phones with `droidaenc`, the same format as Threema Android; iOS shows it as a voice

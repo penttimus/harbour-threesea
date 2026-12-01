@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# The voice messages' AAC step (Full): the pipeline, its sanity check and the Opus fallback.
+# The voice messages' AAC step (Full): the pipeline, its sanity check and the MP3 fallback.
 # Built and run by scripts/test-voicetranscoder.sh.
 TARGET = voicetranscoder-test
 QT = core

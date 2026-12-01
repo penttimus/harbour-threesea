@@ -42,9 +42,10 @@ export "CARGO_TARGET_${TRIPLE_ENV}_LINKER=$WRAP"
 TRIPLE_US=$(echo "$TRIPLE" | tr '-' '_')
 export "CC_$TRIPLE_US=$WRAP"
 export "AR_$TRIPLE_US=/opt/cross/bin/${GCC%gcc}ar"
-# Bundled SQLCipher is the core's C code: the hardening flags the Rust around it doesn't need.
+# The core's C code, bundled SQLCipher and LAME (MP3, ADR 0039), built by the cc crate, which takes
+# these for every C file: the hardening flags the Rust around it doesn't need.
 export "CFLAGS_$TRIPLE_US=-fstack-protector-strong -D_FORTIFY_SOURCE=2"
-# It builds against the target's OpenSSL (libcrypto).
+# SQLCipher builds against the target's OpenSSL (libcrypto).
 case "$ARCH" in aarch64) LIBDIR=usr/lib64 ;; *) LIBDIR=usr/lib ;; esac
 export OPENSSL_INCLUDE_DIR="$SYSROOT/usr/include" OPENSSL_LIB_DIR="$SYSROOT/$LIBDIR"
 # Not in one with the export: that would hide a failed fetch from `set -e`, and cargo would stop

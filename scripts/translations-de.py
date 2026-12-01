@@ -1852,6 +1852,9 @@ DE = {
     "threesea-la-credit-opus":
         ("opus-pure by Stephen Berry, from Rust ports of libopus by the Xiph.Org Foundation and others (BSD-3-Clause): voice messages.",
          "opus-pure von Stephen Berry, aus Rust-Portierungen von libopus der Xiph.Org Foundation und anderer (BSD-3-Clause): Sprachnachrichten."),
+    "threesea-la-credit-lame":
+        ("LAME by Mark Taylor, Robert Hegemann and others (lame.sourceforge.io; LGPL), through mp3lame-encoder by Douman (LGPL-3.0): voice messages sent as MP3.",
+         "LAME von Mark Taylor, Robert Hegemann und anderen (lame.sourceforge.io; LGPL), über mp3lame-encoder von Douman (LGPL-3.0): als MP3 gesendete Sprachnachrichten."),
     "threesea-la-credit-webrtc":
         ("webrtc-audio-processing, from Google's WebRTC (BSD-3-Clause): echo cancellation in calls.",
          "webrtc-audio-processing, aus Googles WebRTC (BSD-3-Clause): Echounterdrückung bei Anrufen."),

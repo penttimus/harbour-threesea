@@ -5173,5 +5173,9 @@
             <source>Rising: the water climbs with every chat that has something new. Leveled keeps it low, Always risen keeps it high.</source>
             <translation>Steigend: Das Wasser steigt mit jedem Chat, in dem es Neues gibt. Flach hält es niedrig, Immer hoch hält es oben.</translation>
         </message>
+        <message id="threesea-la-credit-lame">
+            <source>LAME by Mark Taylor, Robert Hegemann and others (lame.sourceforge.io; LGPL), through mp3lame-encoder by Douman (LGPL-3.0): voice messages sent as MP3.</source>
+            <translation>LAME von Mark Taylor, Robert Hegemann und anderen (lame.sourceforge.io; LGPL), über mp3lame-encoder von Douman (LGPL-3.0): als MP3 gesendete Sprachnachrichten.</translation>
+        </message>
     </context>
 </TS>

@@ -1514,20 +1514,53 @@ Built and tested only as far as the core goes: the bridge and the page are uncom
    - Expect: a notice, it appears first in the tab; the remorse, then it is gone. The GIF tab
      is unchanged throughout, and its GIFs still play.
 
+# Added 2026-11-29 (MP3 voice messages)
+
+Where there is no AAC (always in **Lite**; in Full where `droidaenc` is missing or fails) voice
+messages now go as MP3 instead of Opus: MPEG-2 Layer III, 24 kHz mono, 48 kbit/s, made by LAME in
+the core (ADR 0039). Threema iOS should show them as voice messages, which it didn't for Opus.
+Install the **Lite** RPM for 1–7 (Full: step 8). Log level detailed; the lines carry no content.
+
+1. Start the app and look at the log.
+   - Expect: `voice recorder: MP3 fallback` (Full without Qt AAC: `… or the MP3 fallback`).
+2. Record about 10 s and send it to someone on **iOS**.
+   - Expect: a voice message with a play button and its length (10 s), not a file; it plays,
+     sounds like you (not sped up or slowed down, nothing cut at the start or the end), and the
+     scrubber's length is right too (Apple works it out from the file).
+3. The same to someone on **Android**.
+   - Expect: a voice message of the right length; it plays, also at the ear and at 1.5×/2×.
+4. The message's details here: `audio/mpeg`, name `voice-<date>-<time>.mp3`, about 6 kB per
+   second (60 s: about 360 kB).
+5. Play your own sent message here, from the loudspeaker and (Full) at the ear.
+   - Expect: it plays. **If it does not** ("can't be played", the bubble stays at 0:00): the
+     phone's GStreamer has no MP3 decoder for Qt's player. Then our own MP3 messages (and MP3
+     from others) can't be played here, which Opus always could (the core decoded it): report it,
+     the maintainer has to decide. `gst-inspect-1.0 mpg123audiodec`, `gst-inspect-1.0
+     avdec_mp3` and `gst-inspect-1.0 mpegaudioparse` say what is there.
+   - Received MP3 from someone else (any MP3 file sent from Android as a voice message) plays too.
+6. A long one: 5 minutes, then the maximum (15 minutes stops by itself and is held; send it).
+   - Expect: both arrive with the right length (about 5.4 MB for 15 minutes); "Sending voice
+     message" shows while it is encoded (on the computer 3.5 s for 15 minutes; a phone some times
+     that); the app stays responsive; iOS plays it to the end.
+7. Older messages: a voice message you sent as Opus before this version, and one received as
+   Opus, still play here.
+8. Full, a phone with `droidaenc`: still AAC (`voice message: AAC,` in the log), not MP3; with the
+   forced fallback of the next section's step 9: `sending MP3`, and it arrives as MP3.
+
 # Added 2026-11-29 (AAC voice messages through droidaenc)
 
-Full only (Lite keeps Opus). Qt's recorder offers no AAC on this phone, so the app now makes AAC
+Full only (Lite sends MP3, next section). Qt's recorder offers no AAC on this phone, so the app now makes AAC
 itself with gst-droid's `droidaenc` (ADR 0038). Nothing of this could be tried before: the SDK
 has no Android codecs. Turn the log level to detailed for these steps; the log lines named here
 carry no content.
 
 1. Start the app and look at the log.
-   - Expect: `voice recorder: PCM, then AAC through GStreamer (droidaenc) or the Opus fallback`.
+   - Expect: `voice recorder: PCM, then AAC through GStreamer (droidaenc) or the MP3 fallback`.
 2. Record a voice message of about 10 s and send it to someone on **Android**.
    - Expect: the log once says `voice recorder: AAC through GStreamer (droidaenc)` and no
      `voice message: AAC encoding failed`. If it does fail, the line after the colon says why
      (GStreamer's own text, or "the encoder stalled", "timed out", "no memory file"): please
-     report it. The message must still arrive (as Opus).
+     report it. The message must still arrive (as MP3).
    - On Android: shown as a voice message with the right length (10 s, not 0 or minutes), plays,
      and sounds like you (not sped up, not cut off at the start or the end).
 3. The same to someone on **iOS**.
@@ -1544,15 +1577,15 @@ carry no content.
    - Expect: both arrive as AAC, the length is right, the app stays responsive while it is
      prepared (a few seconds at most), and the chat shows it as on its way meanwhile.
 7. Send a voice message and lock the phone at once; another one and close the app at once.
-   - Expect: both arrive (closing may send that one as Opus: the log says `the app ends`).
+   - Expect: both arrive (closing may send that one as MP3: the log says `the app ends`).
 8. Pause and resume during the recording, listen to a held recording, then send it.
    - Expect: what you heard is what arrives, as AAC.
 9. The fallback, forced (optional; the SDK test covers the logic). gst-droid reads
    `/etc/gst-droid/gstdroidcodec.conf`: as root, add `audio/mp4a-latm=0` under `[encoders]`
    (keep a copy of the file first), restart the app, send a voice message, then put the file
    back at once (the Camera's video sound uses the same encoder).
-   - Expect: `voice message: AAC encoding failed, sending Opus: …`, the message arrives as Opus
-     (`audio/ogg` in the details), and the app does not hang or crash.
+   - Expect: `voice message: AAC encoding failed, sending MP3: …`, the message arrives as MP3
+     (`audio/mpeg` in the details), and the app does not hang or crash.
 10. No plaintext on the flash: while a long message is being prepared, `ls -la
     ~/.cache/org.threesea/harbour-threesea/` and `ls /tmp /dev/shm`.
     - Expect: no voice file anywhere (the memfd is in memory only; `ls -l /proc/$(pidof

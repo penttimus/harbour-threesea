@@ -328,8 +328,8 @@ current one has known-broken core functionality.
 Status 2026-11-29: Phases 0–4.5 done (phone tests collected for the end), Phase 5 in progress:
 0.4.0 is out (2026-11-19: a new icon, the cover as a sea listing who waits, notifications for
 reactions, spam groups as in Android 6.6.0/6.6.1). Since then, not yet released: the fixes of the
-audit of 2026-11-20, voice messages as AAC through the phone's encoder (Full), stickers, and
-pictures for a watch; details in `docs/STATUS.md` and the CHANGELOG's "Unreleased".
+audit of 2026-11-20, voice messages as AAC through the phone's encoder (Full) or else as MP3
+(LAME, both flavours; ADR 0039), stickers, and pictures for a watch; details in `docs/STATUS.md` and the CHANGELOG's "Unreleased".
 
 ### Phase 0 — Toolchain and skeleton (highest risk, do first)
 - Add upstream as submodule; pin `libthreema`.
