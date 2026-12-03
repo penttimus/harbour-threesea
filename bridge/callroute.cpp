@@ -167,9 +167,11 @@ void CallRoute::show()
 {
     const bool available = m_running && (m_ours || m_pending || m_output == QLatin1String(Earpiece));
     const bool speaker = m_running && m_ours;
-    if (available != m_available || speaker != m_speaker) {
+    const bool earpiece = m_running && m_output == QLatin1String(Earpiece);
+    if (available != m_available || speaker != m_speaker || earpiece != m_earpiece) {
         m_available = available;
         m_speaker = speaker;
+        m_earpiece = earpiece;
         emit changed();
     }
 }

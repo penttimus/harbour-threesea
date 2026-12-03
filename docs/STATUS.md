@@ -1853,3 +1853,21 @@ by about 140 kB. Open: everything on a device (docs/voice-video-device-
 checklist.md, "MP3 voice messages"), above all whether iOS shows and plays them with the right
 length, and whether the phone's player plays our own MP3 back: without an MP3 decoder in its
 GStreamer the sender can't, where Opus always could.
+
+## A hang-up that never reached the other side (2026-12-03, issue 49)
+
+Reported from the tries of issue 26: a call in a Bluetooth headset, hung up on the phone; the
+other side's call stayed open, and ours ended only when the other side ended it, as failed
+(`call pipeline error … sctpenc`, then `call media failed`). The log shows the core still had
+the call seven seconds after the hang-up: no hang-up was ever asked of it. Every way from the
+button to the core was read and none loses one (the same call's `callFailed` was taken), so the
+tap did not reach the button. What can take it away: the page for a phone at the ear, black and
+deaf to touch while the sensor is covered, was also on with a headset, where the phone is in a
+hand. It now goes by the earpiece (`CallRoute::earpiece`, with tests). That this was it is not
+proven: the reporter saw the page "as ended", which a black page may be. The log now says when
+a hang-up is asked for and in which state, and the core says so when one comes for a call that
+is not its current one.
+
+Also: a pipeline error in a running call is first taken for the other side's leaving, and the
+call counts as failed only if its hang-up has not come two seconds later. Nothing of this has
+been on a phone.

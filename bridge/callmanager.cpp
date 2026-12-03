@@ -24,6 +24,8 @@ const int MEDIA_SILENT_LIMIT_SECONDS = 30;
 // How long the end screen stays: a failure's text takes longer to read.
 const int END_SCREEN_MS = 2500;
 const int FAILURE_SCREEN_MS = 6000;
+// How long the other side's hang-up message may take after its connection has gone.
+const int PEER_LEFT_MS = 2000;
 
 } // namespace
 
@@ -45,6 +47,9 @@ CallManager::CallManager(ThreeseBackend *backend, QObject *parent)
     connect(&m_connectTimer, &QTimer::timeout, this, [this] { fail(QStringLiteral("connection")); });
     m_mediaTimer.setInterval(1000);
     connect(&m_mediaTimer, &QTimer::timeout, this, &CallManager::checkMedia);
+    m_peerLeftTimer.setSingleShot(true);
+    m_peerLeftTimer.setInterval(PEER_LEFT_MS);
+    connect(&m_peerLeftTimer, &QTimer::timeout, this, [this] { fail(QStringLiteral("other")); });
     // The end screen stays a moment ("Call ended"), like Jolla's phone app.
     m_endedTimer.setSingleShot(true);
     connect(&m_endedTimer, &QTimer::timeout, this, [this] { setState(QStringLiteral("idle")); });
@@ -239,6 +244,7 @@ void CallManager::stopMedia()
     m_ringTimer.stop();
     m_connectTimer.stop();
     m_mediaTimer.stop();
+    m_peerLeftTimer.stop();
     m_candidateTimer.stop();
     m_candidates.clear();
     m_descriptionSent = false;
@@ -320,6 +326,9 @@ void CallManager::reject()
 
 void CallManager::hangUp()
 {
+    // Which state the call was in when it was asked for: a hang-up that the other side never
+    // heard of (issue 49) leaves this line or doesn't.
+    qInfo("threesea: hang-up asked for, call %s", qPrintable(m_state)); // log-ok: our own state names
     if (m_state == QLatin1String("idle") || m_state == QLatin1String("ended")) {
         return;
     }
@@ -658,6 +667,15 @@ void CallManager::onFailed(const QString &reason)
         fail(reason);
     } else if (reason == QLatin1String("ice") || reason == QLatin1String("connection")) {
         fail(QStringLiteral("connection"));
+    } else if (m_state == QLatin1String("active") && !m_peerLeftTimer.isActive()) {
+        // The other side hanging up closes its connection, and that reaches the pipeline as an
+        // error (its data channel's end), sometimes before the hang-up message reaches the core
+        // (issue 49: such a call ended as "failed"). The media is over either way; whether the
+        // call failed is known when that message has had its time to come.
+        m_mediaTimer.stop();
+        stopEngine();
+        setInterrupted(true);
+        m_peerLeftTimer.start();
     } else {
         fail(QStringLiteral("other"));
     }

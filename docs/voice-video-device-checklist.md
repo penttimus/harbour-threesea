@@ -668,6 +668,13 @@ Full, unless it says otherwise. With a second phone calling.
       the headset's microphone (it did when tried by hand). After the call: music in the headphones
       again, `ActiveRoutes` back to `bluetootha2dp`. Headphones without a microphone (no
       hands-free profile): note where the call goes.
+    - Hanging up with a headset (2026-12-03, issue 49). In a call in the headphones, hold the
+      phone with a hand over the sensor at its top: the page stays as it is and the buttons work
+      (before, it went black and took no touch, as for a phone at the ear). Hang up: the other
+      side's call ends at once, and the journal (log on "Detailed") says `hang-up asked for, call
+      active` and `call ended result=finished`. Without a headset, at the ear: black and deaf to
+      touch as before. Then let the other side hang up, several times: `result=finished` every
+      time, never `failed`, also when `call pipeline error … sctpenc` comes first.
     - A volume of zero there (2026-11-29, issue 26). During a call in the headphones turn the
       volume all the way down with the keys, end the call, and call again: the new call is heard,
       low but clearly, and the journal (log on "Detailed") says `the call's volume on the headset
