@@ -72,14 +72,17 @@ void testLightsOnlyWhenConfirmed()
     check(!r.available(), "no button before the sound is on the earpiece");
     r.route("earpiece");
     check(r.available(), "on the earpiece: the button is there");
+    check(r.earpiece(), "on the earpiece: the phone can be at the ear");
     r.setSpeaker(true);
     check(!r.speaker(), "not lit on asking");
+    check(r.earpiece(), "still on the earpiece until the route moves");
     check(r.available(), "the button stays while waiting");
     check(r.sent == QList<bool>{ true }, "asked for");
     r.answeredSend(true, true);
     check(!r.speaker(), "not lit on a reply alone");
     r.route("speaker");
     check(r.speaker(), "lit once the route moved");
+    check(!r.earpiece(), "on the loudspeaker: not at the ear");
     check(r.available(), "and the button stays to go back");
 
     r.setSpeaker(false);
@@ -202,6 +205,7 @@ void testHeadset()
     headset.setCall(true);
     headset.answeredRoute(QStringLiteral("headset"));
     check(!headset.available(), "a headset has no button");
+    check(!headset.earpiece(), "a headset: the phone is not at the ear");
     headset.setSpeaker(true);
     check(headset.sent.isEmpty(), "and stays as it is");
 }
@@ -211,7 +215,9 @@ void testBluetoothHeadset()
     // The policy leaves our call on the music profile: the hands-free one is asked for, once.
     Route r;
     r.setCall(true);
+    check(!r.earpiece(), "before the manager's answer: not known to be at the ear");
     r.answeredRoute(QStringLiteral("bluetootha2dp"));
+    check(!r.earpiece(), "on A2DP: the phone is not at the ear");
     check(r.headset == QList<bool>{ true }, "on A2DP: the hands-free route is asked for");
     check(!r.available(), "a Bluetooth headset has no button");
     r.route("bluetootha2dp");
@@ -219,6 +225,7 @@ void testBluetoothHeadset()
     check(r.handsFree == 0, "on A2DP: not yet on the hands-free route");
     r.route("bluetoothsco");
     check(r.headset.size() == 1 && !r.available(), "on hands-free: nothing more");
+    check(!r.earpiece(), "on hands-free: the phone is not at the ear (issue 49)");
     check(r.sent.isEmpty(), "the loudspeaker was never touched");
     // What the volume waits for (issue 26): said when the call gets there, not while it stays.
     check(r.handsFree == 1, "on hands-free: said once");

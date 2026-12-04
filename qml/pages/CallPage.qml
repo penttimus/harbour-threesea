@@ -115,7 +115,9 @@ Page {
     // bubbles (radius, square outer bottom corner), on the ambience; the controls under them.
     readonly property bool remoteVideo: calls.video && calls.remoteCamera && remote.hasFrame
     readonly property bool inCall: state !== "incoming" && state !== "ended" && state !== "idle"
-    readonly property bool atEar: inCall && !calls.camera && !calls.remoteCamera && !callRoute.speaker
+    // Only while the sound is on the earpiece: with a headset the phone is in a hand or a pocket,
+    // and a hand over the sensor must not take the hang-up button away (issue 49).
+    readonly property bool atEar: inCall && !calls.camera && !calls.remoteCamera && callRoute.earpiece
 
     SilicaFlickable {
         anchors.fill: parent

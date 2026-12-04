@@ -76,6 +76,13 @@ Fixed:
   encoder needs to give out the recording's end. Where that fails or the phone has no such
   encoder, and in Lite, the message goes as MP3 (see "Changed"), by
   [penttimus](https://github.com/penttimus).
+- During a call in a headset, wired or Bluetooth, the call's page no longer goes black and deaf
+  to touch when something covers the sensor at the top of the phone: that is for a phone held to
+  the ear, and it took the hang-up button away from a hand that held the phone. And a call the
+  other side ends is no longer filed as failed when its connection goes a moment before its
+  hang-up arrives. Reported by [jmpx448](https://github.com/jmpx448)
+  ([#49](https://github.com/penttimus/harbour-threesea/issues/49)), by
+  [penttimus](https://github.com/penttimus).
 - Calls are heard in a Bluetooth headset, with its microphone (Full): they stayed on the phone
   while Bluetooth headphones were connected. The volume for calls in a headset is one of its own,
   which nobody sets on purpose; where it stood at zero the call was silent. A call in the headset

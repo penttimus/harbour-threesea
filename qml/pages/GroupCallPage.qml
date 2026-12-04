@@ -22,7 +22,8 @@ Page {
     readonly property bool connected: groupCalls.state === "connected"
     readonly property int tileSize: Math.floor((width - 2 * Theme.horizontalPageMargin - Theme.paddingMedium) / 2)
 
-    readonly property bool atEar: !groupCalls.camera && !callRoute.speaker
+    // Only while the sound is on the earpiece, not with a headset (issue 49).
+    readonly property bool atEar: !groupCalls.camera && callRoute.earpiece
                                   && (connected || groupCalls.state === "joining"
                                       || groupCalls.state === "connecting")
 

@@ -365,6 +365,12 @@ impl App {
         if self.is_current_call(call_id) {
             let effects = self.calls.hang_up(crate::messages::now_ms());
             self.apply_call_effects(effects);
+        } else {
+            // The bridge's call and ours have come apart: nobody is told of this hang-up.
+            tracing::warn!(
+                current = self.calls.current.is_some(),
+                "hang-up for a call that is not the current one"
+            );
         }
         json!({})
     }

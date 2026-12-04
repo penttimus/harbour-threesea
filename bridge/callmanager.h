@@ -164,6 +164,8 @@ private:
     QTimer m_connectTimer;
     // Once it runs: is anything still coming in?
     QTimer m_mediaTimer;
+    // The media ended by itself in a running call: the other side's hang-up is waited for.
+    QTimer m_peerLeftTimer;
     unsigned m_lastPackets = 0;
     int m_silentSeconds = 0;
     bool m_interrupted = false;
