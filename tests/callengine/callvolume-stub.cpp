@@ -43,3 +43,11 @@ void CallVolume::onSteps(uint, uint)
 void CallVolume::onHeadset(bool)
 {
 }
+
+void CallVolume::onMediaState(const QString &)
+{
+}
+
+void CallVolume::onCallState(const QString &)
+{
+}
