@@ -1871,3 +1871,22 @@ is not its current one.
 Also: a pipeline error in a running call is first taken for the other side's leaving, and the
 call counts as failed only if its hang-up has not come two seconds later. Nothing of this has
 been on a phone.
+
+## A call ringing on a locked phone showed nothing (2026-12-04, issue 49)
+
+The display stayed off, no notification, nothing to answer with. The call's notification never
+existed: its category said the user can't remove it, and lipstick takes that only from a
+privileged process (`Persistent notification from Threesea dropped because of insufficent
+permissions` in the journal). So no call ever had one, on any phone. Now (ADR 0041): the
+category without that line; the display held on through MCE for as long as it rings; the
+notification published again every 6.5 s while it rings out of sight, so that lipstick's banner
+with Answer and Decline, which stays five seconds, comes back.
+
+In the 5.1 emulator, with a ringing call nobody makes (`scripts/emulator-demo.sh call`, emulator
+builds only): locked and blank, the display comes on and stays on for the ring, the banner names
+the caller and returns, its Decline reaches the app and the lock screen opens; with the old line
+put back lipstick's refusal is in the journal. A window of lipstick's `call` category from an
+unprivileged process comes up over the lock screen and takes taps: the call page there is
+possible, and waits for the maintainer's word (answering without the device's code; ADR 0041).
+Tested: the lockstate scenario `callRingsOn`. Open: the phone, with its device lock and 5.2
+(checklist, "Ringing, routes and the screen in calls").

@@ -122,6 +122,18 @@ itself with made-up chats:
 scripts/emulator-demo.sh add        # or: remove
 ```
 
+A call that rings without anybody calling, for what the phone does with one while locked
+(`DBusInterface::demoCall`, `CallManager::demoIncoming`; it rings a minute, and answering leads
+nowhere as the core knows of no call):
+
+```sh
+scripts/emulator-demo.sh call       # from DEMO0001; or: call DEMO0005
+```
+
+Lock and blank the emulator first, as root:
+`dbus-send --system --dest=com.nokia.mce /com/nokia/mce/request com.nokia.mce.request.req_display_state_off`
+(`get_display_status` says what the display does; the image has no `mcetool`).
+
 There is no entry in the app for it, on purpose: what goes on a phone must carry nothing of
 this (CLAUDE.md §10). It is asked for over D-Bus, and all three parts exist only in an
 emulator build — the core command (Cargo feature `demo`), the D-Bus method
