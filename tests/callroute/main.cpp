@@ -4,6 +4,7 @@
 // Exit 0: passed.
 #include "callroute.h"
 #include "headsetvolume.h"
+#include "systemkeys.h"
 
 #include <QCoreApplication>
 #include <cstdio>
@@ -298,6 +299,33 @@ void testEnd()
     check(untouched.sent.isEmpty(), "nothing to take back from a call left on the earpiece");
 }
 
+// Whose the volume keys are: the system's whenever it says it moves the media volume (or a
+// call's) with them, so that its bar and its screenshot shortcut work; ours only otherwise.
+void testSystemKeys()
+{
+    SystemKeys keys;
+    check(keys.takeKeys(true, true), "nothing heard of yet: the keys must do something, ours");
+    check(!keys.takeKeys(false, true), "no call: never ours");
+    check(!keys.takeKeys(true, false), "behind another app: never ours");
+    keys.mediaState(QStringLiteral("inactive"));
+    check(keys.takeKeys(true, true), "the system would change the ringtone: ours");
+    keys.mediaState(QStringLiteral("active"));
+    check(!keys.takeKeys(true, true), "our call counts as media in front: the system's");
+    keys.mediaState(QStringLiteral("background"));
+    check(!keys.takeKeys(true, true), "media behind: the system's");
+    keys.mediaState(QStringLiteral("foreground"));
+    check(!keys.takeKeys(true, true), "a player in front: the system's");
+    keys.mediaState(QStringLiteral("something new"));
+    check(keys.takeKeys(true, true), "a word we do not know: ours");
+    keys.callState(QStringLiteral("active"));
+    check(!keys.takeKeys(true, true), "a call the system knows: its keys, its call volume");
+    keys.callState(QStringLiteral("voip"));
+    check(keys.takeKeys(true, true), "the bar takes only \"active\" for a call");
+    keys.mediaState(QStringLiteral("active"));
+    keys.forget();
+    check(keys.takeKeys(true, true), "the connection gone: ours again");
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -311,6 +339,7 @@ int main(int argc, char **argv)
     testHeadset();
     testBluetoothHeadset();
     testHeadsetVolume();
+    testSystemKeys();
     testEnd();
     if (failures == 0) {
         std::printf("passed\n");

@@ -80,7 +80,7 @@ harbour-threesea/
     voice-video-device-checklist.md  everything only a phone can show, collected for the end
     android-backup-design.md, android-backup-device-checklist.md  the Android data backup format
     *audit*.md (+ dirs)     the AI-run reviews with what has been fixed since
-    research/               notes on group calls and Threema Web
+    research/               notes on group calls, Threema Web and the system's call and volume handling
     assets/                 the "AI generated" label
     screenshots/            pictures for the README; its README.md says which version each is from
                             and how to retake them without showing real data

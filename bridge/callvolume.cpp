@@ -169,6 +169,7 @@ void CallVolume::listen(bool on)
     if (!on) {
         QDBusConnection::disconnectFromPeer(QLatin1String(Connection));
         m_listening = false;
+        m_system.forget();
         return;
     }
     QDBusConnection bus = QDBusConnection::connectToPeer(busAddress(), QLatin1String(Connection));
@@ -184,10 +185,18 @@ void CallVolume::listen(bool on)
     QDBusMessage ask = QDBusMessage::createMethodCall(QString(), QLatin1String(CorePath),
                                                       QLatin1String(CoreInterface),
                                                       QStringLiteral("ListenForSignal"));
-    ask << QStringLiteral("com.Meego.MainVolume2.StepsUpdated") << QVariant::fromValue(QList<QDBusObjectPath>());
-    bus.asyncCall(ask);
+    for (const char *name : {"StepsUpdated", "MediaStateChanged", "CallStateChanged"}) {
+        QDBusMessage one = ask;
+        one << (QString::fromLatin1(VolumeInterface) + QLatin1Char('.') + QLatin1String(name))
+            << QVariant::fromValue(QList<QDBusObjectPath>());
+        bus.asyncCall(one);
+    }
     bus.connect(QString(), QLatin1String(VolumePath), QLatin1String(VolumeInterface),
                 QStringLiteral("StepsUpdated"), this, SLOT(onSteps(uint,uint)));
+    bus.connect(QString(), QLatin1String(VolumePath), QLatin1String(VolumeInterface),
+                QStringLiteral("MediaStateChanged"), this, SLOT(onMediaState(QString)));
+    bus.connect(QString(), QLatin1String(VolumePath), QLatin1String(VolumeInterface),
+                QStringLiteral("CallStateChanged"), this, SLOT(onCallState(QString)));
 
     QDBusMessage all = QDBusMessage::createMethodCall(QString(), QLatin1String(VolumePath),
                                                       QLatin1String(Properties), QStringLiteral("GetAll"));
@@ -204,6 +213,9 @@ void CallVolume::listen(bool on)
     }
     const QVariantMap values = reply.value();
     m_safeStep = values.value(QStringLiteral("HighVolumeStep")).toUInt();
+    // Not the call state from here: module-meego-mainvolume's GetAll answers it with the media
+    // state's value (its mainvolume_get_all); the signal has the right one.
+    onMediaState(values.value(QStringLiteral("MediaState")).toString());
     onSteps(values.value(QStringLiteral("StepCount")).toUInt(), values.value(QStringLiteral("CurrentStep")).toUInt());
 }
 
@@ -220,6 +232,34 @@ void CallVolume::onSteps(uint stepCount, uint currentStep)
             raiseFromZero();
         }
     }
+}
+
+// What the system would do with the keys has changed: they are ours only while it would change
+// the ringtone's volume with them.
+void CallVolume::onMediaState(const QString &state)
+{
+    if (!m_listening || state == m_system.media()) {
+        return;
+    }
+    m_system.mediaState(state);
+    // The state is one of the policy's four words; said as a flag, not as text from outside.
+    qInfo("threesea: the system's volume keys %s (media state %s)",
+          m_system.systemHandles() ? "change the volume the call follows: left to the system"
+                                   : "would change the ringtone: taken while the call is in front",
+          state == QLatin1String("active") ? "active"
+          : state == QLatin1String("background") ? "background"
+          : state == QLatin1String("foreground") ? "foreground"
+          : state == QLatin1String("inactive") ? "inactive" : "unknown");
+    updateKeys();
+}
+
+void CallVolume::onCallState(const QString &state)
+{
+    if (!m_listening) {
+        return;
+    }
+    m_system.callState(state);
+    updateKeys();
 }
 
 // One step of the media volume, heard at once; the system's signal confirms it.
@@ -252,11 +292,12 @@ void CallVolume::setStep(uint wanted)
     QDBusConnection(QLatin1String(Connection)).asyncCall(set);
 }
 
-// The keys are ours only while the call or the message is in front: behind another app they
-// stay the system's.
+// The keys are ours only while the call or the message is in front (behind another app they
+// stay the system's), and only while the system would not move the media volume with them
+// (SystemKeys): left to it, its volume bar shows and its screenshot shortcut works.
 void CallVolume::updateKeys()
 {
-    const bool want = m_held && QGuiApplication::applicationState() == Qt::ApplicationActive;
+    const bool want = m_system.takeKeys(m_held, QGuiApplication::applicationState() == Qt::ApplicationActive);
     if (want == m_keysAsked) {
         return;
     }
