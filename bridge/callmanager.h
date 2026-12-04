@@ -77,6 +77,10 @@ public:
     void endCallWithMicrophone();
     // The ID was removed: the call and its media are gone at once, nobody is left to ask.
     void forget();
+#ifdef THREESEA_DEMO
+    // Emulator builds only: a call that rings without anybody calling (scripts/emulator-demo.sh).
+    void demoIncoming(const QString &identity);
+#endif
 
 signals:
     void stateChanged();
@@ -111,6 +115,8 @@ private:
     enum class Tone { None, Ringtone, Ringback };
     void setTone(Tone tone);
     void stopTone();
+    // The display stays on for as long as a call rings (docs/decisions/0041).
+    void holdDisplay(bool hold);
     void end(const QString &result);
     // The call can't go on (`failure`: see the property): the core tells the peer if it knows of
     // the call, and we go to the end screen at once.
@@ -158,6 +164,7 @@ private:
     QVariantList m_candidates;
     bool m_descriptionSent = false;
     QTimer m_candidateTimer;
+    QTimer m_displayTimer;
     // Unanswered calls end after a minute (Android's ring time), both directions.
     QTimer m_ringTimer;
     // No media in time (Android: a minute): the call failed, it doesn't wait forever.

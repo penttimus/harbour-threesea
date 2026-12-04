@@ -463,7 +463,7 @@ ApplicationWindow {
         if (locked) {
             hideNotifications()
             // It named the caller a moment ago.
-            if (callNotificationWanted) showCallNotification()
+            if (callNotificationWanted) showCallNotification(false)
         } else {
             clearNotification("appLocked")
             appLockedNews = false
@@ -1358,13 +1358,16 @@ ApplicationWindow {
 
     // A call rings with the app out of sight, as on a locked phone: who calls, with Answer and
     // Decline, for as long as it rings. Its own category gives it priority and turns the display
-    // on (notifications/, Full only; only there can a call ring). The ring itself is CallManager's.
+    // on (notifications/, Full only; only there can a call ring). The ring itself is CallManager's,
+    // which also keeps the display on. Lipstick shows a notification's banner, the only place
+    // with the two buttons on a lock screen, for five seconds and never again by itself: so it
+    // is published again while it rings, which brings the banner back (docs/decisions/0041).
     // Expires a little after the ring time in case this process dies with it on the screen.
     readonly property bool callNotificationWanted: calls.state === "incoming"
                                                    && Qt.application.state !== Qt.ApplicationActive
     onCallNotificationWantedChanged: {
         if (callNotificationWanted) {
-            showCallNotification()
+            showCallNotification(false)
         } else {
             callNotification.close()
             // Only its grace starts: on a locked phone lipstick runs the action after the unlock,
@@ -1372,7 +1375,15 @@ ApplicationWindow {
             dbus.releaseToken("call")
         }
     }
-    function showCallNotification() {
+    Timer {
+        // Longer than the banner's five seconds and its way out: lipstick takes no update of a
+        // notification whose banner it is showing.
+        interval: 6500
+        repeat: true
+        running: window.callNotificationWanted
+        onTriggered: window.showCallNotification(true)
+    }
+    function showCallNotification(again) {
         var identity = calls.identity
         backend.call("contact", { identity: identity }, function(ok, contact) {
             if (!callNotificationWanted || calls.identity !== identity) return
@@ -1380,7 +1391,8 @@ ApplicationWindow {
             // As in the other notifications: neither who nor which chat behind a lock or for a
             // private chat.
             var named = ok && !calls.privateChat && !lockActive()
-            var token = dbus.actionToken("call", true)
+            // The banner coming back keeps its token: a tap may be on its way.
+            var token = dbus.actionToken("call", !again)
             callNotification.remoteActions = [
                 dbusAction("default", "", "activate", ""),
                 //% "Decline"

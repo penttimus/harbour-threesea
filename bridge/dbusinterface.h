@@ -97,6 +97,8 @@ public slots:
     // them away again (scripts/emulator-demo.sh). Not compiled into any build for a phone, so
     // the method does not even exist on the bus there.
     Q_SCRIPTABLE void demoData(bool remove);
+    // A call from this contact rings, without anybody calling.
+    Q_SCRIPTABLE void demoCall(const QString &identity);
 #endif
 
 signals:
@@ -122,6 +124,7 @@ signals:
     void openUrlRequested(const QString &url);
 #ifdef THREESEA_DEMO
     void demoDataRequested(bool remove);
+    void demoCallRequested(const QString &identity);
 #endif
 };
 

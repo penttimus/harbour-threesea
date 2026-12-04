@@ -349,6 +349,8 @@ int main(int argc, char *argv[])
             }
         });
     });
+    // A call that rings without anybody calling: for what the phone does with one while locked.
+    QObject::connect(dbus, &DBusInterface::demoCallRequested, calls, &CallManager::demoIncoming);
 #endif
 
     // Every launch comes through D-Bus activation (the .desktop's X-Maemo-Service, notification

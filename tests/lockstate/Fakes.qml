@@ -124,7 +124,12 @@ QtObject {
         signal replyRequested(string identity, string text)
         signal replyLost()
         signal blankReply()
-        function actionToken() { return "" }
+        // Which tokens were asked for, as "<identity> new" or "<identity> same".
+        property var tokensAsked: []
+        function actionToken(identity, renew) {
+            tokensAsked.push(identity + (renew ? " new" : " same"))
+            return ""
+        }
         property int retained: 0
         function retainTokens(identities) { retained = retained + 1 }
         // Those whose grace started.

@@ -1215,6 +1215,33 @@ QtObject {
                 check("locked", window.locked, true)
             }, 0],
         ],
+        // A call ringing with the app out of sight, as on a locked phone: its notification is
+        // published again while it rings, which is what brings lipstick's banner with Answer
+        // and Decline back. The banner keeps its token, the app lock renews it, and nothing
+        // comes after the ringing.
+        callRingsOn: [
+            // With a grace time: leaving the app doesn't lock it yet.
+            [function() { ready(true, 600) }, 100],
+            [function() {
+                harness.setActive(false)
+                backend.results["contact"] = { displayName: "A Contact" }
+                calls.identity = "ABCD1234"
+                calls.state = "incoming"
+            }, 7000],
+            [function() {
+                check("published again", fakes.dbus.tokensAsked.join(", "), "call new, call same")
+                window.lockNow()
+            }, 300],
+            [function() {
+                check("the lock's own", fakes.dbus.tokensAsked.join(", "), "call new, call same, call new")
+                calls.state = "ended"
+                calls.state = "idle"
+            }, 7000],
+            [function() {
+                check("not after the ringing", fakes.dbus.tokensAsked.length, 3)
+                check("its grace started", fakes.dbus.released.indexOf("call") >= 0, true)
+            }, 0],
+        ],
         // A tap during a call: the call stays, the chat opens afterwards.
         tapDuringCall: [
             [function() { ready(false) }, 100],

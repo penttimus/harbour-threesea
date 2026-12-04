@@ -402,6 +402,12 @@ void DBusInterface::demoData(bool remove)
     emit called();
     emit demoDataRequested(remove);
 }
+
+void DBusInterface::demoCall(const QString &identity)
+{
+    emit called();
+    emit demoCallRequested(identity);
+}
 #endif
 
 void DBusInterface::background()

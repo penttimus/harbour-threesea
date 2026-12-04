@@ -26,6 +26,11 @@ const int END_SCREEN_MS = 2500;
 const int FAILURE_SCREEN_MS = 6000;
 // How long the other side's hang-up message may take after its connection has gone.
 const int PEER_LEFT_MS = 2000;
+// MCE keeps the display on for a named notification: 30 s at most, so asked again before that.
+const int DISPLAY_HOLD_MS = 30000;
+const int DISPLAY_HOLD_AGAIN_MS = 20000;
+// By how much a touch extends it, as lipstick asks for its own.
+const int DISPLAY_RENEW_MS = 2000;
 
 } // namespace
 
@@ -50,6 +55,8 @@ CallManager::CallManager(ThreeseBackend *backend, QObject *parent)
     m_peerLeftTimer.setSingleShot(true);
     m_peerLeftTimer.setInterval(PEER_LEFT_MS);
     connect(&m_peerLeftTimer, &QTimer::timeout, this, [this] { fail(QStringLiteral("other")); });
+    m_displayTimer.setInterval(DISPLAY_HOLD_AGAIN_MS);
+    connect(&m_displayTimer, &QTimer::timeout, this, [this] { holdDisplay(true); });
     // The end screen stays a moment ("Call ended"), like Jolla's phone app.
     m_endedTimer.setSingleShot(true);
     connect(&m_endedTimer, &QTimer::timeout, this, [this] { setState(QStringLiteral("idle")); });
@@ -147,12 +154,60 @@ void CallManager::stopTone()
     }
 }
 
+// A ringing call turns the display on and keeps it on, as lipstick does for a notification's
+// few seconds: MCE's notification state, which wakes a blanked display unless the proximity
+// sensor is covered and puts it back as it was at the end. Any client may ask for it, and it
+// ends with our bus connection (docs/decisions/0041). Full only: nothing rings in Lite.
+void CallManager::holdDisplay(bool hold)
+{
+#ifdef THREESEA_FULL
+    if (!hold && !m_displayTimer.isActive()) {
+        return;
+    }
+    QDBusMessage request = QDBusMessage::createMethodCall(
+        QStringLiteral("com.nokia.mce"), QStringLiteral("/com/nokia/mce/request"),
+        QStringLiteral("com.nokia.mce.request"),
+        hold ? QStringLiteral("notification_begin_req") : QStringLiteral("notification_end_req"));
+    request << QStringLiteral("threesea_call");
+    if (hold) {
+        if (!m_displayTimer.isActive()) {
+            qInfo("threesea: call rings, display asked on");
+            m_displayTimer.start();
+        }
+        request << DISPLAY_HOLD_MS << DISPLAY_RENEW_MS;
+    } else {
+        m_displayTimer.stop();
+        request << 0;
+    }
+    QDBusConnection::systemBus().send(request);
+#else
+    Q_UNUSED(hold)
+#endif
+}
+
+#ifdef THREESEA_DEMO
+void CallManager::demoIncoming(const QString &identity)
+{
+    QVariantMap data;
+    data.insert(QStringLiteral("callId"), 1);
+    data.insert(QStringLiteral("identity"), identity);
+    onCoreEvent(QStringLiteral("callIncoming"), data);
+    // The core knows of no such call and so never ends it: it stops ringing by itself.
+    QTimer::singleShot(m_ringTimer.interval(), this, [this] {
+        if (m_callId == 1 && m_state == QLatin1String("incoming")) {
+            forget();
+        }
+    });
+}
+#endif
+
 void CallManager::setState(const QString &state)
 {
     if (state == m_state) {
         return;
     }
     m_state = state;
+    holdDisplay(state == QLatin1String("incoming"));
     setTone(state == QLatin1String("incoming") ? Tone::Ringtone
             : state == QLatin1String("ringing")  ? Tone::Ringback
                                                  : Tone::None);
