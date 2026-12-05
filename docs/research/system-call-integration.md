@@ -109,8 +109,9 @@ it, and the prototype logs the state either way.
   to the system (media state active)` or `… would change the ringtone: taken while the call is
   in front (media state inactive)`.
 - `tests/callroute`: `testSystemKeys`. Run with the host's Qt 5.15 (passes); `callvolume.cpp`
-  only syntax-checked against stub headers. **Not built in the SDK, not run in the emulator or
-  on a phone.**
+  only syntax-checked against stub headers. Since then built in the SDK and run on a phone (2026-12-05,
+  Sailfish OS 5.2, a call on the earpiece with the app in front): the system's bar showed, and it
+  became `fix/system-volume-keys-in-calls` (ADR 0034's update of that day).
 
 What changes for the user when the system has the keys: its bar ("Volume"), its warning above
 the safe step on a headset (ours only stopped there), the screenshot shortcut, key repeat. What
