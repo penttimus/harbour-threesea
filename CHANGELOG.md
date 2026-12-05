@@ -147,9 +147,8 @@ Known:
 - Hanging up once did not end the call on the other side, which went on until it was ended
   there. The cause was not found and it has not been seen since; the log now says whether a
   hang-up was asked for ([#49](https://github.com/penttimus/harbour-threesea/issues/49)).
-- Voice messages as AAC and MP3 follow what Threema for iOS's source shows as a voice message;
-  nobody has looked at one on an iPhone yet. MP3 (Lite, and Full without the phone's encoder)
-  has not been sent from a phone yet.
+- Voice messages as MP3 (Lite, and Full without the phone's encoder) have not been sent from a
+  phone yet.
 - Calls: the screenshot shortcut during a call and the system's volume bar with a headset have
   not been confirmed on a phone; the bar on the earpiece has.
 - `cargo audit` passes over RUSTSEC-2026-0620 in `curve25519-dalek` 4.1.3: its faulty AVX-512

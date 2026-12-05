@@ -1924,7 +1924,7 @@ screen, with two settings; the dependency updates.
 
 Open, and named under "Known" in the CHANGELOG: the first call after a headset connects heard
 from the earpiece (issue 53, not reproduced); a hang-up that once did not reach the other side
-(issue 49, cause not found); voice messages not yet seen on an iPhone, MP3 not yet sent from a
-phone; the screenshot shortcut and the volume bar with a headset in calls; RUSTSEC-2026-0620
+(issue 49, cause not found); MP3 voice messages not yet sent from a phone (the AAC ones show as voice
+messages on an iPhone, the maintainer on 2026-12-05); the screenshot shortcut and the volume bar with a headset in calls; RUSTSEC-2026-0620
 passed over until libthreema moves (ADR 0040). Parked, not in the release: the sound gate for
 issue 53 (branch `fix/first-call-after-a-headset-connects`, never run).
