@@ -31,6 +31,11 @@ const RELEASED: &[(&str, usize, &str)] = &[
         46,
         include_str!("../tests/fixtures/store-schema-0.3.0.sql"),
     ),
+    (
+        "0.5.0",
+        49,
+        include_str!("../tests/fixtures/store-schema-0.5.0.sql"),
+    ),
 ];
 
 fn group(id: u64) -> String {

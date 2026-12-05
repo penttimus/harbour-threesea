@@ -1612,7 +1612,7 @@ carry no content.
      report it. The message must still arrive (as MP3).
    - On Android: shown as a voice message with the right length (10 s, not 0 or minutes), plays,
      and sounds like you (not sped up, not cut off at the start or the end).
-3. The same to someone on **iOS**.
+3. The same to someone on **iOS**. Done on 2026-12-05: it shows as a voice message.
    - Expect: a voice message with a play button and its length, not a file; it plays.
 4. Play your own sent message here, from the loudspeaker and at the ear.
    - Expect: it plays. If it does not ("can't be played", silence, the bubble stays at 0:00),
