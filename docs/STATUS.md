@@ -1907,3 +1907,24 @@ with its code) the maintainer tried it on 2026-12-05 and found it working. Open:
 of the checklist ("Ringing, routes and the screen in calls"); a real answered call above the lock
 (sound, the ear, the earpiece) has only been seen made up; the app lock with the window has
 only been in the lockstate test, not in the emulator.
+
+## 0.5.0 prepared (2026-12-05)
+
+Version 0.5.0 in the spec, the workspace and the project file, and its CHANGELOG section. The
+store's schema grew by migration 49 (favourite stickers), so the release's schema is kept as a
+fixture (`core/tests/fixtures/store-schema-0.5.0.sql`, in `RELEASED`). Nobody is new among the
+contributors.
+
+In it since 0.4.0: the fixes of the audit of 2026-11-20; voice messages as AAC through the
+phone's encoder (Full) or as MP3; "Send as sticker" and favourite stickers; pictures for a
+watch, and `/dev/shm` for what is handed to other apps; the close button of the picture viewer
+and the video player; calls on Bluetooth headsets with a minimum volume; the call page with a
+headset; the volume keys left to the system during a call; a call answered above the lock
+screen, with two settings; the dependency updates.
+
+Open, and named under "Known" in the CHANGELOG: the first call after a headset connects heard
+from the earpiece (issue 53, not reproduced); a hang-up that once did not reach the other side
+(issue 49, cause not found); voice messages not yet seen on an iPhone, MP3 not yet sent from a
+phone; the screenshot shortcut and the volume bar with a headset in calls; RUSTSEC-2026-0620
+passed over until libthreema moves (ADR 0040). Parked, not in the release: the sound gate for
+issue 53 (branch `fix/first-call-after-a-headset-connects`, never run).

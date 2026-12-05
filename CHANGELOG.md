@@ -5,6 +5,11 @@ All notable changes. Versions follow `MAJOR.MINOR.PATCH`; each release is built 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-05
+
+Calls that work with Bluetooth headsets and can be answered on a locked phone, voice messages
+that Threema for iOS shows as voice messages, stickers, and pictures for a watch.
+
 Added:
 
 - Settings → Notifications → "Pictures for a watch": the notification of a received picture also
@@ -132,6 +137,25 @@ Faster:
 - A new profile or group picture is prepared beside the interface, which no longer stands still
   for it: the centre square is taken, also of a panorama, and pictures of more than 30
   megapixels are refused, by [penttimus](https://github.com/penttimus).
+
+Known:
+
+- The first call after a Bluetooth headset has connected was twice heard from the phone's
+  earpiece although the call was sent to the headset; the next call was fine. It could not be
+  brought about again in four tries, so nothing has been changed for it yet
+  ([#53](https://github.com/penttimus/harbour-threesea/issues/53)).
+- Hanging up once did not end the call on the other side, which went on until it was ended
+  there. The cause was not found and it has not been seen since; the log now says whether a
+  hang-up was asked for ([#49](https://github.com/penttimus/harbour-threesea/issues/49)).
+- Voice messages as AAC and MP3 follow what Threema for iOS's source shows as a voice message;
+  nobody has looked at one on an iPhone yet. MP3 (Lite, and Full without the phone's encoder)
+  has not been sent from a phone yet.
+- Calls: the screenshot shortcut during a call and the system's volume bar with a headset have
+  not been confirmed on a phone; the bar on the earpiece has.
+- `cargo audit` passes over RUSTSEC-2026-0620 in `curve25519-dalek` 4.1.3: its faulty AVX-512
+  code is only built by a nightly compiler for x86_64, which no released package is. It goes
+  with the libthreema that moves to the fixed version
+  ([ADR 0040](docs/decisions/0040-the-curve25519-avx512-advisory-is-passed-over.md)).
 
 ## [0.4.0] - 2026-11-19
 
