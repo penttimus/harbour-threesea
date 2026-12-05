@@ -1871,3 +1871,38 @@ is not its current one.
 Also: a pipeline error in a running call is first taken for the other side's leaving, and the
 call counts as failed only if its hang-up has not come two seconds later. Nothing of this has
 been on a phone.
+
+## A call ringing on a locked phone showed nothing (2026-12-04 and 05, issue 49)
+
+The display stayed off, no notification, nothing to answer with. The call's notification never
+existed: its category said the user can't remove it, and lipstick takes that only from a
+privileged process (`Persistent notification from Threesea dropped because of insufficent
+permissions` in the journal). So no call ever had one, on any phone.
+
+First fix (the category without that line, the display held on through MCE while it rings, the
+notification returning): on the maintainer's phone the display woke to the code entry, and
+nothing could be answered before the code. The code entry was the lock screen's answer to our
+own window, raised for the call.
+
+Now (ADR 0041): on a locked phone the call has a window of its own above the lock screen, as
+Jolla's phone app has (the window category `call`): who calls, decline and answer, and for the
+answered call the time, mute, loudspeaker and hang up. No code is asked; nothing else of the
+app is there, and the app's window stays away until the phone is unlocked. Behind the app lock
+and for a private chat it says "Incoming call" and no more. The notification is left for a
+phone that does not show the window, and for who switches the window off: two settings under
+Settings → Calls → Lock screen, "Answer calls on the lock screen" and "Show who is calling",
+both on by default (the defaults await the maintainer's word). The second also governs the
+call's notification: off, nothing on the lock screen names who calls.
+
+In the 5.1 emulator, with a ringing call nobody makes (`scripts/emulator-demo.sh call`, emulator
+builds only) and a device lock code (docs/emulator.md says how the emulator gets one): the
+window comes up over the device-locked lock screen from the sandboxed app, also when the call
+starts the app; decline leaves the lock screen; answer shows the running call there, which
+comes back after the display was off and after being swiped aside; the code entered during the
+call brings the app's call page; a private chat's call names nobody; no notification beside the
+window. Tested: the lockstate scenarios `callOverTheLockScreen`, `callOverTheLockScreenPrivate`,
+`callNotOverTheLockScreen`, `callerNotShownOverTheLockScreen`, `callerNotShownInTheNotification`
+and `callRingsOn` (the notification's return where there is no window). Open: the phone and 5.2
+(checklist, "Ringing, routes and the screen in calls"); a real answered call above the lock
+(sound, the ear, the earpiece) has only been seen made up; the app lock with the window has
+only been in the lockstate test, not in the emulator.

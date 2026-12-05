@@ -122,6 +122,40 @@ itself with made-up chats:
 scripts/emulator-demo.sh add        # or: remove
 ```
 
+A call that rings without anybody calling, for what the phone does with one while locked
+(`DBusInterface::demoCall`, `CallManager::demoIncoming`; it rings a minute; answered, it only
+shows a running call until it is hung up, as the core knows of no call):
+
+```sh
+scripts/emulator-demo.sh call                 # from DEMO0001; or: call DEMO0005
+scripts/emulator-demo.sh call DEMO0001 true   # as from a private chat's contact
+```
+
+Lock and blank the emulator first, as root:
+`dbus-send --system --dest=com.nokia.mce /com/nokia/mce/request com.nokia.mce.request.req_display_state_off`
+(`get_display_status` and `get_tklock_mode` say what the display and the lock screen do; the
+image has no `mcetool`).
+
+**A device lock code.** The image's device lock keeps its code in the LUKS header of
+`/dev/sailfish/home`, which the emulator does not have; that is why the switch in Settings does
+not react. A small LUKS file in its place gives the emulator a real device lock with the code
+entry, until the next boot (`/dev` is not kept). As root:
+
+```sh
+pkcon -y install cryptsetup
+mkdir -p /dev/sailfish && dd if=/dev/zero of=/dev/sailfish/home bs=1M count=24
+printf 00000 | cryptsetup luksFormat --type luks1 --batch-mode --iter-time 200 /dev/sailfish/home -
+chgrp disk /dev/sailfish/home && chmod 660 /dev/sailfish/home
+/usr/lib/qt5/plugins/devicelock/encsfa --set-code 00000 12345
+systemctl restart jolla-devicelock-encsfa       # then blank the display: the phone is locked
+```
+
+`org.nemomobile.lipstick.devicelock.state` on `/devicelock` (system bus) says 1 while locked.
+Away again: unlock with the code, `rm -rf /dev/sailfish`, the daemon restarted,
+`pkcon -y remove cryptsetup`; `code_current_length` in
+`/usr/share/lipstick/devicelock/devicelock_settings.conf` stays at 5 unless set back to 0 by
+hand (its `[desktop]` line only, with the daemon stopped).
+
 There is no entry in the app for it, on purpose: what goes on a phone must carry nothing of
 this (CLAUDE.md §10). It is asked for over D-Bus, and all three parts exist only in an
 emulator build — the core command (Cargo feature `demo`), the D-Bus method

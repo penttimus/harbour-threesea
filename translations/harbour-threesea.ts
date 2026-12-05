@@ -5177,5 +5177,25 @@
             <source>LAME by Mark Taylor, Robert Hegemann and others (lame.sourceforge.io; LGPL), through mp3lame-encoder by Douman (LGPL-3.0): voice messages sent as MP3.</source>
             <translation type="unfinished" />
         </message>
+        <message id="threesea-se-calls-lock-screen">
+            <source>Lock screen</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-calls-over-lock">
+            <source>Answer calls on the lock screen</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-calls-over-lock-description">
+            <source>A call that rings while the phone is locked shows above the lock screen and can be answered or declined without unlocking. Otherwise the phone has to be unlocked first.</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-caller-over-lock">
+            <source>Show who is calling</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-caller-over-lock-description">
+            <source>The caller's name and picture show on the lock screen, except with the app lock on and for private chats. Otherwise it only says that a call is coming in.</source>
+            <translation type="unfinished" />
+        </message>
     </context>
 </TS>

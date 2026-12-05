@@ -43,9 +43,9 @@ for RPM in "$@"; do
     for f in LICENSE THIRD-PARTY-NOTICES.txt; do
       [ -s "$S/licenses/$f" ] || { echo "missing: /$S/licenses/$f"; bad=1; }
     done
-    # Markers of the emulator-only demo data (core/src/demo.rs, the D-Bus method in bridge/).
+    # Markers of the emulator-only demo data (core/src/demo.rs, the D-Bus methods in bridge/).
     if [ "$PHONE" = 1 ]; then
-      for marker in demoData DemoData DEMO000 THREESEA_DEMO Lindqvist; do
+      for marker in demoData DemoData demoCall demoIncoming DEMO000 THREESEA_DEMO Lindqvist; do
         if strings -a usr/bin/harbour-threesea | grep -q -F "$marker"; then
           echo "demo marker \"$marker\" in /usr/bin/harbour-threesea"; bad=1
         fi

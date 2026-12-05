@@ -96,6 +96,11 @@ class ThreeseBackend : public QObject
     // An incoming call's tone ("": the system's) and whether it vibrates. Device-local.
     Q_PROPERTY(QString toneCalls READ toneCalls WRITE setToneCalls NOTIFY notificationSettingsChanged)
     Q_PROPERTY(bool vibrateCalls READ vibrateCalls WRITE setVibrateCalls NOTIFY notificationSettingsChanged)
+    // A call on a locked phone (Full, ADR 0041): whether it shows above the lock screen, where it
+    // is answered without the phone's code, and whether it says who calls there, in its window
+    // or in its notification.
+    Q_PROPERTY(bool callsOverLock READ callsOverLock WRITE setCallsOverLock NOTIFY notificationSettingsChanged)
+    Q_PROPERTY(bool callerOverLock READ callerOverLock WRITE setCallerOverLock NOTIFY notificationSettingsChanged)
     // Opt-in: match the address book (hashed) against Threema, daily. Device-local.
     Q_PROPERTY(bool addressBookSync READ addressBookSync WRITE setAddressBookSync NOTIFY notificationSettingsChanged)
     // Last address book match (ms since epoch), 0: never.
@@ -264,6 +269,18 @@ public:
     void setVibrateCalls(bool on)
     {
         QSettings().setValue(QStringLiteral("vibrateCalls"), on);
+        emit notificationSettingsChanged();
+    }
+    bool callsOverLock() const { return QSettings().value(QStringLiteral("callsOverLock"), true).toBool(); }
+    void setCallsOverLock(bool on)
+    {
+        QSettings().setValue(QStringLiteral("callsOverLock"), on);
+        emit notificationSettingsChanged();
+    }
+    bool callerOverLock() const { return QSettings().value(QStringLiteral("callerOverLock"), true).toBool(); }
+    void setCallerOverLock(bool on)
+    {
+        QSettings().setValue(QStringLiteral("callerOverLock"), on);
         emit notificationSettingsChanged();
     }
     int videoSize() const { return qBound(0, QSettings().value(QStringLiteral("videoSize"), 0).toInt(), 2); }

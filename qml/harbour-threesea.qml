@@ -59,6 +59,19 @@ ApplicationWindow {
     // ask for the PIN again.
     property bool lockChecked: false
     property double leftAt: 0
+    // A call's own window is up above the phone's lock screen (Full, ADR 0041). The window
+    // system then says the app is in front, but only that window is: nothing of the app is in
+    // view, and the app lock's time away goes on.
+    readonly property bool overLock: !!callWindow && callWindow.shown
+    onOverLockChanged: if (!overLock && Qt.application.state === Qt.ApplicationActive) cameBack()
+    // The app is in view again: was it away for longer than the app lock's grace time?
+    function cameBack() {
+        if ((backend.state !== "ready" && backend.state !== "needsLicense") || !lockInfo || !lockInfo.lock) return
+        graceTimer.stop()
+        var away = leftAt > 0 ? Date.now() - leftAt : 0
+        leftAt = 0
+        if (away > lockInfo.lock.graceSecs * 1000) lockNow()
+    }
     // A call in progress: its page stays on top, and is the only way to see the video, the
     // camera switch and the running time.
     readonly property bool callRunning: calls.state !== "idle" && calls.state !== "ended"
@@ -422,11 +435,8 @@ ApplicationWindow {
                     graceTimer.interval = grace
                     graceTimer.restart()
                 }
-            } else {
-                graceTimer.stop()
-                var away = window.leftAt > 0 ? Date.now() - window.leftAt : 0
-                window.leftAt = 0
-                if (away > grace) window.lockNow()
+            } else if (!window.overLock) {
+                window.cameBack()
             }
         }
         onAboutToQuit: {
@@ -463,7 +473,8 @@ ApplicationWindow {
         if (locked) {
             hideNotifications()
             // It named the caller a moment ago.
-            if (callNotificationWanted) showCallNotification()
+            if (callNotificationWanted) showCallNotification(false)
+            showCallFace()
         } else {
             clearNotification("appLocked")
             appLockedNews = false
@@ -1358,13 +1369,61 @@ ApplicationWindow {
 
     // A call rings with the app out of sight, as on a locked phone: who calls, with Answer and
     // Decline, for as long as it rings. Its own category gives it priority and turns the display
-    // on (notifications/, Full only; only there can a call ring). The ring itself is CallManager's.
+    // on (notifications/, Full only; only there can a call ring). The ring itself is CallManager's,
+    // which also keeps the display on. Not on a locked phone, where the call has its own window
+    // above the lock screen (`overLock`); if the phone doesn't show that one, this is what is
+    // left: lipstick shows a notification's banner, the only place with the two buttons on a lock
+    // screen, for five seconds and never again by itself, so it is published again while it
+    // rings, which brings the banner back (docs/decisions/0041).
     // Expires a little after the ring time in case this process dies with it on the screen.
-    readonly property bool callNotificationWanted: calls.state === "incoming"
+    readonly property bool callNotificationWanted: calls.state === "incoming" && !overLock
                                                    && Qt.application.state !== Qt.ApplicationActive
+    // Who the call's window above the lock screen may name, and the call's notification: nobody
+    // behind the app lock or for a private chat, and nobody if the user wants it so (Settings →
+    // Calls, "Show who is calling"); then no picture either. The notification is only there with
+    // the app out of sight, which for a ringing call means a locked phone (anywhere else the
+    // app's window comes up): so the setting holds for it wherever it shows, without asking
+    // whether the phone is locked.
+    function showCallFace() {
+        if (!callWindow) return
+        callWindow.name = ""
+        callWindow.picture = ""
+        var identity = calls.identity
+        if (!callRunning || identity.length === 0 || !callFaceAllowed()) return
+        backend.call("contact", { identity: identity }, function(ok, contact) {
+            if (!ok || calls.identity !== identity || !callRunning || !callFaceAllowed()) return
+            callWindow.name = contact.displayName
+            callWindow.picture = contact.pictureVersion > 0
+                    ? "image://threesea/contact/" + identity + "?" + contact.pictureVersion : ""
+        })
+    }
+    function callFaceAllowed() {
+        return backend.callerOverLock && !calls.privateChat && !lockActive()
+    }
+    Connections {
+        target: calls
+        onStateChanged: if (calls.state === "incoming" || !window.callRunning) window.showCallFace()
+        // Which window shows a ringing call (Settings → Calls; Lite has neither the window nor
+        // the setting, there main raises the app's).
+        onIncoming: {
+            if (!callWindow) return
+            if (backend.callsOverLock) {
+                callWindow.ring()
+            } else {
+                callWindow.useAppWindow()
+            }
+        }
+    }
+    Connections {
+        target: backend
+        onNotificationSettingsChanged: {
+            if (window.overLock) window.showCallFace()
+            if (window.callNotificationWanted) window.showCallNotification(true)
+        }
+    }
     onCallNotificationWantedChanged: {
         if (callNotificationWanted) {
-            showCallNotification()
+            showCallNotification(false)
         } else {
             callNotification.close()
             // Only its grace starts: on a locked phone lipstick runs the action after the unlock,
@@ -1372,15 +1431,24 @@ ApplicationWindow {
             dbus.releaseToken("call")
         }
     }
-    function showCallNotification() {
+    Timer {
+        // Longer than the banner's five seconds and its way out: lipstick takes no update of a
+        // notification whose banner it is showing.
+        interval: 6500
+        repeat: true
+        running: window.callNotificationWanted
+        onTriggered: window.showCallNotification(true)
+    }
+    function showCallNotification(again) {
         var identity = calls.identity
         backend.call("contact", { identity: identity }, function(ok, contact) {
             if (!callNotificationWanted || calls.identity !== identity) return
             var kind = qsTrId("threesea-la-call-incoming")
             // As in the other notifications: neither who nor which chat behind a lock or for a
             // private chat.
-            var named = ok && !calls.privateChat && !lockActive()
-            var token = dbus.actionToken("call", true)
+            var named = ok && callFaceAllowed()
+            // The banner coming back keeps its token: a tap may be on its way.
+            var token = dbus.actionToken("call", !again)
             callNotification.remoteActions = [
                 dbusAction("default", "", "activate", ""),
                 //% "Decline"
@@ -1400,6 +1468,8 @@ ApplicationWindow {
         action.arguments = [token]
         return action
     }
+    // For the tests, which look at what it says.
+    readonly property var callNotice: callNotification
     Notification {
         id: callNotification
         appName: "Threesea"
@@ -1650,7 +1720,7 @@ ApplicationWindow {
         if (!backend.notificationsEnabled || data.notify === false
                 || !(group ? backend.reactionsGroups : backend.reactionsChats)) return
         // Not for the chat being read either: the reaction is right there.
-        if (lockActive() || (Qt.application.state === Qt.ApplicationActive && openChat === chat)) return
+        if (lockActive() || (Qt.application.state === Qt.ApplicationActive && !overLock && openChat === chat)) return
         news.push({ conversation: chat, message: message, sender: data.sender, emoji: data.emoji, at: data.at })
         showReactions(key, news, true)
     }
@@ -1770,7 +1840,7 @@ ApplicationWindow {
 
     // The chat on the screen shows its reactions itself: back in front with it open.
     function reactionsSeen() {
-        if (openChat && Qt.application.state === Qt.ApplicationActive && !lockActive()) dropReactions(openChat)
+        if (openChat && Qt.application.state === Qt.ApplicationActive && !overLock && !lockActive()) dropReactions(openChat)
     }
 
     // A message of ours was edited or deleted: what a reactions' notification quotes of it follows.
@@ -1997,7 +2067,8 @@ ApplicationWindow {
         if (!backend.notificationsEnabled
                 || (message.kind === "status" && statusLine.indexOf("call|missed|") !== 0
                     && statusLine.split("|")[0] !== "groupCallStarted")) return
-        if (!lockActive() && Qt.application.state === Qt.ApplicationActive && openChat === message.conversation) {
+        if (!lockActive() && Qt.application.state === Qt.ApplicationActive && !overLock
+                && openChat === message.conversation) {
             // The message is right there, so no notification — only Android's quiet in-app
             // feedback, and none for one that has been standing there or a whole backlog.
             if (!held && !receivingBacklog) window.inAppFeedback()

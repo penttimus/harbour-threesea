@@ -1664,6 +1664,21 @@ FI = {
     "threesea-la-threema-calls-description":
         ("Contacts can call you, and you can call them from the chat's pull-down menu.",
          "Yhteystietosi voivat soittaa sinulle, ja voit soittaa heille keskustelun alasvetovalikosta."),
+    "threesea-se-calls-lock-screen":
+        ("Lock screen",
+         "Lukitusnäyttö"),
+    "threesea-la-calls-over-lock":
+        ("Answer calls on the lock screen",
+         "Vastaa puheluihin lukitusnäytöllä"),
+    "threesea-la-calls-over-lock-description":
+        ("A call that rings while the phone is locked shows above the lock screen and can be answered or declined without unlocking. Otherwise the phone has to be unlocked first.",
+         "Puhelu, joka soi puhelimen ollessa lukittuna, näkyy lukitusnäytön päällä, ja siihen voi vastata tai sen voi hylätä avaamatta lukitusta. Muuten puhelimen lukitus on avattava ensin."),
+    "threesea-la-caller-over-lock":
+        ("Show who is calling",
+         "Näytä soittaja"),
+    "threesea-la-caller-over-lock-description":
+        ("The caller's name and picture show on the lock screen, except with the app lock on and for private chats. Otherwise it only says that a call is coming in.",
+         "Soittajan nimi ja kuva näkyvät lukitusnäytöllä, paitsi kun sovelluslukko on päällä ja yksityisissä keskusteluissa. Muuten näytetään vain, että puhelu on tulossa."),
     "threesea-la-relay-calls":
         ("Always relay calls",
          "Välitä puhelut aina palvelimen kautta"),

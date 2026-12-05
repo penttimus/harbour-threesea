@@ -1667,6 +1667,21 @@ DE = {
     "threesea-la-threema-calls-description":
         ("Contacts can call you, and you can call them from the chat's pull-down menu.",
          "Kontakte können dich anrufen, und du kannst sie über das Menü des Chats anrufen."),
+    "threesea-se-calls-lock-screen":
+        ("Lock screen",
+         "Sperrbildschirm"),
+    "threesea-la-calls-over-lock":
+        ("Answer calls on the lock screen",
+         "Anrufe auf dem Sperrbildschirm annehmen"),
+    "threesea-la-calls-over-lock-description":
+        ("A call that rings while the phone is locked shows above the lock screen and can be answered or declined without unlocking. Otherwise the phone has to be unlocked first.",
+         "Ein Anruf, der bei gesperrtem Gerät klingelt, erscheint über dem Sperrbildschirm und lässt sich ohne Entsperren annehmen oder ablehnen. Sonst muss das Gerät zuerst entsperrt werden."),
+    "threesea-la-caller-over-lock":
+        ("Show who is calling",
+         "Anrufer anzeigen"),
+    "threesea-la-caller-over-lock-description":
+        ("The caller's name and picture show on the lock screen, except with the app lock on and for private chats. Otherwise it only says that a call is coming in.",
+         "Name und Bild des Anrufers erscheinen auf dem Sperrbildschirm, außer bei aktiver App-Sperre und bei privaten Chats. Sonst steht dort nur, dass ein Anruf eingeht."),
     "threesea-la-relay-calls":
         ("Always relay calls",
          "Anrufe immer über Server"),

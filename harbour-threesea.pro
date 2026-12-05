@@ -152,6 +152,11 @@ full {
     PKGCONFIG += libresourceqt5
     SOURCES += bridge/callclass.cpp bridge/callvolume.cpp
     HEADERS += bridge/callclass.h bridge/callvolume.h bridge/headsetvolume.h bridge/systemkeys.h
+    # A call's window above the lock screen (ADR 0041): the window's category goes to the
+    # compositor through Qt's platform interface, whose header is among QtGui's private ones.
+    QT += gui-private
+    SOURCES += bridge/callwindow.cpp
+    HEADERS += bridge/callwindow.h
     SOURCES += bridge/callengine.cpp bridge/dtlscertificate.cpp bridge/groupcallengine.cpp \
         bridge/earpieceplayer.cpp bridge/videotranscoder.cpp bridge/voicetranscoder.cpp
     HEADERS += bridge/callengine.h bridge/dtlscertificate.h bridge/groupcallengine.h bridge/vp8filter.h bridge/camerabranch.h bridge/aec/echocanceller.h \
@@ -171,7 +176,7 @@ full {
     QMAKE_EXTRA_COMPILERS += aec
     LIBS += $$system($$WAP_PC --static --libs webrtc-audio-processing-2)
 }
-DISTFILES += bridge/callengine.cpp bridge/callengine.h bridge/dtlscertificate.cpp bridge/dtlscertificate.h \
+DISTFILES += bridge/callwindow.cpp bridge/callwindow.h bridge/callengine.cpp bridge/callengine.h bridge/dtlscertificate.cpp bridge/dtlscertificate.h \
     bridge/groupcallengine.cpp bridge/groupcallengine.h bridge/vp8filter.h bridge/camerabranch.h bridge/aec/echocanceller.cpp bridge/aec/echocanceller.h \
     bridge/earpieceplayer.cpp bridge/earpieceplayer.h bridge/videotranscoder.cpp bridge/videotranscoder.h \
     bridge/voicetranscoder.cpp bridge/voicetranscoder.h \

@@ -27,6 +27,9 @@ QtObject {
         property bool addressBookSync: false
         property double addressBookSyncedAt: 0
         property bool notificationsEnabled: true
+        property bool callsOverLock: true
+        property bool callerOverLock: true
+        signal notificationSettingsChanged()
         property bool notificationPreview: true
         property bool notificationPictures: false
         property bool reactionsChats: true
@@ -124,7 +127,12 @@ QtObject {
         signal replyRequested(string identity, string text)
         signal replyLost()
         signal blankReply()
-        function actionToken() { return "" }
+        // Which tokens were asked for, as "<identity> new" or "<identity> same".
+        property var tokensAsked: []
+        function actionToken(identity, renew) {
+            tokensAsked.push(identity + (renew ? " new" : " same"))
+            return ""
+        }
         property int retained: 0
         function retainTokens(identities) { retained = retained + 1 }
         // Those whose grace started.
@@ -145,9 +153,21 @@ QtObject {
         property bool changed: false
         function packageChanged() { return changed }
     }
+    // The call's own window above the phone's lock screen.
+    property QtObject callWindow: QtObject {
+        property bool shown
+        property string name
+        property string picture
+        // What a ringing call asked of it: "ring" (the window, if the phone is locked) or "app".
+        property var asked: []
+        function ring() { asked.push("ring") }
+        function useAppWindow() { asked.push("app") }
+    }
     property QtObject calls: QtObject {
         property string state: "idle"
         property string identity
+        property bool privateChat
+        signal incoming(string identity)
         property string result
         property bool outgoing
         property bool video
