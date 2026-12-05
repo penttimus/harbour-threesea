@@ -62,7 +62,8 @@ Fixed:
   and hang up; the app itself opens only once the phone is unlocked. Behind the app lock and for
   a private chat it says "Incoming call" and names nobody. Two switches under Settings → Calls →
   Lock screen, both on: "Answer calls on the lock screen" (off: the phone has to be unlocked
-  first, as before) and "Show who is calling". Reported by
+  first, as before) and "Show who is calling" (off: neither the call above the lock screen nor
+  its notification names the caller). Reported by
   [jmpx448](https://github.com/jmpx448)
   ([#49](https://github.com/penttimus/harbour-threesea/issues/49)), by
   [penttimus](https://github.com/penttimus).

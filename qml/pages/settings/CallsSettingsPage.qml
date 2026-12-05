@@ -82,7 +82,8 @@ Page {
             }
 
             TextSwitch {
-                enabled: window.appSettings.threemaCalls !== false && backend.callsOverLock
+                // Also without the switch above: the call's notification is on the lock screen then.
+                enabled: window.appSettings.threemaCalls !== false
                 automaticCheck: false
                 checked: backend.callerOverLock
                 //% "Show who is calling"

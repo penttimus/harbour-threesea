@@ -97,7 +97,8 @@ class ThreeseBackend : public QObject
     Q_PROPERTY(QString toneCalls READ toneCalls WRITE setToneCalls NOTIFY notificationSettingsChanged)
     Q_PROPERTY(bool vibrateCalls READ vibrateCalls WRITE setVibrateCalls NOTIFY notificationSettingsChanged)
     // A call on a locked phone (Full, ADR 0041): whether it shows above the lock screen, where it
-    // is answered without the phone's code, and whether it says who calls there.
+    // is answered without the phone's code, and whether it says who calls there, in its window
+    // or in its notification.
     Q_PROPERTY(bool callsOverLock READ callsOverLock WRITE setCallsOverLock NOTIFY notificationSettingsChanged)
     Q_PROPERTY(bool callerOverLock READ callerOverLock WRITE setCallerOverLock NOTIFY notificationSettingsChanged)
     // Opt-in: match the address book (hashed) against Threema, daily. Device-local.

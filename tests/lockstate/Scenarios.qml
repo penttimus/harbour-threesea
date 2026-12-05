@@ -1320,6 +1320,38 @@ QtObject {
                 calls.state = "idle"
             }, 0],
         ],
+        // Both switches off: no window, and the notification, which is what the lock screen
+        // then has of the call, names nobody: only that a call comes in, in every text of it.
+        // Switched on while it rings, it names the caller.
+        callerNotShownInTheNotification: [
+            [function() { ready(false) }, 100],
+            [function() {
+                harness.setActive(false)
+                backend.callsOverLock = false
+                backend.callerOverLock = false
+                backend.results["contact"] = { displayName: "A Contact", pictureVersion: 2 }
+                calls.identity = "ABCD1234"
+                calls.state = "incoming"
+                calls.incoming("ABCD1234")
+            }, 300],
+            [function() {
+                check("the app's window", fakes.callWindow.asked.join(" "), "app")
+                var n = window.callNotice
+                check("published", fakes.dbus.tokensAsked.join(", "), "call new")
+                check("nobody named", [n.summary, n.body, n.previewSummary, n.previewBody].join("|"),
+                      "threesea-la-call-incoming||threesea-la-call-incoming|")
+                check("no picture of anybody", n.appIcon, "harbour-threesea")
+                backend.callerOverLock = true
+                backend.notificationSettingsChanged()
+            }, 300],
+            [function() {
+                var n = window.callNotice
+                check("named now", [n.summary, n.body, n.previewSummary, n.previewBody].join("|"),
+                      "A Contact|threesea-la-call-incoming|A Contact|threesea-la-call-incoming")
+                check("the same token", fakes.dbus.tokensAsked.join(", "), "call new, call same")
+                calls.state = "idle"
+            }, 0],
+        ],
         // Settings → Calls, "Show who is calling" off: the window above the lock screen names
         // nobody; switched on while it rings, it does.
         callerNotShownOverTheLockScreen: [

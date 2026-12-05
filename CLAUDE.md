@@ -198,9 +198,9 @@ Rules:
   ear runs (Full, ADR 0034). A call on a locked phone has a window of its own above the lock
   screen (`CallWindow`, lipstick's window category `call`; Full, ADR 0041), by two settings
   (Settings → Calls, both on by default): whether there is that window at all, with answer and
-  decline, the running call's mute, loudspeaker and hang up, and nothing else; and whether it
-  says who calls (never with the app lock on or for a private chat). The app's window comes
-  once the phone is unlocked. The
+  decline, the running call's mute, loudspeaker and hang up, and nothing else; and whether
+  that window and the call's notification say who calls (never with the app lock on or for a
+  private chat). The app's window comes once the phone is unlocked. The
   Full flavour adds a systemd user unit (ADR 0010).
 - `SecretStore`: the database key lives in Sailfish Secrets (required by the RPM; without it
   the app fails closed, no plaintext fallback). Optionally it is wrapped with a passphrase
@@ -301,9 +301,10 @@ Rules:
    lock screen only a call shows, in its own window, by two settings that are both on by
    default (Full, ADR 0041; user decision 2026-12-05: answering without unlocking, as
    settings): "Answer calls on the lock screen", with which a call can be answered, declined,
-   muted and hung up there without the phone's code, and "Show who is calling", with which it
-   names the caller, never with the app lock on or for a private chat. Nothing else of the app
-   is reachable before the phone is unlocked.
+   muted and hung up there without the phone's code, and "Show who is calling", with which that
+   window and the call's notification name the caller, never with the app lock on or for a
+   private chat; off, nothing on the lock screen names who calls (user decision 2026-12-05).
+   Nothing else of the app is reachable before the phone is unlocked.
 9. Treat the Android source as a reference, not a template: port behaviour and invariants, not
    Activity/Service structure.
 

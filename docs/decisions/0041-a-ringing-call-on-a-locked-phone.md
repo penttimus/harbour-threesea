@@ -46,8 +46,18 @@ bridge's QSettings):
   above the lock; the display still comes on and it rings, the app's window is raised as
   before, which a locked phone answers with its code entry, and the notification of (6) is
   there.
-- **Show who is calling** (`callerOverLock`; only with the first on). Off: the window says
-  "Incoming call" and no more, for every call.
+- **Show who is calling** (`callerOverLock`). Off: nothing on the lock screen names the
+  caller, neither the window nor the call's notification (summary, body, the banner's texts;
+  it has no picture of anybody, its icon is the app's): "Incoming call" and no more, for every
+  call. The maintainer's decision as well (2026-12-05: the switch governs the banner too), so
+  it counts with the first switch off as with it on.
+
+The notification is not asked whether the phone is locked: it is only published with the app
+out of sight, which for a ringing call is a locked phone (anywhere else the app's window comes
+up with the call's page, and the notification goes), so the switch holds for it wherever it
+shows. A missed call's notification afterwards is the chat's, as before, and not governed by
+this: the contact's name and "Missed call", nobody for a private chat or behind the app lock,
+and on a locked phone whatever the phone's own setting for notifications there allows.
 
 Both are **on by default. The defaults are our proposal and await the maintainer's
 confirmation**: he asked for answering without unlocking and for the settings, not for what

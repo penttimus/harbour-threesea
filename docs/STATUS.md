@@ -1891,7 +1891,8 @@ app is there, and the app's window stays away until the phone is unlocked. Behin
 and for a private chat it says "Incoming call" and no more. The notification is left for a
 phone that does not show the window, and for who switches the window off: two settings under
 Settings → Calls → Lock screen, "Answer calls on the lock screen" and "Show who is calling",
-both on by default (the defaults await the maintainer's word).
+both on by default (the defaults await the maintainer's word). The second also governs the
+call's notification: off, nothing on the lock screen names who calls.
 
 In the 5.1 emulator, with a ringing call nobody makes (`scripts/emulator-demo.sh call`, emulator
 builds only) and a device lock code (docs/emulator.md says how the emulator gets one): the
@@ -1900,7 +1901,7 @@ starts the app; decline leaves the lock screen; answer shows the running call th
 comes back after the display was off and after being swiped aside; the code entered during the
 call brings the app's call page; a private chat's call names nobody; no notification beside the
 window. Tested: the lockstate scenarios `callOverTheLockScreen`, `callOverTheLockScreenPrivate`,
-`callNotOverTheLockScreen`, `callerNotShownOverTheLockScreen`
+`callNotOverTheLockScreen`, `callerNotShownOverTheLockScreen`, `callerNotShownInTheNotification`
 and `callRingsOn` (the notification's return where there is no window). Open: the phone and 5.2
 (checklist, "Ringing, routes and the screen in calls"); a real answered call above the lock
 (sound, the ear, the earpiece) has only been seen made up; the app lock with the window has

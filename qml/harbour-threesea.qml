@@ -1378,9 +1378,12 @@ ApplicationWindow {
     // Expires a little after the ring time in case this process dies with it on the screen.
     readonly property bool callNotificationWanted: calls.state === "incoming" && !overLock
                                                    && Qt.application.state !== Qt.ApplicationActive
-    // Who the call's window above the lock screen may name: as the notification, nobody behind
-    // the app lock or for a private chat, and nobody if the user wants it so (Settings → Calls);
-    // then no picture either.
+    // Who the call's window above the lock screen may name, and the call's notification: nobody
+    // behind the app lock or for a private chat, and nobody if the user wants it so (Settings →
+    // Calls, "Show who is calling"); then no picture either. The notification is only there with
+    // the app out of sight, which for a ringing call means a locked phone (anywhere else the
+    // app's window comes up): so the setting holds for it wherever it shows, without asking
+    // whether the phone is locked.
     function showCallFace() {
         if (!callWindow) return
         callWindow.name = ""
@@ -1413,7 +1416,10 @@ ApplicationWindow {
     }
     Connections {
         target: backend
-        onNotificationSettingsChanged: if (window.overLock) window.showCallFace()
+        onNotificationSettingsChanged: {
+            if (window.overLock) window.showCallFace()
+            if (window.callNotificationWanted) window.showCallNotification(true)
+        }
     }
     onCallNotificationWantedChanged: {
         if (callNotificationWanted) {
@@ -1440,7 +1446,7 @@ ApplicationWindow {
             var kind = qsTrId("threesea-la-call-incoming")
             // As in the other notifications: neither who nor which chat behind a lock or for a
             // private chat.
-            var named = ok && !calls.privateChat && !lockActive()
+            var named = ok && callFaceAllowed()
             // The banner coming back keeps its token: a tap may be on its way.
             var token = dbus.actionToken("call", !again)
             callNotification.remoteActions = [
@@ -1462,6 +1468,8 @@ ApplicationWindow {
         action.arguments = [token]
         return action
     }
+    // For the tests, which look at what it says.
+    readonly property var callNotice: callNotification
     Notification {
         id: callNotification
         appName: "Threesea"
