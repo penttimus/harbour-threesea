@@ -637,8 +637,14 @@ Full, unless it says otherwise. With a second phone calling.
      keeps it shut; the log then says `call class`).
    - Music playing in another app when the call starts: it pauses and stays paused after the call.
    - The volume keys during the call, also at the ear with the screen off, and during a voice
-     message at the ear. Heard on a phone on 2026-11-10. Expect: the call gets louder and quieter with the media
-     volume, without a volume bar; at zero nothing is heard and a notice in the middle of the
+     message at the ear. Heard on a phone on 2026-11-10 with the keys taken by the app, and on 2026-12-05
+     (Sailfish OS 5.2, earpiece) with the keys left to the system while it says it moves the media volume
+     with them (docs/research/system-call-integration.md): its bar showed. The screenshot shortcut did
+     nothing on that phone, on its home screen neither, so it says nothing about ours. Still to hear: a
+     headset, and a voice message at the ear. Expect: the call gets louder and quieter with the media
+     volume, with the system's volume bar ("Volume"), and both keys together take a screenshot; the log says
+     `the system's volume keys … left to the system`. If it says `taken while the call is in front`, the
+     keys work as before, without the bar. At zero nothing is heard and a notice in the middle of the
      screen says to turn the volume up (again when the phone comes away from the ear); afterwards the media
      volume is where the keys left it (Settings → Sounds). With another app in front the keys do what they always do. If nothing
      changes: say whether the system's bar shows instead, and the log's line with `volume keys`.

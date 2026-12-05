@@ -7,6 +7,7 @@
 #include <QVector>
 
 #include "headsetvolume.h"
+#include "systemkeys.h"
 
 #include <mutex>
 
@@ -22,9 +23,11 @@ class ResourceSet;
 // state is active, which the modem or App Support set; during ours they changed the ringtone's
 // volume (to the system no media plays). And our streams, in the policy's group "call", don't
 // follow the media volume. So while the call class is held:
-//  - with the app in front, it asks the policy for the volume keys, as a camera or a player
-//    does, and moves the media volume's step itself (PulseAudio's MainVolume2 interface, the one
-//    the system's volume bar uses);
+//  - the keys are left to the system while it says it changes the media volume with them
+//    (MainVolume2's media state, SystemKeys): then its own volume bar shows and its screenshot
+//    shortcut works. Only while it says otherwise, and with the app in front, the app asks the
+//    policy for the keys, as a camera or a player does, and moves the media volume's step
+//    itself (PulseAudio's MainVolume2 interface, the one the system's volume bar uses);
 //  - the step, whoever moved it, becomes a gain on our own playback pipelines. A gain element of
 //    our own, not the stream's volume: that one is stored under the role the system's phone
 //    calls share.
@@ -71,6 +74,8 @@ private slots:
     void onHeld(bool held);
     void updateKeys();
     void onSteps(uint stepCount, uint currentStep);
+    void onMediaState(const QString &state);
+    void onCallState(const QString &state);
 
 private:
     explicit CallVolume(QObject *parent = nullptr);
@@ -95,6 +100,8 @@ private:
     bool m_keysAsked = false;
     // The call on a Bluetooth headset and its volume of zero.
     HeadsetVolume m_headset;
+    // What the system does with the keys by itself.
+    SystemKeys m_system;
     QElapsedTimer m_clock;
     ResourcePolicy::ResourceSet *m_keys = nullptr;
 };

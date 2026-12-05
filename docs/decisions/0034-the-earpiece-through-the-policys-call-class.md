@@ -217,3 +217,27 @@ headset. The headset's card was not left on `off` this time. New: one call the r
 normally ended as failed with the engine's code `media`, a pipeline error whose own line
 (`call pipeline error: … from …`) names the element; that line is asked for.
 
+## Update 2026-12-05: the volume keys are left to the system (issue 49)
+
+"No volume bar shows" above was a consequence of taking the keys, and so was the screenshot
+shortcut doing nothing during a call (issue 49). The premise behind taking them was half wrong:
+the system changes the ringtone's volume with the keys only while PulseAudio's `MainVolume2`
+says the media state is `inactive`. During our calls it is not: the call class is a resource
+set with granted audio playback, which the policy counts as media playing (seen on a phone on
+2026-12-04: with the app behind the home screen the bar said "Volume" during a call).
+
+So the app no longer asks for the keys while the system says it moves the media volume with
+them (`bridge/systemkeys.h`, the decision alone, tested in `tests/callroute`; `CallVolume`
+listens to `MediaStateChanged` and `CallStateChanged`). The system's bar shows, its warning
+above the safe step is its own, and its screenshot shortcut is not in our way. Our playback
+follows the step as before, whoever moved it, and zero stays silent with the page's notice.
+Only while the system says `inactive`, or says nothing (a policy without a media state, the
+moment before the first report), the app takes the keys with the call in front as before: the
+keys must do something.
+
+Confirmed on a phone on 2026-12-05 (Sailfish OS 5.2, a call on the earpiece, the app in front):
+the system's bar shows and the call follows. Not confirmed: the screenshot shortcut (it did
+nothing on that phone outside the app either), headsets, a voice message at the ear.
+
+Rejected: a volume bar of our own that looks like the system's (built first; user 2026-12-04:
+the original, or none).

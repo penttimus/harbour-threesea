@@ -50,6 +50,11 @@ Changed:
 
 Fixed:
 
+- Calls: the volume keys show the system's own volume bar during a call, and the app no longer
+  keeps them from the system, which also held back its screenshot shortcut. Reported by
+  [jmpx448](https://github.com/jmpx448)
+  ([#49](https://github.com/penttimus/harbour-threesea/issues/49)), by
+  [penttimus](https://github.com/penttimus).
 - A data backup holding a chat too large to be read back was written, reported as done, and
   older backups made room for it. Such a backup is now refused ("This backup exceeds the restore
   limits. Earlier backups have been kept."), and the backup page names the chat, by
