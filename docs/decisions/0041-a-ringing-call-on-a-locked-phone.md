@@ -19,9 +19,9 @@ Why, from lipstick's source and the 5.1 emulator:
   urgency critical): it asks MCE for the display for 6 seconds, only when its banner is shown or
   its feedback plays. The banner is not shown on a device-locked phone when the device lock's
   setting to show notifications while locked is off (`DeviceLock::showNotifications`), and ours
-  has no feedback (the ring is ngfd's, ADR 0012). The banner, the only place with Answer and Decline on a lock screen, stays 5 seconds. After
-  that the lock screen has the app's icon and nothing to answer with, for a call that rings a
-  minute.
+  has no feedback (the ring is ngfd's, ADR 0012). The banner, the only place with Answer and
+  Decline on a lock screen, stays 5 seconds. After that the lock screen has the app's icon and
+  nothing to answer with, for a call that rings a minute.
 - A button on a device-locked phone asks for the code first and runs the action after it; on a
   phone without a code it runs at once and lipstick leaves the lock screen
   (`NotificationPreview.qml`, `_triggerAction`).
@@ -31,41 +31,71 @@ Why, from lipstick's source and the 5.1 emulator:
   who the client is: a probe window from an unprivileged process came up over the emulator's
   lock screen and took taps.
 
+- The first fix (the category, the display held on, the banner returning) was tried on the
+  phone: the display woke and showed the code entry. That was our own doing as well: the app's
+  window, raised for the call, is an application asking to be shown, and the lock screen answers
+  that with its code entry (in the emulator without a code it simply unlocked).
+
 ## Decision
-1. The category loses `x-nemo-user-removable=false`. The user can now swipe the call's
-   notification away in the events view; the call goes on ringing and the notification is back
-   with the next banner (3).
-2. While a call rings `CallManager` holds the display on with MCE's own notification state
+The maintainer's, after that try (2026-12-05): a call is answered and declined on a locked phone
+without unlocking, as in Jolla's phone app and Threema for Android.
+
+1. **A window of the call's own above the lock screen** (`bridge/callwindow.cpp`, Full): while a
+   call rings on a locked phone (MCE's `get_tklock_mode` says `locked`), a second window with
+   the `CATEGORY` `call`, set through Qt's platform interface before it is shown, with
+   `qml/components/CallOverLock.qml` in it: the picture and name, "Incoming call", decline and
+   answer; for the answered call the time, mute, loudspeaker and hang up.
+2. **The answered call stays above the lock.** Asking for the code after Answer would leave a
+   running call that can't be hung up or muted before the code is typed, with the microphone
+   on. No camera and no pictures of a video call there: those are on the call's page.
+3. **Nothing else is there.** The window's QML has no page stack and nothing that leads into
+   the app; the app's window is not shown at all while the phone is locked (which is also what
+   keeps the code entry away) and comes with the call's page once the phone is unlocked
+   (MCE's `tklock_mode_ind`), or at once where the phone is not locked.
+4. **Who calls** is decided where the notification's name is, by the same rule: nobody behind
+   the app lock or for a private chat, then "Incoming call" alone and no picture; the app lock
+   coming on during the call takes the name away. The window system calls the app active while
+   this window is in front; the app does not (`overLock`): the app lock's time away goes on,
+   and a chat that was open does not count as being read.
+5. The window can be swiped aside like any of the phone's (the lock screen and its code entry
+   are behind it). It is in front again whenever the display comes on, while the call is there
+   and the phone locked: nothing on the lock screen leads back to a call of ours.
+6. The category loses `x-nemo-user-removable=false`, and the notification stays for where the
+   window is not: it is not published while the window is up or on its way. If the compositor
+   does not show the window within two seconds, the app's window and the notification take
+   over, the notification published again every 6.5 s while it rings, which is what brings
+   lipstick's banner back. Kept for that case alone: 5.2 on a phone is not the emulator's 5.1.
+7. While a call rings `CallManager` holds the display on with MCE's own notification state
    (`com.nokia.mce.request.notification_begin_req`, a name of ours, 30 s, renewed every 20 s;
-   `notification_end_req` when the ringing ends), whatever lipstick does with the banner. MCE
-   allows it to any client (`mce.conf`, default policy; Sailjail's Base permission lets every
-   app talk to MCE), wakes a blanked display unless the proximity sensor is covered or the lid
-   is closed, restores the display's state at the end and drops the hold when our connection
-   goes. Full only.
-3. While it rings with the app out of sight the notification is published again every 6.5 s,
-   which is what makes lipstick show the banner again: Answer and Decline stay within reach for
-   the whole ring. The same token as long as it rings.
+   `notification_end_req` when the ringing ends, with MCE's longest linger of 10 s if it was
+   answered, so that the buttons don't go dark under the finger). MCE allows it to any client
+   (`mce.conf`, default policy; Sailjail's Base permission lets every app talk to MCE), wakes a
+   blanked display unless the proximity sensor is covered or the lid is closed, and drops the
+   hold when our connection goes.
 
-Not chosen, the maintainer's to decide: the call page above the lock screen through the `call`
-category. It works for a third-party app, but
-- answering would no longer need the device's code, where lipstick's rule for an app's
-  notification buttons is the code first. Jolla's phone app and Threema for Android answer on a
-  locked phone; it is still a change in what the device lock keeps closed for us;
-- the caller's name would show whatever that setting of the device lock says;
-- it must be a window of its own with nothing but the call (name or "Incoming call" by the
-  existing rule, accept, decline, the running call's controls), since the app's one window over
-  the lock would open the chats; and the category is nowhere documented for apps.
+What this changes in what a lock keeps closed: on a locked phone, without the code, anyone
+holding it can answer or decline a call, talk, mute, switch the loudspeaker and hang up, and
+sees the caller's name and picture unless the app lock is on or the chat private, whatever the
+device lock's setting for notifications says. Nothing else of the app.
 
-Not chosen: `req_call_state_change` (MCE's call state for call UIs outside ofono; it also
-blanks by proximity during the call, which the call page does itself, and other parts of the
-system listen to it); `req_display_state_on` alone (one wake-up, no hold).
+Group calls don't ring (a notification says one has started), so there is nothing to show for
+them.
+
+Not chosen: `Sailfish.Lipstick`'s `SystemDialog`, which Jolla's own apps set the category with
+(not among the imports we allow ourselves, §6, and closed); the app's one window in that
+category (the chats would be above the lock with it); `req_call_state_change` (MCE's call state
+for call UIs outside ofono: it also blanks by proximity during the call, which the call's page
+does itself, and other parts of the system listen to it).
 
 ## Consequences
-- A locked phone lights up and shows who calls for as long as it rings; in a pocket it stays
-  dark (proximity).
-- With a device code, Answer still asks for the code. That is lipstick's rule and stays until
-  the question above is decided.
-- The banner slides out and in again every few seconds while it rings. It is lipstick's banner;
-  a lasting one exists only for windows of the kind not chosen.
-- Verified in the 5.1 emulator with a made-up ringing call (`scripts/emulator-demo.sh call`);
-  the phone, 5.2 and a device lock are on the checklist.
+- The category is nowhere documented for apps. Neither lipstick (C++) nor the home screen's QML
+  ask who the client is, and Sailjail does not filter the window's properties: seen in the 5.1
+  emulator with the sandboxed app and a device lock code. A later Sailfish may think otherwise;
+  then (6) is what is left.
+- `QT += gui-private` in the Full build, for `qpa/qplatformnativeinterface.h` (the function is
+  reached through the public `QGuiApplication::platformNativeInterface()`).
+- In a pocket the display stays dark (proximity); the window is there when it comes on.
+- The display goes dark ten seconds after Answer, as it would without a touch; the power key
+  brings the call back.
+- Verified in the 5.1 emulator with a made-up ringing call (`scripts/emulator-demo.sh call`)
+  and a device lock code (docs/emulator.md); the phone and 5.2 are on the checklist.

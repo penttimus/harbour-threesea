@@ -595,35 +595,42 @@ Two phones needed for the 1:1 parts; a group with at least one other member for 
 
 Full, unless it says otherwise. With a second phone calling.
 
-1. Incoming call on a locked phone lying on the table, once with the screen off and once with
-   it on (issue 49, ADR 0041).
-   - Expect: the display comes on within a second or two and stays on for as long as it rings;
-     over the lock screen a banner with the caller's name and "Incoming call", which goes after
-     five seconds and is back a moment later, again and again; its arrow opens Decline and
-     Answer. When the ringing ends the display goes dark again.
-   - With a device code: Answer asks for the code or the finger, then the call is answered.
-     Without one: answered at once, the lock screen opens.
-   - In the journal (`journalctl -b | grep -i -E "threesea: call rings|notification (begin|end)|Persistent"`):
-     `threesea: call rings, display asked on` (with Settings → Advanced → log level above
-     "problems only"); `mce … notification begin from … harbour-threese`
-     at once and every 20 s; `notification begin from … lipstick` about every 6.5 s (the banner);
-     at the end `notification end from … harbour-threese`. Never `Persistent notification from
-     Threesea dropped because of insufficent permissions`: that line was 0.4.0's fault.
-   - If the display stays dark: `NOT UNBLANKING; proximity covered` needs MCE's verbose log;
-     try again with nothing near the sensor. Say whether the banner was there once unlocked.
-   - With the device lock's setting that shows notifications on a locked phone off (Settings →
-     Device lock, if this phone has it), then again.
-     Expect: the display comes on, no banner on the lock screen; after unlocking, the call page.
+1. Incoming call on a locked phone (with its code or fingerprint) lying on the table, once with
+   the screen off and once with it on (issue 49, ADR 0041).
+   - Expect: the display comes on within a second or two; over the lock screen, on black, the
+     caller's picture and name, "Incoming call", decline and answer. No code entry, no banner.
+     It stays for as long as it rings.
+   - Decline. Expect: the lock screen, then dark again.
+   - Answer. Expect: the call runs, still over the lock screen: the time, mute, loudspeaker,
+     hang up. No code was asked. The display goes dark after about ten seconds; the power key
+     brings the call back. Held to the ear the window is black and takes no touch.
+   - Swipe the call aside from the left or right edge. Expect: the lock screen's code entry;
+     the call goes on. Display off and on: the call is in front again.
+   - Unlock during the call. Expect: the app's own call page, the call goes on; after hanging
+     up, the app as it was left (behind its PIN if the app lock is on).
+   - Hang up while locked. Expect: the lock screen; unlocking shows the app without a call.
+   - A video call. Expect: the same window, sound only; the pictures after unlocking.
+   - In the journal (`journalctl -b | grep -i -E "threesea: |notification (begin|end)|Persistent"`):
+     `mce … notification begin from … harbour-threese` at once and every 20 s, at the end
+     `notification end from … harbour-threese`; with the log level above "problems only" also
+     `threesea: call rings on a locked phone, its window is shown`. Trouble:
+     `threesea: the call's window did not come up over the lock screen` (the phone's
+     compositor did not show it: then the code entry and a banner with Decline and Answer that
+     returns every few seconds are what is left; say so, with the Sailfish version), and
+     `Persistent notification from Threesea dropped …`, 0.4.0's fault.
    - Face down on the table, or in a pocket.
-     Expect: it rings, the display stays dark.
-   - The call page does not come over the lock screen (not built, ADR 0041). Say if it does.
-2. Answer from that notification; next time Decline; next time let it ring out; next time open the
-   app while it rings.
-   - Expect: Answer opens the running call, Decline ends it, and the notification goes in all four
-     cases. No notification while the call page is in view.
+     Expect: it rings, the display stays dark; turned over and woken, the call is there.
+   - The phone unlocked, the app in the background or closed.
+     Expect: the app's call page comes up as before, no second window.
+2. Let it ring out on the locked phone; next time unlock while it rings.
+   - Expect: the window goes with the ringing, a missed call's notification is left; unlocked
+     while ringing, the app's call page rings on. No call notification in any of this (it is
+     for a phone that does not show the window).
 3. The same with the app lock on, and from a private chat's contact.
-   - Expect: the notification says only "Incoming call", without a name.
-   - Lock while it rings: a notification with the name goes to the one without.
+   - Expect: the window says only "Incoming call", with the plain head instead of a picture.
+     Answered, it shows the time alone. Nothing of the app is reachable from it; after the
+     phone's unlock the app asks for its PIN, with the call's page over it.
+   - The app lock's grace time ending during the call: the name and picture go.
 4. Close the app's process while it rings (`kill` over SSH).
    - Expect: the notification goes by itself after about a minute, and at the next start at once.
 5. A group member starts a call with the phone in your pocket.

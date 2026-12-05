@@ -57,9 +57,11 @@ Fixed:
   [penttimus](https://github.com/penttimus).
 - A call ringing on a locked phone left the display dark and showed nothing to answer with
   (Full): the phone refused the call's notification, so there never was one. Now the display
-  comes on and stays on while it rings, and the notification with the caller, Decline and Answer
-  comes back over the lock screen for as long as it rings. With a device code the phone asks
-  for it before it answers. Reported by [jmpx448](https://github.com/jmpx448)
+  comes on and the call shows above the lock screen, as a phone call does: who calls, decline
+  and answer, without the phone's code. The answered call stays there with mute, loudspeaker
+  and hang up; the app itself opens only once the phone is unlocked. Behind the app lock and for
+  a private chat it says "Incoming call" and names nobody. Reported by
+  [jmpx448](https://github.com/jmpx448)
   ([#49](https://github.com/penttimus/harbour-threesea/issues/49)), by
   [penttimus](https://github.com/penttimus).
 - A data backup holding a chat too large to be read back was written, reported as done, and

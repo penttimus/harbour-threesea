@@ -195,7 +195,10 @@ Rules:
   (Sailfish.Share) in QML; address book matching through `AddressBookReader.qml` (opt-in,
   hashed in Rust); voice recording, players, camera and calls in their own C++ classes; the
   earpiece comes with the audio policy's call class, held while a call or a voice message at the
-  ear runs (Full, ADR 0034). The
+  ear runs (Full, ADR 0034). A call on a locked phone has a window of its own above the lock
+  screen (`CallWindow`, lipstick's window category `call`; Full, ADR 0041): who calls unless the
+  app lock is on or the chat private, answer and decline, the running call's mute, loudspeaker
+  and hang up, and nothing else; the app's window comes once the phone is unlocked. The
   Full flavour adds a systemd user unit (ADR 0010).
 - `SecretStore`: the database key lives in Sailfish Secrets (required by the RPM; without it
   the app fails closed, no plaintext fallback). Optionally it is wrapped with a passphrase
@@ -292,7 +295,11 @@ Rules:
 7. Dependencies: pin versions; run `cargo audit` in CI; prefer well-known crates; justify every
    new dependency in the commit message.
 8. The app lock PIN/passphrase is stored only as a slow hash (scrypt) inside the encrypted
-   store; private chats are hidden by the core, not only the UI (ADR 0009).
+   store; private chats are hidden by the core, not only the UI (ADR 0009). Above the phone's
+   lock screen only a call shows, in its own window (Full, ADR 0041; user decision 2026-12-05):
+   it can be answered, declined, muted and hung up there without the phone's code, and names the
+   caller unless the app lock is on or the chat private; nothing else of the app is reachable
+   before the phone is unlocked.
 9. Treat the Android source as a reference, not a template: port behaviour and invariants, not
    Activity/Service structure.
 

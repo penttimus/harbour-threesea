@@ -1872,21 +1872,33 @@ Also: a pipeline error in a running call is first taken for the other side's lea
 call counts as failed only if its hang-up has not come two seconds later. Nothing of this has
 been on a phone.
 
-## A call ringing on a locked phone showed nothing (2026-12-04, issue 49)
+## A call ringing on a locked phone showed nothing (2026-12-04 and 05, issue 49)
 
 The display stayed off, no notification, nothing to answer with. The call's notification never
 existed: its category said the user can't remove it, and lipstick takes that only from a
 privileged process (`Persistent notification from Threesea dropped because of insufficent
-permissions` in the journal). So no call ever had one, on any phone. Now (ADR 0041): the
-category without that line; the display held on through MCE for as long as it rings; the
-notification published again every 6.5 s while it rings out of sight, so that lipstick's banner
-with Answer and Decline, which stays five seconds, comes back.
+permissions` in the journal). So no call ever had one, on any phone.
+
+First fix (the category without that line, the display held on through MCE while it rings, the
+notification returning): on the maintainer's phone the display woke to the code entry, and
+nothing could be answered before the code. The code entry was the lock screen's answer to our
+own window, raised for the call.
+
+Now (ADR 0041): on a locked phone the call has a window of its own above the lock screen, as
+Jolla's phone app has (the window category `call`): who calls, decline and answer, and for the
+answered call the time, mute, loudspeaker and hang up. No code is asked; nothing else of the
+app is there, and the app's window stays away until the phone is unlocked. Behind the app lock
+and for a private chat it says "Incoming call" and no more. The notification is left for a
+phone that does not show the window.
 
 In the 5.1 emulator, with a ringing call nobody makes (`scripts/emulator-demo.sh call`, emulator
-builds only): locked and blank, the display comes on and stays on for the ring, the banner names
-the caller and returns, its Decline reaches the app and the lock screen opens; with the old line
-put back lipstick's refusal is in the journal. A window of lipstick's `call` category from an
-unprivileged process comes up over the lock screen and takes taps: the call page there is
-possible, and waits for the maintainer's word (answering without the device's code; ADR 0041).
-Tested: the lockstate scenario `callRingsOn`. Open: the phone, with its device lock and 5.2
-(checklist, "Ringing, routes and the screen in calls").
+builds only) and a device lock code (docs/emulator.md says how the emulator gets one): the
+window comes up over the device-locked lock screen from the sandboxed app, also when the call
+starts the app; decline leaves the lock screen; answer shows the running call there, which
+comes back after the display was off and after being swiped aside; the code entered during the
+call brings the app's call page; a private chat's call names nobody; no notification beside the
+window. Tested: the lockstate scenarios `callOverTheLockScreen`, `callOverTheLockScreenPrivate`
+and `callRingsOn` (the notification's return where there is no window). Open: the phone and 5.2
+(checklist, "Ringing, routes and the screen in calls"); a real answered call above the lock
+(sound, the ear, the earpiece) has only been seen made up; the app lock with the window has
+only been in the lockstate test, not in the emulator.
