@@ -125,4 +125,6 @@ does itself, and other parts of the system listen to it).
 - Which window shows a ringing call is asked by the app's QML (`callWindow.ring()` or
   `useAppWindow()`), where the setting is read and the lockstate test can see it.
 - Verified in the 5.1 emulator with a made-up ringing call (`scripts/emulator-demo.sh call`)
-  and a device lock code (docs/emulator.md); the phone and 5.2 are on the checklist.
+  and a device lock code (docs/emulator.md). On a phone (Sailfish OS 5.2, with its code) the
+  maintainer tried it on 2026-12-05 and found it working; which of the checklist's single
+  steps were tried is not recorded, so they stay there.

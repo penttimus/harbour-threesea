@@ -1902,7 +1902,8 @@ comes back after the display was off and after being swiped aside; the code ente
 call brings the app's call page; a private chat's call names nobody; no notification beside the
 window. Tested: the lockstate scenarios `callOverTheLockScreen`, `callOverTheLockScreenPrivate`,
 `callNotOverTheLockScreen`, `callerNotShownOverTheLockScreen`, `callerNotShownInTheNotification`
-and `callRingsOn` (the notification's return where there is no window). Open: the phone and 5.2
-(checklist, "Ringing, routes and the screen in calls"); a real answered call above the lock
+and `callRingsOn` (the notification's return where there is no window). On a phone (Sailfish OS 5.2,
+with its code) the maintainer tried it on 2026-12-05 and found it working. Open: the single steps
+of the checklist ("Ringing, routes and the screen in calls"); a real answered call above the lock
 (sound, the ear, the earpiece) has only been seen made up; the app lock with the window has
 only been in the lockstate test, not in the emulator.

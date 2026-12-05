@@ -596,7 +596,8 @@ Two phones needed for the 1:1 parts; a group with at least one other member for 
 Full, unless it says otherwise. With a second phone calling.
 
 1. Incoming call on a locked phone (with its code or fingerprint) lying on the table, once with
-   the screen off and once with it on (issue 49, ADR 0041).
+   the screen off and once with it on (issue 49, ADR 0041). Tried on a phone on 2026-12-05
+   (Sailfish OS 5.2, with its code) and found working; the single steps below were not noted.
    - Expect: the display comes on within a second or two; over the lock screen, on black, the
      caller's picture and name, "Incoming call", decline and answer. No code entry, no banner.
      It stays for as long as it rings.
