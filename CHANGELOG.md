@@ -5,6 +5,157 @@ All notable changes. Versions follow `MAJOR.MINOR.PATCH`; each release is built 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-05
+
+Calls that work with Bluetooth headsets and can be answered on a locked phone, voice messages
+that Threema for iOS shows as voice messages, stickers, and pictures for a watch.
+
+Added:
+
+- Settings → Notifications → "Pictures for a watch": the notification of a received picture also
+  carries the picture, so that a connected watch (through Amazfish) can show it. Lipstick doesn't
+  draw it, so the phone looks the same. Off by default and only with "Show message content"; never
+  for private chats. The picture is the message's thumbnail, kept unencrypted in the phone's memory
+  only while its notification is shown, under a name that says nothing. The idea is
+  [jmpx448](https://github.com/jmpx448)'s
+  ([#39](https://github.com/penttimus/harbour-threesea/issues/39)), by
+  [penttimus](https://github.com/penttimus).
+- A close button at the top right of the picture viewer and the video player, shown with their
+  other controls, by [penttimus](https://github.com/penttimus).
+- "Send as sticker" for a picked PNG or WebP picture with transparent pixels: it goes out as a
+  sticker, as Threema for Android sends one from the keyboard, so the other side shows it
+  without a bubble. Like a photo it is made anew without what its file says about itself, but
+  always as a PNG with its transparency, and its thumbnail too; a forwarded sticker stays one.
+  Animated pictures aren't offered, by [penttimus](https://github.com/penttimus), suggested by
+  [jmpx448](https://github.com/jmpx448) ([#38](https://github.com/penttimus/harbour-threesea/issues/38)).
+- Favourite stickers, in a tab of their own in the emoji panel beside the favourite GIFs and
+  kept the same way, encrypted on the phone: add a picture with a transparent background from
+  the device, or long press a sticker in a chat → "Add to favourite stickers"; a tap sends it as a
+  sticker, a long press removes it. Threema for Android has no such list; this is Threesea's own,
+  by [penttimus](https://github.com/penttimus), suggested by
+  [jmpx448](https://github.com/jmpx448) ([#38](https://github.com/penttimus/harbour-threesea/issues/38)).
+
+Changed:
+
+- Voice messages that can't be AAC go as MP3 instead of Opus, so that Threema for iOS shows them as
+  voice messages too: always from Lite, and from Full where the phone has no Android AAC encoder
+  or it fails. MP3 at 48 kbit/s mono (about 360 kB a minute), made in the app by the bundled LAME
+  encoder (LGPL; MP3's patents have expired), from the recording in memory. Received and older
+  Opus messages still play. Whether your own sent MP3 messages play back depends on the phone's
+  player, as for AAC, by [penttimus](https://github.com/penttimus).
+- Search: with two characters typed, the names of chats and contacts are searched as you type,
+  and Enter searches the messages too ("Press Enter to search messages"); from three characters
+  on, messages are searched as you type, as before. Two characters used to go through the whole
+  history at every pause, by [penttimus](https://github.com/penttimus).
+- Bundled libraries are up to date: the Rust crates within their pinned lines, among them url
+  2.5.9 for the advisory RUSTSEC-2026-0592; zip 9.9.0, which checks an archive's directory more
+  strictly when reading a backup; and opus-pure 0.2.5, whose 0.2.4 fixed voice messages in Opus
+  that came out corrupt for very low-pitched sound (around 47 Hz), by
+  [penttimus](https://github.com/penttimus).
+
+Fixed:
+
+- Calls: the volume keys show the system's own volume bar during a call, and the app no longer
+  keeps them from the system, which also held back its screenshot shortcut. Reported by
+  [jmpx448](https://github.com/jmpx448)
+  ([#49](https://github.com/penttimus/harbour-threesea/issues/49)), by
+  [penttimus](https://github.com/penttimus).
+- A call ringing on a locked phone left the display dark and showed nothing to answer with
+  (Full): the phone refused the call's notification, so there never was one. Now the display
+  comes on and the call shows above the lock screen, as a phone call does: who calls, decline
+  and answer, without the phone's code. The answered call stays there with mute, loudspeaker
+  and hang up; the app itself opens only once the phone is unlocked. Behind the app lock and for
+  a private chat it says "Incoming call" and names nobody. Two switches under Settings → Calls →
+  Lock screen, both on: "Answer calls on the lock screen" (off: the phone has to be unlocked
+  first, as before) and "Show who is calling" (off: neither the call above the lock screen nor
+  its notification names the caller). Reported by
+  [jmpx448](https://github.com/jmpx448)
+  ([#49](https://github.com/penttimus/harbour-threesea/issues/49)), by
+  [penttimus](https://github.com/penttimus).
+- A data backup holding a chat too large to be read back was written, reported as done, and
+  older backups made room for it. Such a backup is now refused ("This backup exceeds the restore
+  limits. Earlier backups have been kept."), and the backup page names the chat, by
+  [penttimus](https://github.com/penttimus).
+- Keeping only the last backups counted every file in the folder that was named like a backup,
+  so another ID's backups there, or copied ones, could be removed. Only backups this installation
+  wrote into that folder are counted and removed now; all others are left alone, by
+  [penttimus](https://github.com/penttimus).
+- Data backups and chat exports never write over a file that is already there: what is being
+  written has a random name and is the owner's alone, and what an interrupted export left is
+  removed at the next start, by [penttimus](https://github.com/penttimus).
+- Choosing a location to send kept asking for the position after the app had been left. It
+  stops then, and the map and the places wait until the app is in front again, by
+  [penttimus](https://github.com/penttimus).
+- Sending a voice message showed nothing until its bubble was there, which for a long one on a
+  phone could take seconds. Now "Sending voice message" with a busy indicator stands above the
+  input from the tap until the bubble appears (with the count when several are on their way);
+  typing and recording stay free meanwhile. A voice message whose answer came only after its
+  chat had been closed no longer runs into the closed page, and its error is still shown, by
+  [penttimus](https://github.com/penttimus).
+- Voice messages reached iPhones as files, as Threema for iOS only shows AAC in MP4 as a voice
+  message and Qt's recorder offers no AAC on Sailfish phones, so they went as Opus. The Full
+  flavour now makes them AAC in MP4 like Threema for Android (mono, 32 kbit/s), through the
+  phone's own Android encoder (gst-droid's `droidaenc`). Nothing is bundled for it and the
+  recording stays in memory. The sent audio can end with up to 170 ms of silence, which the
+  encoder needs to give out the recording's end. Where that fails or the phone has no such
+  encoder, and in Lite, the message goes as MP3 (see "Changed"), by
+  [penttimus](https://github.com/penttimus).
+- During a call in a headset, wired or Bluetooth, the call's page no longer goes black and deaf
+  to touch when something covers the sensor at the top of the phone: that is for a phone held to
+  the ear, and it took the hang-up button away from a hand that held the phone. And a call the
+  other side ends is no longer filed as failed when its connection goes a moment before its
+  hang-up arrives. Reported by [jmpx448](https://github.com/jmpx448)
+  ([#49](https://github.com/penttimus/harbour-threesea/issues/49)), by
+  [penttimus](https://github.com/penttimus).
+- Calls are heard in a Bluetooth headset, with its microphone (Full): they stayed on the phone
+  while Bluetooth headphones were connected. The volume for calls in a headset is one of its own,
+  which nobody sets on purpose; where it stood at zero the call was silent. A call in the headset
+  now sets a volume of zero to a low, audible one; turned down again with the keys, it stays
+  down. Everywhere else zero stays zero. Reported and tried out by
+  [jmpx448](https://github.com/jmpx448)
+  ([#26](https://github.com/penttimus/harbour-threesea/issues/26)), by
+  [penttimus](https://github.com/penttimus).
+- What is handed to other apps as a file, the copies for Share and the pictures for a watch, is
+  written to `/dev/shm` instead of the temporary folder. On Sailfish OS 5.2 the app's sandbox has
+  a temporary folder of its own, where nothing outside finds a file: the watch got no picture.
+  `/dev/shm` is kept in memory just the same and is the same for every app. Found and measured by
+  [jmpx448](https://github.com/jmpx448)
+  ([#39](https://github.com/penttimus/harbour-threesea/issues/39)), by
+  [penttimus](https://github.com/penttimus).
+- A GIF added to the favourites from a message only showed in the emoji panel after it had been
+  closed and opened again; it is there at once now, by [penttimus](https://github.com/penttimus).
+
+Faster:
+
+- Less work in the background: a group call that shows in an open chat is asked for once every
+  ten seconds, not twice; a wake no longer goes through every file message to find downloads to
+  try again; and without any network the app stops trying to connect, looks once an hour, and
+  is back when the network is, by [penttimus](https://github.com/penttimus).
+- Data backups and chat exports of long chats are written page by page instead of holding the
+  whole chat in memory, and pictures and videos, which are compressed already, go into the
+  archive as they are, by [penttimus](https://github.com/penttimus).
+- A new profile or group picture is prepared beside the interface, which no longer stands still
+  for it: the centre square is taken, also of a panorama, and pictures of more than 30
+  megapixels are refused, by [penttimus](https://github.com/penttimus).
+
+Known:
+
+- The first call after a Bluetooth headset has connected was twice heard from the phone's
+  earpiece although the call was sent to the headset; the next call was fine. It could not be
+  brought about again in four tries, so nothing has been changed for it yet
+  ([#53](https://github.com/penttimus/harbour-threesea/issues/53)).
+- Hanging up once did not end the call on the other side, which went on until it was ended
+  there. The cause was not found and it has not been seen since; the log now says whether a
+  hang-up was asked for ([#49](https://github.com/penttimus/harbour-threesea/issues/49)).
+- Voice messages as MP3 (Lite, and Full without the phone's encoder) have not been sent from a
+  phone yet.
+- Calls: the screenshot shortcut during a call and the system's volume bar with a headset have
+  not been confirmed on a phone; the bar on the earpiece has.
+- `cargo audit` passes over RUSTSEC-2026-0620 in `curve25519-dalek` 4.1.3: its faulty AVX-512
+  code is only built by a nightly compiler for x86_64, which no released package is. It goes
+  with the libthreema that moves to the fixed version
+  ([ADR 0040](docs/decisions/0040-the-curve25519-avx512-advisory-is-passed-over.md)).
+
 ## [0.4.0] - 2026-11-19
 
 A new icon and a cover that lists who is waiting, notifications for reactions, and what Threema

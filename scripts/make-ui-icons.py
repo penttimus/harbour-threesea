@@ -142,6 +142,33 @@ def gif(c):
     c.stroke()
 
 
+def sticker(c):
+    # A sticker with its corner peeled off, a smile on it.
+    dim(c)
+    c.move_to(50, 66)
+    c.line_to(20, 66)
+    c.arc(20, 60, 6, 0.5 * PI, PI)
+    c.line_to(14, 20)
+    c.arc(20, 20, 6, PI, 1.5 * PI)
+    c.line_to(60, 14)
+    c.arc(60, 20, 6, 1.5 * PI, 2 * PI)
+    c.line_to(66, 50)
+    c.close_path()
+    c.stroke()
+    full(c)
+    # The peeled corner.
+    c.move_to(66, 50)
+    c.line_to(54, 50)
+    c.arc_negative(54, 54, 4, 1.5 * PI, PI)
+    c.line_to(50, 66)
+    c.stroke()
+    for x in (32, 48):
+        c.arc(x, 32, 3, 0, 2 * PI)
+        c.fill()
+    c.arc(40, 38, 12, 0.2 * PI, 0.7 * PI)
+    c.stroke()
+
+
 def notifications(c):
     # The theme's icon-m-notifications (a chat bubble with a sparkle) is drawn entirely at the
     # reduced opacity and looks washed out beside the other settings icons; ours gives the
@@ -269,6 +296,7 @@ ICONS = {
     "emoji-symbols": symbols,
     "emoji-flags": flags,
     "emoji-gif": gif,
+    "emoji-sticker": sticker,
     "notifications": notifications,
     "qr-code": qr_code,
     "delivery-pending": pending,

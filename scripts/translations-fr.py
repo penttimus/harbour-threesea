@@ -361,6 +361,10 @@ FR = {
     "threesea-la-deleting-message":
         ("Deleting",
          "Suppression"),
+    "threesea-la-sending-voice":
+        ("Sending %n voice message(s)",
+         ("Envoi du message vocal",
+          "Envoi de %n messages vocaux")),
     "threesea-la-editing-message":
         ("Editing message",
          "Modification du message"),
@@ -1666,6 +1670,21 @@ FR = {
     "threesea-la-threema-calls-description":
         ("Contacts can call you, and you can call them from the chat's pull-down menu.",
          "Vos contacts peuvent vous appeler, et vous pouvez les appeler depuis le menu déroulant de la discussion."),
+    "threesea-se-calls-lock-screen":
+        ("Lock screen",
+         "Écran de verrouillage"),
+    "threesea-la-calls-over-lock":
+        ("Answer calls on the lock screen",
+         "Répondre aux appels sur l’écran de verrouillage"),
+    "threesea-la-calls-over-lock-description":
+        ("A call that rings while the phone is locked shows above the lock screen and can be answered or declined without unlocking. Otherwise the phone has to be unlocked first.",
+         "Un appel qui sonne quand le téléphone est verrouillé s’affiche par-dessus l’écran de verrouillage et peut être accepté ou refusé sans déverrouiller. Sinon, il faut d’abord déverrouiller le téléphone."),
+    "threesea-la-caller-over-lock":
+        ("Show who is calling",
+         "Afficher qui appelle"),
+    "threesea-la-caller-over-lock-description":
+        ("The caller's name and picture show on the lock screen, except with the app lock on and for private chats. Otherwise it only says that a call is coming in.",
+         "Le nom et la photo de l’appelant s’affichent sur l’écran de verrouillage, sauf si le verrouillage de l’application est actif et pour les discussions privées. Sinon, il est seulement indiqué qu’un appel arrive."),
     "threesea-la-relay-calls":
         ("Always relay calls",
          "Toujours relayer les appels"),
@@ -1851,6 +1870,9 @@ FR = {
     "threesea-la-credit-opus":
         ("opus-pure by Stephen Berry, from Rust ports of libopus by the Xiph.Org Foundation and others (BSD-3-Clause): voice messages.",
          "opus-pure de Stephen Berry, d’après des portages Rust de libopus par la Xiph.Org Foundation et d’autres (BSD-3-Clause) : messages vocaux."),
+    "threesea-la-credit-lame":
+        ("LAME by Mark Taylor, Robert Hegemann and others (lame.sourceforge.io; LGPL), through mp3lame-encoder by Douman (LGPL-3.0): voice messages sent as MP3.",
+         "LAME de Mark Taylor, Robert Hegemann et d’autres (lame.sourceforge.io ; LGPL), via mp3lame-encoder de Douman (LGPL-3.0) : messages vocaux envoyés en MP3."),
     "threesea-la-credit-webrtc":
         ("webrtc-audio-processing, from Google's WebRTC (BSD-3-Clause): echo cancellation in calls.",
          "webrtc-audio-processing, issu du WebRTC de Google (BSD-3-Clause) : annulation d’écho dans les appels."),
@@ -2338,6 +2360,30 @@ FR = {
     "threesea-la-edit-photo-failed":
         ("The photo could not be edited.",
          "La photo n’a pas pu être modifiée."),
+    "threesea-la-send-as-sticker":
+        ("Send as sticker",
+         "Envoyer comme autocollant"),
+    "threesea-la-send-as-sticker-hint":
+        ("Keeps its transparency and arrives as a sticker",
+         "Garde sa transparence et arrive comme autocollant"),
+    "threesea-he-add-sticker":
+        ("Add sticker",
+         "Ajouter un autocollant"),
+    "threesea-la-error-not-sticker":
+        ("Only a still picture with a transparent background can be a sticker.",
+         "Seule une image fixe à fond transparent peut être un autocollant."),
+    "threesea-la-no-sticker-favourites":
+        ("No favourite stickers",
+         "Aucun autocollant favori"),
+    "threesea-la-no-sticker-favourites-hint":
+        ("Long press a sticker in a chat to add it, or add a transparent picture from this device.",
+         "Appui long sur un autocollant dans une discussion pour l’ajouter, ou ajoutez une image transparente depuis cet appareil."),
+    "threesea-la-sticker-favourite-added":
+        ("Added to favourite stickers",
+         "Ajouté aux autocollants favoris"),
+    "threesea-me-add-sticker-favourite":
+        ("Add to favourite stickers",
+         "Ajouter aux autocollants favoris"),
     "threesea-la-license-notification":
         ("Threesea is offline",
          "Threesea est hors ligne"),
@@ -2573,6 +2619,9 @@ FR = {
     "threesea-la-error-backup-no-identity":
         ("This backup holds no Threema ID. Restore the ID from Threema Safe or an ID backup, then import this backup in Settings, Backup, Data backup.",
          "Cette sauvegarde ne contient pas d’ID Threema. Restaurez l’ID depuis Threema Safe ou une sauvegarde d’ID, puis importez cette sauvegarde dans Paramètres, Sauvegarde, Sauvegarde des données."),
+    "threesea-la-backup-restore-limit":
+        ("This backup exceeds the restore limits. Earlier backups have been kept.",
+         "Cette sauvegarde dépasse les limites de restauration. Les sauvegardes précédentes ont été conservées."),
     "threesea-la-error-backup-write":
         ("The backup could not be written. Check the backup folder.",
          "La sauvegarde n’a pas pu être écrite. Vérifiez le dossier de sauvegarde."),
@@ -3403,6 +3452,9 @@ FR = {
     "threesea-me-remove-star":
         ("Remove star",
          "Retirer l’étoile"),
+    "threesea-la-search-submit-short":
+        ("Press Enter to search messages",
+         "Appuyez sur Entrée pour rechercher des messages"),
     "threesea-la-search-nothing-at-all":
         ("No chats, contacts or messages found",
          "Aucune discussion, aucun contact ni aucun message trouvé"),
@@ -3488,6 +3540,12 @@ FR = {
     "threesea-la-notification-preview-who-description":
         ("Otherwise notifications show who wrote, but not what, e.g. on the lock screen.",
          "Sinon, les notifications indiquent qui a écrit, mais pas quoi, par exemple sur l’écran de verrouillage."),
+    "threesea-la-notification-pictures":
+        ("Pictures for a watch",
+         "Images pour la montre"),
+    "threesea-la-notification-pictures-description":
+        ("So that a connected watch can show a received picture, it stays unencrypted in the phone's memory while its notification is shown. Never for private chats.",
+         "Pour qu’une montre connectée puisse afficher une image reçue, celle-ci reste non chiffrée dans la mémoire du téléphone tant que sa notification est affichée. Jamais pour les discussions privées."),
     "threesea-se-notifications-calls":
         ("Calls",
          "Appels"),

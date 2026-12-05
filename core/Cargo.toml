@@ -20,16 +20,22 @@ demo = []
 store = []
 
 [dependencies]
-# Voice-message fallback where the platform has no AAC: pure-Rust Opus/Ogg (BSD-3-Clause, no
-# dependencies, no C), royalty-free codec. See docs/protocol-notes.md "Voice messages".
-opus-pure = "=0.2.3"
+# Voice messages: pure-Rust Opus/Ogg (BSD-3-Clause, no dependencies, no C), royalty-free. Since
+# ADR 0039 only for reading (received Opus, our older messages); see docs/protocol-notes.md.
+opus-pure = "=0.2.5"
+# Voice messages where the platform has no AAC encoder: MP3 (ADR 0039; patent-free since 2017,
+# shown as a voice message by Threema iOS). LAME 4.0's encoder (libmp3lame, LGPL-2.0-or-later;
+# the crates LGPL-3.0), built from the crate's bundled C with `cc`, statically, with our CFLAGS.
+# Encoder only: the crate has no decoder (no mpglib/hip), so no C parses audio others send us.
+# Its one dependency, mp3lame-sys 0.2.0 (the bindings and LAME's source), is pinned by Cargo.lock.
+mp3lame-encoder = { version = "=0.3.0", default-features = false }
 # Contact verification QR codes (Threema's 3mid: format): generate and decode, pure Rust,
 # MIT/Apache, without their optional image dependencies.
 # Address book matching: HMAC-SHA256 of normalised e-mails / phone numbers (as Android); the
 # same RustCrypto version libthreema already uses.
 hmac = "=0.12.1"
 # Threema links (threema://, threema.id): URL and query parsing; already in the tree via reqwest.
-url = "=2.5.8"
+url = "=2.5.9"
 qrcode = { version = "=0.14.1", default-features = false }
 rqrr = { version = "=0.11.0", default-features = false }
 libthreema = { path = "../third_party/libthreema/lib" }
@@ -80,7 +86,7 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"] 
 # Android full data backups: Zip4j writes AES-256 (WinZip AE) ZIP entries with DEFLATE
 # (FileHandlingZipOutputStream.kt); read-only here, minimal features (no zopfli/zstd/…),
 # the same flate2 as above. MIT, MSRV 1.88, pinned.
-zip = { version = "=9.7.0", default-features = false, features = ["aes-crypto", "deflate-flate2"] }
+zip = { version = "=9.9.0", default-features = false, features = ["aes-crypto", "deflate-flate2"] }
 
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

@@ -14,8 +14,9 @@ class SoftSound;
 class ThreeseBackend;
 
 // Plays voice messages (one at a time) from memory: the decrypted audio never touches the disk.
-// The platform player handles AAC and Opus; without one (e.g. the SDK emulator) Opus messages
-// are decoded by the core and played as PCM.
+// The platform player handles AAC, MP3 and Opus (as far as the phone's GStreamer decodes them);
+// without one (e.g. the SDK emulator) Opus messages are decoded by the core and played as PCM,
+// and AAC and MP3 can't be played (we ship no decoder for them; ADR 0039).
 //
 // Routes: the loudspeaker through Qt, the earpiece (phone at the ear) through a GStreamer
 // pipeline while the app holds the audio policy's call class, like the calls (ADR 0034) —

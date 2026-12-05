@@ -46,9 +46,9 @@ Other checks:
 4. **Fuzzing** the message decoders (§9 Phase 5) is still to do.
 5. `cargo audit` should run in CI; there is no CI yet.
 6. **Share** (ADR 0031, user decision 2026-11-06) gives another app a decrypted copy, on the
-   user's word for those files. The core writes it into a memory-backed folder only (tmpfs: the
-   system's temporary folder or `/dev/shm`, checked in `/proc/self/mountinfo`; with neither it
-   refuses), in a folder with the deadline and a random part in its name, owner only; a private
+   user's word for those files. The core writes it into a memory-backed folder only (tmpfs:
+   `/dev/shm`, or without it the system's temporary folder, checked in `/proc/self/mountinfo`;
+   with neither it refuses), in a folder with the deadline and a random part in its name, owner only; a private
    chat's files as `file.<ext>`; all copies together within one maximum-size file
    (`shareTooLarge`). So it never reaches the flash and a restart ends it at the latest. It goes
    10 minutes later by the wall clock (checked every 30 s while the device is awake, on every
@@ -57,8 +57,20 @@ Other checks:
    ends and when the app starts again, before the store opens. After a crash or kill it stays
    until the app starts again or the device restarts. Not at the lock, which with the PIN asked at once comes before the other app reads.
    A share asked for before a lock, a private mark or the deletion is refused, its copies taken
-   back. Until the deadline, every app of the same user can read it: Sailjail gives no app a
-   private `/tmp`, while Downloads at least needs its permission. That is the exception the user
+   back. Until the deadline, every app of the same user can read it: `/dev/shm` is the same
+   inside Sailjail and outside, while Downloads at least needs its permission. That is the exception the user
    accepted in §7.1: what is shared goes unencrypted to the other app anyway. What the chosen app
    and the system's share dialog do with their copy is out of our hands, as with anything shared.
    Severity: informational.
+7. **Pictures for a watch** (ADR 0037, user decision 2026-11-29, issue #39), off by default: with
+   it and the notification previews on, the chat notification of a received image carries the
+   message's thumbnail as a file in the folder Share uses (tmpfs only, checked as there), owner
+   only, under a random name that names neither chat nor sender, one per chat, for its
+   `image-path` hint, which a watch's companion app reads. The core decides and writes it; never
+   for a private chat (hidden or not) or while the app lock is on. It goes when the notification
+   closes or shows another message, the chat is read, deleted or marked private (here or on a
+   linked device), its message is deleted, at the app lock, when the setting, the previews or the
+   notifications go off, at "Delete ID and data", at the process's end and at the next start
+   (leftovers of a crash or kill: until then, or until the device restarts). While it is there,
+   every app of the same user can read it. What the watch's app and the watch do with it is out of
+   our hands. Severity: informational.

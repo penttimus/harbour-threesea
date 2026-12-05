@@ -21,11 +21,17 @@ QtObject {
             state = "removing"
         }
         property bool unlockedAtStart: false
+        property bool networkOffline: false
+        function reportNetwork() {}
         property bool keepRunning: false
         property bool addressBookSync: false
         property double addressBookSyncedAt: 0
         property bool notificationsEnabled: true
+        property bool callsOverLock: true
+        property bool callerOverLock: true
+        signal notificationSettingsChanged()
         property bool notificationPreview: true
+        property bool notificationPictures: false
         property bool reactionsChats: true
         property bool reactionsGroups: true
         property bool passphraseKeyboard: true
@@ -75,6 +81,7 @@ QtObject {
         }
         property bool sendingInTurn: false
         function setSendingInTurn(sending) { sendingInTurn = sending }
+        function checkSticker(path, callback) { callback(false) }
         function sharedFileKind(path) { return path.indexOf("/own/") === 0 ? "own" : "picture" }
         function hold(cmd) { held[cmd] = true }
         function release(cmd) { held[cmd] = false }
@@ -88,6 +95,9 @@ QtObject {
         }
         function refreshUnread() { }
         function chatTone() { return "" }
+        // The `image-path` hint each notification was given last (ADR 0037), by its chat.
+        property var pictureHints: ({})
+        function setNotificationPicture(n, path) { pictureHints[n.identity] = path }
         // What the camera pages were told to remove.
         property var removedCaptures: []
         function captureFile(extension) { return "/cache/capture/test." + extension }
@@ -117,7 +127,12 @@ QtObject {
         signal replyRequested(string identity, string text)
         signal replyLost()
         signal blankReply()
-        function actionToken() { return "" }
+        // Which tokens were asked for, as "<identity> new" or "<identity> same".
+        property var tokensAsked: []
+        function actionToken(identity, renew) {
+            tokensAsked.push(identity + (renew ? " new" : " same"))
+            return ""
+        }
         property int retained: 0
         function retainTokens(identities) { retained = retained + 1 }
         // Those whose grace started.
@@ -138,9 +153,21 @@ QtObject {
         property bool changed: false
         function packageChanged() { return changed }
     }
+    // The call's own window above the phone's lock screen.
+    property QtObject callWindow: QtObject {
+        property bool shown
+        property string name
+        property string picture
+        // What a ringing call asked of it: "ring" (the window, if the phone is locked) or "app".
+        property var asked: []
+        function ring() { asked.push("ring") }
+        function useAppWindow() { asked.push("app") }
+    }
     property QtObject calls: QtObject {
         property string state: "idle"
         property string identity
+        property bool privateChat
+        signal incoming(string identity)
         property string result
         property bool outgoing
         property bool video

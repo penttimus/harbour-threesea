@@ -595,17 +595,53 @@ Two phones needed for the 1:1 parts; a group with at least one other member for 
 
 Full, unless it says otherwise. With a second phone calling.
 
-1. Incoming call on a locked phone, once with the screen off and once with it on.
-   - Expect: the display comes on; whether the call page comes over the lock screen, or only the
-     notification with the caller's name, Decline and Answer shows. Say which. Note if the phone
-     asks for the code on Answer.
-2. Answer from that notification; next time Decline; next time let it ring out; next time open the
-   app while it rings.
-   - Expect: Answer opens the running call, Decline ends it, and the notification goes in all four
-     cases. No notification while the call page is in view.
+1. Incoming call on a locked phone (with its code or fingerprint) lying on the table, once with
+   the screen off and once with it on (issue 49, ADR 0041). Tried on a phone on 2026-12-05
+   (Sailfish OS 5.2, with its code) and found working; the single steps below were not noted.
+   - Expect: the display comes on within a second or two; over the lock screen, on black, the
+     caller's picture and name, "Incoming call", decline and answer. No code entry, no banner.
+     It stays for as long as it rings.
+   - Decline. Expect: the lock screen, then dark again.
+   - Answer. Expect: the call runs, still over the lock screen: the time, mute, loudspeaker,
+     hang up. No code was asked. The display goes dark after about ten seconds; the power key
+     brings the call back. Held to the ear the window is black and takes no touch.
+   - Swipe the call aside from the left or right edge. Expect: the lock screen's code entry;
+     the call goes on. Display off and on: the call is in front again.
+   - Unlock during the call. Expect: the app's own call page, the call goes on; after hanging
+     up, the app as it was left (behind its PIN if the app lock is on).
+   - Hang up while locked. Expect: the lock screen; unlocking shows the app without a call.
+   - A video call. Expect: the same window, sound only; the pictures after unlocking.
+   - In the journal (`journalctl -b | grep -i -E "threesea: |notification (begin|end)|Persistent"`):
+     `mce … notification begin from … harbour-threese` at once and every 20 s, at the end
+     `notification end from … harbour-threese`; with the log level above "problems only" also
+     `threesea: call rings on a locked phone, its window is shown`. Trouble:
+     `threesea: the call's window did not come up over the lock screen` (the phone's
+     compositor did not show it: then the code entry and a banner with Decline and Answer that
+     returns every few seconds are what is left; say so, with the Sailfish version), and
+     `Persistent notification from Threesea dropped …`, 0.4.0's fault.
+   - Face down on the table, or in a pocket.
+     Expect: it rings, the display stays dark; turned over and woken, the call is there.
+   - The phone unlocked, the app in the background or closed.
+     Expect: the app's call page comes up as before, no second window.
+2. Let it ring out on the locked phone; next time unlock while it rings.
+   - Expect: the window goes with the ringing, a missed call's notification is left; unlocked
+     while ringing, the app's call page rings on. No call notification in any of this (it is
+     for a phone that does not show the window).
 3. The same with the app lock on, and from a private chat's contact.
-   - Expect: the notification says only "Incoming call", without a name.
-   - Lock while it rings: a notification with the name goes to the one without.
+   - Expect: the window says only "Incoming call", with the plain head instead of a picture.
+     Answered, it shows the time alone. Nothing of the app is reachable from it; after the
+     phone's unlock the app asks for its PIN, with the call's page over it.
+   - The app lock's grace time ending during the call: the name and picture go.
+   - Settings → Calls → Lock screen, "Show who is calling" off.
+     Expect: the window says only "Incoming call" for every caller.
+   - "Answer calls on the lock screen" off, "Show who is calling" on.
+     Expect: the display comes on and it rings; the lock screen's code entry, and a banner with
+     the name, Decline and Answer that returns every few seconds; Answer there asks for the
+     code. After unlocking, the app's call page.
+   - Both off.
+     Expect: the same, but the banner and the notification in the events view say only
+     "Incoming call", for every caller. Not answered: the missed call's notification names the
+     contact as any message's does (that one is the chat's).
 4. Close the app's process while it rings (`kill` over SSH).
    - Expect: the notification goes by itself after about a minute, and at the next start at once.
 5. A group member starts a call with the phone in your pocket.
@@ -637,8 +673,14 @@ Full, unless it says otherwise. With a second phone calling.
      keeps it shut; the log then says `call class`).
    - Music playing in another app when the call starts: it pauses and stays paused after the call.
    - The volume keys during the call, also at the ear with the screen off, and during a voice
-     message at the ear. Heard on a phone on 2026-11-10. Expect: the call gets louder and quieter with the media
-     volume, without a volume bar; at zero nothing is heard and a notice in the middle of the
+     message at the ear. Heard on a phone on 2026-11-10 with the keys taken by the app, and on 2026-12-05
+     (Sailfish OS 5.2, earpiece) with the keys left to the system while it says it moves the media volume
+     with them (docs/research/system-call-integration.md): its bar showed. The screenshot shortcut did
+     nothing on that phone, on its home screen neither, so it says nothing about ours. Still to hear: a
+     headset, and a voice message at the ear. Expect: the call gets louder and quieter with the media
+     volume, with the system's volume bar ("Volume"), and both keys together take a screenshot; the log says
+     `the system's volume keys … left to the system`. If it says `taken while the call is in front`, the
+     keys work as before, without the bar. At zero nothing is heard and a notice in the middle of the
      screen says to turn the volume up (again when the phone comes away from the ear); afterwards the media
      volume is where the keys left it (Settings → Sounds). With another app in front the keys do what they always do. If nothing
      changes: say whether the system's bar shows instead, and the log's line with `volume keys`.
@@ -662,6 +704,27 @@ Full, unless it says otherwise. With a second phone calling.
     - Seen 2026-11-15 (headphones with HFP, connected before the call): the call was on the phone,
       the card stayed on `a2dp_sink` and PulseAudio logged `can't set profiles/ports to source
       voicecall`. Expect the card to switch to `handsfree_head_unit` and the call to be in them.
+    - Since 2026-11-18 the call asks for the hands-free route itself (ADR 0034's update). With
+      Bluetooth headphones connected before the call, and connected during it: the call is in
+      them, `ActiveRoutes` says `bluetoothsco`, no loudspeaker button, and the other side hears
+      the headset's microphone (it did when tried by hand). After the call: music in the headphones
+      again, `ActiveRoutes` back to `bluetootha2dp`. Headphones without a microphone (no
+      hands-free profile): note where the call goes.
+    - Hanging up with a headset (2026-12-03, issue 49). In a call in the headphones, hold the
+      phone with a hand over the sensor at its top: the page stays as it is and the buttons work
+      (before, it went black and took no touch, as for a phone at the ear). Hang up: the other
+      side's call ends at once, and the journal (log on "Detailed") says `hang-up asked for, call
+      active` and `call ended result=finished`. Without a headset, at the ear: black and deaf to
+      touch as before. Then let the other side hang up, several times: `result=finished` every
+      time, never `failed`, also when `call pipeline error … sctpenc` comes first.
+    - A volume of zero there (2026-11-29, issue 26). During a call in the headphones turn the
+      volume all the way down with the keys, end the call, and call again: the new call is heard,
+      low but clearly, and the journal (log on "Detailed") says `the call's volume on the headset
+      was at zero, raised to step N of M`, after a line `the call is on the headset's hands-free
+      route, volume step …` (and `the system reports for the headset, volume step …` for every
+      report after it). Say whether that level is right. Then turn it down to
+      zero during this call: it stays silent, and the page says "Turn the volume up to hear the
+      call". The same on the earpiece (no headset): a call with the volume at zero stays silent.
 12. Bluetooth headset goes out of range or off during a call.
     - Note where the sound goes. Android has a setting that ends the call then; we only add one if
       the sound ends up somewhere you wouldn't want.
@@ -1454,3 +1517,125 @@ combination still has to be tried once.
    - Expect: not squeezed; the sides are cut instead.
 5. A group call with the camera.
    - Expect: upright (the group engine has no size limit for the camera yet: watch the load).
+
+# Added 2026-11-29 (pictures for a watch, ADR 0037, issue #39)
+
+Needs a watch paired through Amazfish. Settings → Notifications → "Pictures for a watch" on,
+"Show message content" on.
+
+1. Have someone send a photo while the app is in the background.
+   - Expect: the phone's notification looks as before; on the watch, opening it shows the
+     picture (Amazfish sends it then, some 15–20 s). `ls -l /dev/shm` shows one
+     `threesea-picture-<random>.jpg`, `-rw-------`, owned by the user.
+   - If the watch shows nothing: whether Amazfish, outside the sandbox, sees the file at all
+     (compare `ls` in a terminal with what the app wrote), and whether it wants `file://`.
+2. Then a text in the same chat; open the chat; dismiss a picture's notification; mark a chat
+   private with a picture's notification shown; let the app lock come on (app lock on).
+   - Expect: each time the file is gone at once; the watch shows no picture for the text.
+3. A photo in a private chat; a photo with "Show message content" off; the setting off.
+   - Expect: no file.
+4. Kill the app (`pkill -9 harbour-threesea`) with a picture's notification shown, start it again.
+   - Expect: the file is there until the start, then gone.
+
+# Added 2026-11-29 (sending stickers, issue #38)
+
+Built and tested only as far as the core goes: the bridge and the page are uncompiled and unseen.
+
+1. Pick a PNG with a transparent background from the image picker.
+   - Expect: "Send as sticker" under the picture after a moment; not for a photo, a PNG screenshot
+     (opaque), a JPEG, a GIF, an animated PNG or WebP, or two pictures at once.
+2. Send it as a sticker to Threema for Android.
+   - Expect: Android shows it without a bubble, the background see-through (its thumbnail is a
+     PNG), named `image.png`; here it shows like a photo.
+3. The same with a WebP sticker saved from a browser or another app.
+   - Expect: offered if it has transparency; it arrives as a PNG sticker.
+4. Turn the switch on, then pick another picture or edit the picture.
+   - Expect: the switch goes and comes back off for the new picture.
+5. Forward a sticker received from Android to another chat.
+   - Expect: it arrives as a sticker again, see-through on Android.
+6. The emoji panel's sticker tab (beside the GIF tab, our own icon).
+   - Expect: empty with its hint and "Add sticker"; a transparent PNG from the picker appears as a
+     tile, see-through, not cropped; an opaque photo is refused with a notice.
+7. Tap a favourite sticker.
+   - Expect: the panel closes and it goes at once, the same as with "Send as sticker" (rendering
+     sticker, PNG thumbnail); Android shows it without a bubble.
+8. Long press a received sticker → "Add to favourite stickers"; long press a tile → Remove.
+   - Expect: a notice, it appears first in the tab; the remorse, then it is gone. The GIF tab
+     is unchanged throughout, and its GIFs still play.
+
+# Added 2026-11-29 (MP3 voice messages)
+
+Where there is no AAC (always in **Lite**; in Full where `droidaenc` is missing or fails) voice
+messages now go as MP3 instead of Opus: MPEG-2 Layer III, 24 kHz mono, 48 kbit/s, made by LAME in
+the core (ADR 0039). Threema iOS should show them as voice messages, which it didn't for Opus.
+Install the **Lite** RPM for 1–7 (Full: step 8). Log level detailed; the lines carry no content.
+
+1. Start the app and look at the log.
+   - Expect: `voice recorder: MP3 fallback` (Full without Qt AAC: `… or the MP3 fallback`).
+2. Record about 10 s and send it to someone on **iOS**.
+   - Expect: a voice message with a play button and its length (10 s), not a file; it plays,
+     sounds like you (not sped up or slowed down, nothing cut at the start or the end), and the
+     scrubber's length is right too (Apple works it out from the file).
+3. The same to someone on **Android**.
+   - Expect: a voice message of the right length; it plays, also at the ear and at 1.5×/2×.
+4. The message's details here: `audio/mpeg`, name `voice-<date>-<time>.mp3`, about 6 kB per
+   second (60 s: about 360 kB).
+5. Play your own sent message here, from the loudspeaker and (Full) at the ear.
+   - Expect: it plays. **If it does not** ("can't be played", the bubble stays at 0:00): the
+     phone's GStreamer has no MP3 decoder for Qt's player. Then our own MP3 messages (and MP3
+     from others) can't be played here, which Opus always could (the core decoded it): report it,
+     the maintainer has to decide. `gst-inspect-1.0 mpg123audiodec`, `gst-inspect-1.0
+     avdec_mp3` and `gst-inspect-1.0 mpegaudioparse` say what is there.
+   - Received MP3 from someone else (any MP3 file sent from Android as a voice message) plays too.
+6. A long one: 5 minutes, then the maximum (15 minutes stops by itself and is held; send it).
+   - Expect: both arrive with the right length (about 5.4 MB for 15 minutes); "Sending voice
+     message" shows while it is encoded (on the computer 3.5 s for 15 minutes; a phone some times
+     that); the app stays responsive; iOS plays it to the end.
+7. Older messages: a voice message you sent as Opus before this version, and one received as
+   Opus, still play here.
+8. Full, a phone with `droidaenc`: still AAC (`voice message: AAC,` in the log), not MP3; with the
+   forced fallback of the next section's step 9: `sending MP3`, and it arrives as MP3.
+
+# Added 2026-11-29 (AAC voice messages through droidaenc)
+
+Full only (Lite sends MP3, next section). Qt's recorder offers no AAC on this phone, so the app now makes AAC
+itself with gst-droid's `droidaenc` (ADR 0038). Nothing of this could be tried before: the SDK
+has no Android codecs. Turn the log level to detailed for these steps; the log lines named here
+carry no content.
+
+1. Start the app and look at the log.
+   - Expect: `voice recorder: PCM, then AAC through GStreamer (droidaenc) or the MP3 fallback`.
+2. Record a voice message of about 10 s and send it to someone on **Android**.
+   - Expect: the log once says `voice recorder: AAC through GStreamer (droidaenc)` and no
+     `voice message: AAC encoding failed`. If it does fail, the line after the colon says why
+     (GStreamer's own text, or "the encoder stalled", "timed out", "no memory file"): please
+     report it. The message must still arrive (as MP3).
+   - On Android: shown as a voice message with the right length (10 s, not 0 or minutes), plays,
+     and sounds like you (not sped up, not cut off at the start or the end).
+3. The same to someone on **iOS**. Done on 2026-12-05: it shows as a voice message.
+   - Expect: a voice message with a play button and its length, not a file; it plays.
+4. Play your own sent message here, from the loudspeaker and at the ear.
+   - Expect: it plays. If it does not ("can't be played", silence, the bubble stays at 0:00),
+     say so: then the phone has no AAC decoder for Qt's player, and our own AAC messages (and
+     AAC from Android/iOS) can't be played here — the maintainer then has to decide whether AAC
+     is still worth it. `gst-inspect-1.0 droidadec` in the terminal says whether gst-droid's
+     decoder is there.
+5. In the message's details (as far as they show it): the type and size.
+   - Expect: `audio/aac`, about 4 kB per second (32 kbit/s), name `voice-<date>-<time>.aac`.
+6. A long one: 5 minutes, then the maximum (15 minutes stops by itself and is held; send it).
+   - Expect: both arrive as AAC, the length is right, the app stays responsive while it is
+     prepared (a few seconds at most), and the chat shows it as on its way meanwhile.
+7. Send a voice message and lock the phone at once; another one and close the app at once.
+   - Expect: both arrive (closing may send that one as MP3: the log says `the app ends`).
+8. Pause and resume during the recording, listen to a held recording, then send it.
+   - Expect: what you heard is what arrives, as AAC.
+9. The fallback, forced (optional; the SDK test covers the logic). gst-droid reads
+   `/etc/gst-droid/gstdroidcodec.conf`: as root, add `audio/mp4a-latm=0` under `[encoders]`
+   (keep a copy of the file first), restart the app, send a voice message, then put the file
+   back at once (the Camera's video sound uses the same encoder).
+   - Expect: `voice message: AAC encoding failed, sending MP3: …`, the message arrives as MP3
+     (`audio/mpeg` in the details), and the app does not hang or crash.
+10. No plaintext on the flash: while a long message is being prepared, `ls -la
+    ~/.cache/org.threesea/harbour-threesea/` and `ls /tmp /dev/shm`.
+    - Expect: no voice file anywhere (the memfd is in memory only; `ls -l /proc/$(pidof
+      harbour-threesea)/fd` shows it as `/memfd:threesea-voice (deleted)` while it runs).

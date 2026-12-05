@@ -1670,6 +1670,35 @@ call stream on `sink.fast`, and PulseAudio logged `dbusif.c: can't set profiles/
 voicecall` at the call's start. Not known whether 0.3.1 did the same (device checklist, "Ringing,
 routes and the screen in calls", step 11).
 
+## Calls in Bluetooth headsets (2026-11-18)
+
+The call on the phone with Bluetooth headphones connected is as old as the calls (0.3.1 does it
+too). The policy keeps a call of the class `call` on A2DP unless the telephony knows of it; the
+route manager's preference for `bluetoothsco` gets it to the hands-free profile, tried by hand on
+a phone. `CallRoute` now asks for it when a call finds the sound on A2DP and takes it back with
+the call (ADR 0034's update of 2026-11-18, `tests/callroute`). Full only. By hand the other side
+heard the headset's microphone. Open: the built-in version on a phone, and headphones without the
+hands-free profile (device checklist).
+
+For the try the emulator was the second device: a new ID there, the VM's sound through
+VirtualBox's PulseAudio driver with input on, the media volume raised over PulseAudio's
+`com.Meego.MainVolume2` (it starts at step 0, and the emulator has no volume keys), and the window
+through X11 (`VBoxManage startvm … --type gui -E QT_QPA_PLATFORM=xcb`): on Wayland the separate
+window flickered and the normal one took no mouse.
+
+Confirmed on a second phone on 2026-11-29 (issue 26; a Jolla Phone 2026, Sailfish OS 5.2, a
+Sennheiser Momentum 4): the built-in version puts the call into the headset. The silence in the
+first tries there was the volume: with card, route, profile and port all as they should be, the
+`phone` role's volume on the hands-free route stood at 0 %, and the volume keys on the call's page
+brought it to 100 % and the sound with it. A call that comes to the hands-free route with the
+volume at zero now sets it to a low, audible step (user decision 2026-11-29, the one
+exception to "zero is zero"; ADR 0034's update of that day). The first version waited three
+seconds for the route's step and never raised on the reporter's phone; the second (2026-12-01)
+goes by where the call is and whether the user has pressed a key, not by time. Confirmed on the
+reporter's phone on 2026-12-01: heard, low but clearly, at step 6 of 15, and silent once turned
+down with the keys. What stopped the first version were reports of other routes' steps on other
+scales arriving first (ADR 0034's update of that day).
+
 ## Reaction notifications as in Android 6.6.1 (2026-11-18)
 
 Android 6.6.1 (`6.6.1-1240`; nothing in libthreema or the protocol files changed, the reference
@@ -1779,3 +1808,123 @@ on the cover" and "Show messages on the cover" (both were under Privacy), the wa
 ("Ambient", the ambience's highlight background colour, or "Static", the text's colour as a pale
 haze) and their level ("Rising" as before, "Leveled" always low, "Always risen" always at the
 highest). Both choices are device-local (`coverColour`, `coverWaves` in the bridge's QSettings).
+
+## Voice messages as AAC through droidaenc (2026-11-29)
+
+An iPhone user got our voice messages as files: Threema iOS shows a voice message only for AAC
+in MP4 (and a few other types), never for `audio/ogg`. On the maintainer's phone Qt's recorder
+offers no AAC, so every message had been Opus, but GStreamer has gst-droid's `droidaenc`,
+`aacparse` and `mp4mux`. The Full flavour now keeps recording PCM in memory and, at sending,
+makes AAC-LC in MP4 (mono, 32 kbit/s, like Android) through those elements into a memfd
+(`bridge/voicetranscoder.cpp`, a worker thread counted among the files on their way), sent as
+`audio/aac`; any failure (no element, an error, no output for 10 s, too long, the app ending, an
+incomplete file) sends that message as Opus. Lite is unchanged. ADR 0038; what gst-droid's source
+says about the encoder is in docs/protocol-notes.md.
+
+Tested: the sanity check, the fallbacks and the stall, and the pipeline with `opusenc` in place of
+`droidaenc`, in `tests/voicetranscoder` (scripts/test-voicetranscoder.sh) — written, **not yet
+run** in the SDK; the code is uncompiled there (a syntax-only check against Qt 5.15 and
+GStreamer 1.26 headers passed). Open: everything on the phone
+(docs/voice-video-device-checklist.md, "AAC voice messages through droidaenc"), above all
+whether `droidaenc` runs inside Sailjail, whether iOS shows the message, and whether the phone
+plays our own AAC back.
+
+## Voice messages as MP3 where there is no AAC (2026-11-29)
+
+iPhones still got files from Lite (no AAC there at all) and from Full phones without
+`droidaenc`, as the fallback was Ogg Opus. The fallback is now MP3 (ADR 0039, the maintainer's
+decision): the core encodes the recorded PCM with LAME 4.0 (`mp3lame-encoder` 0.3.0 /
+`mp3lame-sys` 0.2.0, LGPL; built from the crate's C with `cc` and our CFLAGS, encoder only) as
+MPEG-2 Layer III, 24 kHz mono, 48 kbit/s CBR, no tags and no info frame, sent as `audio/mpeg`.
+Opus is only decoded now (received and older messages, the demo chats). On this computer a minute
+encodes in 0.24 s, the longest message (15 minutes) in 3.5 s, to 360 kB and 5.4 MB; ffprobe reads
+them as mp3, 24000 Hz, mono, 48 kb/s, 60.048 s and 900.048 s, and ffmpeg decodes them without an
+error.
+
+Tested: `core::voice` (the frames parsed by the test itself: sync, MPEG-2 Layer III, bitrate,
+rate, mono, lengths adding up to the file, the frame count against the input; empty input; the
+longest recording in the buffer reserved for it) and the request path (`sendFile` with `encode:
+"mp3"` ends up as `audio/mpeg` with the exact duration; other encodings refused); the bridge's
+request in `tests/voicetranscoder`. Built: the core for aarch64, armv7hl and i486 in the SDK, the
+Lite RPM for aarch64 (Jolla's validator passes) and the Full RPM for i486, both through
+`scripts/check-package.sh`; LAME compiled with our hardening flags (`__stack_chk_fail`,
+`__*_chk` in its objects) and without any decoder symbol. The binary grew by 256 KiB, the RPMs
+by about 140 kB. Open: everything on a device (docs/voice-video-device-
+checklist.md, "MP3 voice messages"), above all whether iOS shows and plays them with the right
+length, and whether the phone's player plays our own MP3 back: without an MP3 decoder in its
+GStreamer the sender can't, where Opus always could.
+
+## A hang-up that never reached the other side (2026-12-03, issue 49)
+
+Reported from the tries of issue 26: a call in a Bluetooth headset, hung up on the phone; the
+other side's call stayed open, and ours ended only when the other side ended it, as failed
+(`call pipeline error … sctpenc`, then `call media failed`). The log shows the core still had
+the call seven seconds after the hang-up: no hang-up was ever asked of it. Every way from the
+button to the core was read and none loses one (the same call's `callFailed` was taken), so the
+tap did not reach the button. What can take it away: the page for a phone at the ear, black and
+deaf to touch while the sensor is covered, was also on with a headset, where the phone is in a
+hand. It now goes by the earpiece (`CallRoute::earpiece`, with tests). That this was it is not
+proven: the reporter saw the page "as ended", which a black page may be. The log now says when
+a hang-up is asked for and in which state, and the core says so when one comes for a call that
+is not its current one.
+
+Also: a pipeline error in a running call is first taken for the other side's leaving, and the
+call counts as failed only if its hang-up has not come two seconds later. Nothing of this has
+been on a phone.
+
+## A call ringing on a locked phone showed nothing (2026-12-04 and 05, issue 49)
+
+The display stayed off, no notification, nothing to answer with. The call's notification never
+existed: its category said the user can't remove it, and lipstick takes that only from a
+privileged process (`Persistent notification from Threesea dropped because of insufficent
+permissions` in the journal). So no call ever had one, on any phone.
+
+First fix (the category without that line, the display held on through MCE while it rings, the
+notification returning): on the maintainer's phone the display woke to the code entry, and
+nothing could be answered before the code. The code entry was the lock screen's answer to our
+own window, raised for the call.
+
+Now (ADR 0041): on a locked phone the call has a window of its own above the lock screen, as
+Jolla's phone app has (the window category `call`): who calls, decline and answer, and for the
+answered call the time, mute, loudspeaker and hang up. No code is asked; nothing else of the
+app is there, and the app's window stays away until the phone is unlocked. Behind the app lock
+and for a private chat it says "Incoming call" and no more. The notification is left for a
+phone that does not show the window, and for who switches the window off: two settings under
+Settings → Calls → Lock screen, "Answer calls on the lock screen" and "Show who is calling",
+both on by default (the defaults await the maintainer's word). The second also governs the
+call's notification: off, nothing on the lock screen names who calls.
+
+In the 5.1 emulator, with a ringing call nobody makes (`scripts/emulator-demo.sh call`, emulator
+builds only) and a device lock code (docs/emulator.md says how the emulator gets one): the
+window comes up over the device-locked lock screen from the sandboxed app, also when the call
+starts the app; decline leaves the lock screen; answer shows the running call there, which
+comes back after the display was off and after being swiped aside; the code entered during the
+call brings the app's call page; a private chat's call names nobody; no notification beside the
+window. Tested: the lockstate scenarios `callOverTheLockScreen`, `callOverTheLockScreenPrivate`,
+`callNotOverTheLockScreen`, `callerNotShownOverTheLockScreen`, `callerNotShownInTheNotification`
+and `callRingsOn` (the notification's return where there is no window). On a phone (Sailfish OS 5.2,
+with its code) the maintainer tried it on 2026-12-05 and found it working. Open: the single steps
+of the checklist ("Ringing, routes and the screen in calls"); a real answered call above the lock
+(sound, the ear, the earpiece) has only been seen made up; the app lock with the window has
+only been in the lockstate test, not in the emulator.
+
+## 0.5.0 prepared (2026-12-05)
+
+Version 0.5.0 in the spec, the workspace and the project file, and its CHANGELOG section. The
+store's schema grew by migration 49 (favourite stickers), so the release's schema is kept as a
+fixture (`core/tests/fixtures/store-schema-0.5.0.sql`, in `RELEASED`). Nobody is new among the
+contributors.
+
+In it since 0.4.0: the fixes of the audit of 2026-11-20; voice messages as AAC through the
+phone's encoder (Full) or as MP3; "Send as sticker" and favourite stickers; pictures for a
+watch, and `/dev/shm` for what is handed to other apps; the close button of the picture viewer
+and the video player; calls on Bluetooth headsets with a minimum volume; the call page with a
+headset; the volume keys left to the system during a call; a call answered above the lock
+screen, with two settings; the dependency updates.
+
+Open, and named under "Known" in the CHANGELOG: the first call after a headset connects heard
+from the earpiece (issue 53, not reproduced); a hang-up that once did not reach the other side
+(issue 49, cause not found); MP3 voice messages not yet sent from a phone (the AAC ones show as voice
+messages on an iPhone, the maintainer on 2026-12-05); the screenshot shortcut and the volume bar with a headset in calls; RUSTSEC-2026-0620
+passed over until libthreema moves (ADR 0040). Parked, not in the release: the sound gate for
+issue 53 (branch `fix/first-call-after-a-headset-connects`, never run).

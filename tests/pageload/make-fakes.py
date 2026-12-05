@@ -31,6 +31,7 @@ OBJECTS = {
     "callRoute": ("callroute.h", "CallRoute"),
     "mediaRoute": ("mediaroute.h", "MediaRoute"),
     "callVolume": ("callvolume.h", "CallVolume"),
+    "callWindow": ("callwindow.h", "CallWindow"),
     "softSound": ("softsound.h", "SoftSound"),
 }
 # C++ items as plain QML items with the class's properties and signals: harbour.threesea's name ->

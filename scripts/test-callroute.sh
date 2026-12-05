@@ -8,6 +8,6 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 docker run --rm -i -e SFOS="$SFOS" -v "$ROOT:/src:ro" "$IMAGE" sh -euc '
     T=SailfishOS-$SFOS-i486
     B=$HOME/build; mkdir -p $B/tests $B/bridge
-    cp -r /src/tests/callroute $B/tests/; cp /src/bridge/callroute.* $B/bridge/
+    cp -r /src/tests/callroute $B/tests/; cp /src/bridge/callroute.* /src/bridge/headsetvolume.h /src/bridge/systemkeys.h $B/bridge/
     cd $B/tests/callroute && sb2 -t $T qmake >/dev/null && sb2 -t $T make -s >/dev/null 2>&1 || sb2 -t $T make
     sb2 -t $T ./callroute-test'

@@ -23,7 +23,9 @@ OUT = os.path.join(ROOT, "THIRD-PARTY-NOTICES.txt")
 TARGETS = ["aarch64-unknown-linux-gnu", "armv7-unknown-linux-gnueabihf", "i686-unknown-linux-gnu"]
 LICENCE_FILE = re.compile(r"(?i)^(licen[cs]e|copying|notice|unlicense|copyright|attribution)")
 # Texts a crate keeps below its top directory: the bundled C library's own licence.
-EXTRA_FILES = {"sqlcipher-src": ["sqlcipher/LICENSE-sqlcipher"]}
+EXTRA_FILES = {"sqlcipher-src": ["sqlcipher/LICENSE-sqlcipher"],
+               # LAME's own: COPYING (LGPL 2) and its note on using it (LICENSE).
+               "mp3lame-sys": ["lame-4.0/COPYING", "lame-4.0/LICENSE"]}
 # Ours or Threema's, under the AGPL in LICENSE.
 AGPL_OWN = {"threesea-core", "libthreema", "libthreema-macros"}
 
@@ -64,6 +66,17 @@ Emoji search terms: from threema-android by Threema AG, AGPL-3.0 (see LICENSE). 
 derived from the emoji annotations of the Unicode Common Locale Data Repository (CLDR),
 https://cldr.unicode.org/, under the Unicode License v3, whose text is below with the crates' licence texts ("Used by: Unicode
 CLDR")."""
+
+# The MP3 encoder (ADR 0039): its copyright notices, from the headers of the files it is built of.
+LAME = """LAME (libmp3lame 4.0, the MP3 encoder of voice messages; its encoder only, no decoder),
+https://lame.sourceforge.io, bundled by the crate mp3lame-sys and built into the core.
+LGPL-2.0-or-later (each file: "either version 2 of the License, or (at your option) any later
+version"); the texts are below with mp3lame-sys's (lame-4.0/COPYING, lame-4.0/LICENSE).
+Copyright (c) 1999-2019 Mark Taylor, Takehiro Tominaga, Robert Hegemann, Gabriel Bouvigne,
+Alexander Leidinger, Albert L. Faber, Naoki Shibata, Jonathan Dee, John Dahlstrom, Don Melton,
+David Robinson and Glen Sawyer, and the LAME project.
+FFT/FHT routines: Copyright 1988, 1993 Ron Mayer; Copyright (c) 1999-2000 Takehiro Tominaga.
+Credit asked for by Ron Mayer: Euler, Gauss, Hartley, Buneman and Mayer; with Mather and Takehiro."""
 
 # Whose text the CLDR annotations' licence is: the first line of the Unicode License v3.
 UNICODE_LICENCE = "UNICODE LICENSE V3"
@@ -154,6 +167,9 @@ def main():
     out.append("")
     out.append(RULE)
     out.append(TWEMOJI)
+    out.append("")
+    out.append(RULE)
+    out.append(LAME)
     out.append("")
     out.append(RULE)
     out.append("webrtc-audio-processing (Full flavour: echo cancellation in calls), from Google's WebRTC,")

@@ -272,6 +272,7 @@ impl App {
         }
         self.media.remove_all();
         crate::app_media::remove_shared_files();
+        self.remove_notification_pictures();
         // The next identity starts locked; its private marks wait for its own PIN.
         self.unlocked.set(false);
         self.write_pass = None;

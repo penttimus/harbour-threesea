@@ -355,6 +355,10 @@ FI = {
     "threesea-la-deleting-message":
         ("Deleting",
          "Poistetaan"),
+    "threesea-la-sending-voice":
+        ("Sending %n voice message(s)",
+         ("Lähetetään ääniviesti",
+          "Lähetetään %n ääniviestiä")),
     "threesea-la-editing-message":
         ("Editing message",
          "Muokataan viestiä"),
@@ -1660,6 +1664,21 @@ FI = {
     "threesea-la-threema-calls-description":
         ("Contacts can call you, and you can call them from the chat's pull-down menu.",
          "Yhteystietosi voivat soittaa sinulle, ja voit soittaa heille keskustelun alasvetovalikosta."),
+    "threesea-se-calls-lock-screen":
+        ("Lock screen",
+         "Lukitusnäyttö"),
+    "threesea-la-calls-over-lock":
+        ("Answer calls on the lock screen",
+         "Vastaa puheluihin lukitusnäytöllä"),
+    "threesea-la-calls-over-lock-description":
+        ("A call that rings while the phone is locked shows above the lock screen and can be answered or declined without unlocking. Otherwise the phone has to be unlocked first.",
+         "Puhelu, joka soi puhelimen ollessa lukittuna, näkyy lukitusnäytön päällä, ja siihen voi vastata tai sen voi hylätä avaamatta lukitusta. Muuten puhelimen lukitus on avattava ensin."),
+    "threesea-la-caller-over-lock":
+        ("Show who is calling",
+         "Näytä soittaja"),
+    "threesea-la-caller-over-lock-description":
+        ("The caller's name and picture show on the lock screen, except with the app lock on and for private chats. Otherwise it only says that a call is coming in.",
+         "Soittajan nimi ja kuva näkyvät lukitusnäytöllä, paitsi kun sovelluslukko on päällä ja yksityisissä keskusteluissa. Muuten näytetään vain, että puhelu on tulossa."),
     "threesea-la-relay-calls":
         ("Always relay calls",
          "Välitä puhelut aina palvelimen kautta"),
@@ -1845,6 +1864,9 @@ FI = {
     "threesea-la-credit-opus":
         ("opus-pure by Stephen Berry, from Rust ports of libopus by the Xiph.Org Foundation and others (BSD-3-Clause): voice messages.",
          "opus-pure, tekijä Stephen Berry, pohjana Xiph.Org Foundationin ja muiden libopus-kirjaston Rust-käännökset (BSD-3-Clause): ääniviestit."),
+    "threesea-la-credit-lame":
+        ("LAME by Mark Taylor, Robert Hegemann and others (lame.sourceforge.io; LGPL), through mp3lame-encoder by Douman (LGPL-3.0): voice messages sent as MP3.",
+         "LAME, tekijät Mark Taylor, Robert Hegemann ja muut (lame.sourceforge.io; LGPL), mp3lame-encoder-kirjaston kautta, tekijä Douman (LGPL-3.0): MP3-muodossa lähetetyt ääniviestit."),
     "threesea-la-credit-webrtc":
         ("webrtc-audio-processing, from Google's WebRTC (BSD-3-Clause): echo cancellation in calls.",
          "webrtc-audio-processing, pohjana Googlen WebRTC (BSD-3-Clause): kaiunpoisto puheluissa."),
@@ -2332,6 +2354,30 @@ FI = {
     "threesea-la-edit-photo-failed":
         ("The photo could not be edited.",
          "Kuvaa ei voitu muokata."),
+    "threesea-la-send-as-sticker":
+        ("Send as sticker",
+         "Lähetä tarrana"),
+    "threesea-la-send-as-sticker-hint":
+        ("Keeps its transparency and arrives as a sticker",
+         "Säilyttää läpinäkyvyytensä ja saapuu tarrana"),
+    "threesea-he-add-sticker":
+        ("Add sticker",
+         "Lisää tarra"),
+    "threesea-la-error-not-sticker":
+        ("Only a still picture with a transparent background can be a sticker.",
+         "Vain liikkumaton kuva, jonka tausta on läpinäkyvä, voi olla tarra."),
+    "threesea-la-no-sticker-favourites":
+        ("No favourite stickers",
+         "Ei tarrasuosikkeja"),
+    "threesea-la-no-sticker-favourites-hint":
+        ("Long press a sticker in a chat to add it, or add a transparent picture from this device.",
+         "Lisää tarra painamalla sitä pitkään keskustelussa tai lisää läpinäkyvä kuva tältä laitteelta."),
+    "threesea-la-sticker-favourite-added":
+        ("Added to favourite stickers",
+         "Lisätty tarrasuosikkeihin"),
+    "threesea-me-add-sticker-favourite":
+        ("Add to favourite stickers",
+         "Lisää tarrasuosikkeihin"),
     "threesea-la-license-notification":
         ("Threesea is offline",
          "Threesea on offline-tilassa"),
@@ -2567,6 +2613,9 @@ FI = {
     "threesea-la-error-backup-no-identity":
         ("This backup holds no Threema ID. Restore the ID from Threema Safe or an ID backup, then import this backup in Settings, Backup, Data backup.",
          "Tässä varmuuskopiossa ei ole Threema-tunnusta. Palauta tunnus Threema Safesta tai tunnuksen varmuuskopiosta ja tuo sitten tämä varmuuskopio kohdassa Asetukset, Varmuuskopio, Tietojen varmuuskopio."),
+    "threesea-la-backup-restore-limit":
+        ("This backup exceeds the restore limits. Earlier backups have been kept.",
+         "Varmuuskopio ylittää palautuksen rajat. Aiemmat varmuuskopiot on säilytetty."),
     "threesea-la-error-backup-write":
         ("The backup could not be written. Check the backup folder.",
          "Varmuuskopiota ei voitu kirjoittaa. Tarkista varmuuskopiokansio."),
@@ -3397,6 +3446,9 @@ FI = {
     "threesea-me-remove-star":
         ("Remove star",
          "Poista tähti"),
+    "threesea-la-search-submit-short":
+        ("Press Enter to search messages",
+         "Hae viestejä painamalla Enteriä"),
     "threesea-la-search-nothing-at-all":
         ("No chats, contacts or messages found",
          "Keskusteluja, yhteystietoja tai viestejä ei löytynyt"),
@@ -3482,6 +3534,12 @@ FI = {
     "threesea-la-notification-preview-who-description":
         ("Otherwise notifications show who wrote, but not what, e.g. on the lock screen.",
          "Muuten ilmoitukset näyttävät, kuka kirjoitti, mutta eivät mitä, esim. lukitusnäytöllä."),
+    "threesea-la-notification-pictures":
+        ("Pictures for a watch",
+         "Kuvat kellolle"),
+    "threesea-la-notification-pictures-description":
+        ("So that a connected watch can show a received picture, it stays unencrypted in the phone's memory while its notification is shown. Never for private chats.",
+         "Jotta yhdistetty kello voi näyttää vastaanotetun kuvan, se pysyy salaamattomana puhelimen muistissa niin kauan kuin sen ilmoitus näkyy. Ei koskaan yksityisissä keskusteluissa."),
     "threesea-se-notifications-calls":
         ("Calls",
          "Puhelut"),

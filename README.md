@@ -87,14 +87,14 @@ Install one of the two ([why](docs/decisions/0014-lite-full-github-updates.md)).
 
 - **Chats**: 1:1 with Perfect Forward Secrecy, groups, distribution lists, mentions, receipts,
   typing, quotes, reactions, edit, delete, polls, text formatting, emoji with search
-- **Media**: photos (crop, rotate, draw), videos, files, voice messages, GIFs, locations
+- **Media**: photos (crop, rotate, draw), videos, files, voice messages, GIFs, stickers, locations
 - **Calls**: 1:1 and group, audio and video *(Full)*
 - **Devices**: Threema for Desktop (multi-device), Threema Web
 - **Your ID**: license check, new ID, ID backup (text or QR), Threema Safe, Android data backups
 - **Privacy**: app lock, private chats, encrypted storage (SQLCipher), opt-in hashed address book
   matching, spam reports
-- **Sailfish**: notifications with quick reply, cover, background connection, sharing,
-  `threema://` links
+- **Sailfish**: notifications with quick reply (and, opt-in, pictures for a watch), cover,
+  background connection, sharing, `threema://` links
 - **Organise**: archive, pinned chats, mark as unread, search, starred messages, auto-delete,
   chat export
 - **Languages**: English, German, French, Finnish
@@ -175,6 +175,9 @@ Threesea stands on the work of others. Thank you!
 - **[Twemoji](https://github.com/jdecked/twemoji)**: emoji graphics (CC-BY 4.0)
 - **[opus-pure](https://crates.io/crates/opus-pure)** by Stephen Berry, from Rust ports of
   [libopus](https://opus-codec.org/) (BSD-3-Clause): voice messages
+- **[LAME](https://lame.sourceforge.io/)** by Mark Taylor, Robert Hegemann and others (LGPL), through
+  [mp3lame-encoder](https://github.com/DoumanAsh/mp3lame-encoder) by Douman (LGPL-3.0): voice
+  messages sent as MP3
 - **[webrtc-audio-processing](https://gitlab.freedesktop.org/pulseaudio/webrtc-audio-processing)**
   (BSD-3-Clause): echo cancellation in calls
 - **[MapLibre Native](https://github.com/maplibre/maplibre-native)** and its

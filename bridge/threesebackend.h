@@ -59,6 +59,7 @@ class ThreeseBackend : public QObject
     // lastMessage, a group's senderName); never a private or an archived chat.
     Q_PROPERTY(QVariantList unreadChats READ unreadChats NOTIFY unreadChatsChanged)
     // Keep the process (and the connection) alive when the window is closed.
+    Q_PROPERTY(bool networkOffline READ networkOffline NOTIFY networkOfflineChanged)
     Q_PROPERTY(bool keepRunning READ keepRunning WRITE setKeepRunning NOTIFY keepRunningChanged)
     // How much goes to the system log, Qt and core alike: "warn" (default), "info", "debug".
     // Device-local (Settings → Advanced); no level logs content (CLAUDE.md §7.3).
@@ -67,6 +68,10 @@ class ThreeseBackend : public QObject
     Q_PROPERTY(bool notificationsEnabled READ notificationsEnabled WRITE setNotificationsEnabled
                    NOTIFY notificationSettingsChanged)
     Q_PROPERTY(bool notificationPreview READ notificationPreview WRITE setNotificationPreview
+                   NOTIFY notificationSettingsChanged)
+    // An image message's thumbnail as the chat notification's picture, for a watch (off by default;
+    // only with the previews; ADR 0037). Device-local; the core hears it with the previews.
+    Q_PROPERTY(bool notificationPictures READ notificationPictures WRITE setNotificationPictures
                    NOTIFY notificationSettingsChanged)
     // The cover lists who waits; with this also each chat's last message (Settings → Privacy,
     // off by default). Device-local.
@@ -91,6 +96,11 @@ class ThreeseBackend : public QObject
     // An incoming call's tone ("": the system's) and whether it vibrates. Device-local.
     Q_PROPERTY(QString toneCalls READ toneCalls WRITE setToneCalls NOTIFY notificationSettingsChanged)
     Q_PROPERTY(bool vibrateCalls READ vibrateCalls WRITE setVibrateCalls NOTIFY notificationSettingsChanged)
+    // A call on a locked phone (Full, ADR 0041): whether it shows above the lock screen, where it
+    // is answered without the phone's code, and whether it says who calls there, in its window
+    // or in its notification.
+    Q_PROPERTY(bool callsOverLock READ callsOverLock WRITE setCallsOverLock NOTIFY notificationSettingsChanged)
+    Q_PROPERTY(bool callerOverLock READ callerOverLock WRITE setCallerOverLock NOTIFY notificationSettingsChanged)
     // Opt-in: match the address book (hashed) against Threema, daily. Device-local.
     Q_PROPERTY(bool addressBookSync READ addressBookSync WRITE setAddressBookSync NOTIFY notificationSettingsChanged)
     // Last address book match (ms since epoch), 0: never.
@@ -164,6 +174,8 @@ public:
     QString unreadFrom() const { return m_unreadFrom; }
     QString unreadChat() const { return m_unreadChat; }
     QVariantList unreadChats() const { return m_unreadChats; }
+    bool networkOffline() const { return m_networkOffline; }
+    Q_INVOKABLE void reportNetwork();
     bool keepRunning() const;
     QString logLevel() const;
     // Qt's (and QML's console) messages at the stored level; main() calls it before anything logs.
@@ -187,6 +199,8 @@ public:
         emit addressBookSyncedAtChanged();
     }
     void setNotificationPreview(bool preview);
+    bool notificationPictures() const;
+    void setNotificationPictures(bool pictures);
     void setCoverPreviews(bool previews);
     void setCoverColour(int colour);
     void setCoverWaves(int waves);
@@ -257,6 +271,18 @@ public:
         QSettings().setValue(QStringLiteral("vibrateCalls"), on);
         emit notificationSettingsChanged();
     }
+    bool callsOverLock() const { return QSettings().value(QStringLiteral("callsOverLock"), true).toBool(); }
+    void setCallsOverLock(bool on)
+    {
+        QSettings().setValue(QStringLiteral("callsOverLock"), on);
+        emit notificationSettingsChanged();
+    }
+    bool callerOverLock() const { return QSettings().value(QStringLiteral("callerOverLock"), true).toBool(); }
+    void setCallerOverLock(bool on)
+    {
+        QSettings().setValue(QStringLiteral("callerOverLock"), on);
+        emit notificationSettingsChanged();
+    }
     int videoSize() const { return qBound(0, QSettings().value(QStringLiteral("videoSize"), 0).toInt(), 2); }
     void setVideoSize(int size)
     {
@@ -301,6 +327,9 @@ public:
     // Keeps a chat's notification among the lock screen's icons, also in a category without a
     // priority of its own (im.received). In C++ as QML can't set a hint.
     Q_INVOKABLE void keepOnLockScreen(QObject *notification);
+    // The picture a watch shows with a chat's notification (`image-path`, which lipstick doesn't
+    // draw; ADR 0037): the file the core wrote, or "" for none.
+    Q_INVOKABLE void setNotificationPicture(QObject *notification, const QString &path);
     bool enterToSend() const { return QSettings().value(QStringLiteral("enterToSend"), true).toBool(); }
     void setEnterToSend(bool send)
     {
@@ -370,9 +399,14 @@ public:
     // Closing the window doesn't end the process while this is on: what SendInTurn.qml has yet to
     // send is in no list the end could tell about.
     Q_INVOKABLE void setSendingInTurn(bool sending);
+    // `asSticker` (with `asPhoto`): the picture goes as a sticker, shown without a bubble.
     Q_INVOKABLE void sendFile(const QString &identity, const QString &path, bool asPhoto,
-                              const QString &caption, const QJSValue &callback = QJSValue());
-    // Send the voice recorder's finished recording (AAC, or PCM that the core encodes as Opus).
+                              const QString &caption, const QJSValue &callback = QJSValue(),
+                              bool asSticker = false);
+    // Whether the picture at `path` may go as a sticker (one still PNG or WebP with transparent
+    // pixels; the core decides): `callback(bool)`, after a worker thread's look at the file.
+    Q_INVOKABLE void checkSticker(const QString &path, const QJSValue &callback);
+    // Send the voice recorder's finished recording (AAC, or PCM that the core encodes as MP3).
     Q_INVOKABLE void sendVoice(const QString &identity, int durationMs, const QJSValue &callback = QJSValue());
     // Notification tones (device-local, file paths): the system's tones as [{path, title}];
     // a tone's title; the tone of all chats / all groups and of one chat ("": the default, i.e.
@@ -404,6 +438,8 @@ public:
     Q_INVOKABLE void dropHeldPicture(int held);
     // Keep a GIF from the device as a favourite (`addGifFavourite`).
     Q_INVOKABLE void addGifFavourite(const QString &path, const QJSValue &callback = QJSValue());
+    // Keep a sticker from the device (`addStickerFavourite`), made as "Send as sticker" makes it.
+    Q_INVOKABLE void addStickerFavourite(const QString &path, const QJSValue &callback = QJSValue());
     VoiceRecorder *voiceRecorder() const;
     // A stored Opus voice message as 16-bit mono 48 kHz PCM; empty if not possible. Thread-safe.
     QByteArray decodeVoice(qint64 message) const;
@@ -446,6 +482,7 @@ signals:
     void coreEvent(const QString &name, const QVariantMap &data);
     // The networks in use have changed and calmed down: the window wakes the connection.
     void networkChangedSettled();
+    void networkOfflineChanged();
     void connectionStateChanged();
     void unreadCountChanged();
     void unreadFromChanged();
@@ -477,7 +514,6 @@ private slots:
     void handleMessage(const QByteArray &json);
     void startAgain();
     void onKeyWorkDone(quint64 id, const QByteArray &result);
-    void reportNetwork();
     void finishDataRemoval();
     void purgeImageCacheSoon();
     void filePrepared(const QVariantMap &request, const QByteArray &data, const QByteArray &thumbnail,
@@ -488,6 +524,8 @@ private:
     void loadBubbleSettings();
     static void onCoreMessage(void *userData, const char *json);
     void startCore(QByteArray key);
+    // The core decides on the notifications' pictures; this tells it whether they are wanted.
+    void tellNotificationPictures();
     // A 512 px square JPEG as the attachment; with `safeCopy` also Threema Safe's 400 px, q=60
     // version as the second one.
     void sendSquarePicture(const QString &path, QVariantMap request, const QJSValue &callback,
@@ -500,6 +538,9 @@ private:
     // (a page holding its text, a reply from a notification) would wait for ever. `id`: the
     // sources of a file command, cleaned up after the answer.
     void answerNoCore(const QJSValue &callback, quint64 id = 0);
+    // A favourite from the device, prepared by a FilePreparer as `rendering` asks.
+    void addFavourite(const QString &command, const QString &rendering, const QString &path,
+                      const QJSValue &callback);
     void stopCore();
     void requestDataRemoval(const QString &pin);
     void dataRemovalRefused(const QVariantMap &error, const QString &kind);
@@ -563,6 +604,7 @@ private:
     QByteArray m_wrappedKey;
     class QNetworkConfigurationManager *m_network = nullptr;
     // The networks in use: a change wakes the connection, once things have calmed down.
+    bool m_networkOffline = false;
     QStringList m_activeNetworks;
     QTimer m_networkWakeTimer;
     bool m_unlockedAtStart = false;

@@ -11,11 +11,12 @@
 #include <QObject>
 #include <QTimer>
 
-// Records voice messages. Preferably with the platform's encoder (on phones AAC through
-// gst-droid), like Threema Android: AAC in MP4, mono, 32 kbit/s. Where there is none (e.g. the
-// SDK emulator), raw 16-bit mono PCM at 48 kHz is recorded into memory and the core encodes it as
-// Opus (royalty-free). An AAC recording lives in the app's private cache only until it has been
-// handed to the core (which stores it encrypted).
+// Records voice messages. Preferably with the platform's encoder where Qt offers AAC, like Threema
+// Android: AAC in MP4, mono, 32 kbit/s. Where it doesn't (the phones seen so far, the SDK
+// emulator), raw 16-bit mono PCM at 48 kHz is recorded into memory; at sending, the Full flavour
+// makes AAC of it with gst-droid's encoder where the phone has one (VoiceEncoder), else the core
+// encodes it as MP3 (ADR 0039). An AAC recording of Qt's lives in the app's private cache
+// only until it has been handed to the core (which stores it encrypted).
 //
 // A recording belongs to whoever started it (the chat page): only that one sends or discards it,
 // and it goes when its owner goes. Only the owner's tap sends: a recording that stopped any other
@@ -37,7 +38,7 @@
 class VoiceRecorder : public QObject
 {
     Q_OBJECT
-    // Recording is possible at all (AAC or the Opus fallback).
+    // Recording is possible at all (AAC or the MP3 fallback).
     Q_PROPERTY(bool available READ available CONSTANT)
     Q_PROPERTY(bool recording READ recording NOTIFY recordingChanged)
     // Running, but not taking anything in at the moment.
@@ -83,7 +84,7 @@ public:
     Q_INVOKABLE void pausePreview();
     Q_INVOKABLE void seekPreview(int position);
 
-    // The finished or held recording (removed from here and from the disk). `pcm`: raw PCM for Opus.
+    // The finished or held recording (removed from here and from the disk). `pcm`: raw PCM, for MP3.
     QByteArray takeRecording(bool *pcm);
 
 signals:

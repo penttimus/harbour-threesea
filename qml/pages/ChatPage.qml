@@ -1182,13 +1182,42 @@ Page {
 
     // A favourite GIF picked in the emoji panel's GIF tab.
     function sendGif(id) {
-        backend.call("sendGifFavourite", { identity: identity, favourite: id }, function(ok, result, kind, message) {
+        sendFavourite("sendGifFavourite", id)
+    }
+    // A favourite from the panel's GIF or sticker tab, sent at once.
+    function sendFavourite(command, id) {
+        backend.call(command, { identity: identity, favourite: id }, function(ok, result, kind, message) {
             if (ok) {
                 page.messageSent(result)
             } else {
                 Notices.show(Errors.text(kind, message), Notice.Long, Notice.Center)
             }
         })
+    }
+
+    // Whether the one picked picture may go as a sticker (the core looks at the file); its
+    // `sticker` is the user's choice.
+    property bool stickerOffered
+    // The picture that was or is being looked at; "" for none.
+    property string stickerPath
+    onAttachmentsChanged: {
+        var file = attachments.length === 1 && attachments[0].photo ? attachments[0] : null
+        var path = file ? file.path : ""
+        if (path === stickerPath) return
+        stickerPath = path
+        stickerOffered = false
+        if (path === "") return
+        var alive = pageAlive
+        backend.checkSticker(path, function(yes) {
+            if (alive.yes && page.stickerPath === path) page.stickerOffered = yes
+        })
+    }
+    function setSticker(on) {
+        if (!attachment) return
+        var list = attachments.slice()
+        list[0] = { path: list[0].path, photo: list[0].photo, name: list[0].name, video: list[0].video,
+                    sticker: on }
+        attachments = list
     }
 
     function attach(path, photo, name, video) {
@@ -1346,10 +1375,12 @@ Page {
         var shown = page.inputField.text
         var caption = encodeMentions(shown.trim())
         var queue = sendQueue.slice()
+        // Only offered for one picture, and only while it is.
+        var sticker = attachments.length === 1 && stickerOffered && attachments[0].sticker === true
         for (var i = 0; i < attachments.length; ++i) {
             var file = attachments[i]
             queue.push({ path: file.path, photo: file.photo, video: file.video, name: file.name,
-                         caption: i === 0 ? caption : "" })
+                         sticker: sticker, caption: i === 0 ? caption : "" })
             if (i === 0 && caption.length > 0) {
                 queue[queue.length - 1].shown = shown
                 queue[queue.length - 1].mentions = composeMentions
@@ -1381,7 +1412,8 @@ Page {
             return file.path
         }
         Notices.show(Errors.text(kind, message), Notice.Long, Notice.Center)
-        attachments = [{ path: file.path, photo: file.photo, name: file.name, video: file.video === true }]
+        attachments = [{ path: file.path, photo: file.photo, name: file.name, video: file.video === true,
+                         sticker: file.sticker === true }]
                       .concat(attachments)
         if (file.caption.length > 0) restoreCaption(file)
         draftSaver.restart()
@@ -1462,7 +1494,7 @@ Page {
             backend.sendVideo(identity, file.path, file.frame, file.seconds || 0, file.caption, answer,
                               file.keepMetadata === true)
         } else {
-            backend.sendFile(identity, file.path, file.photo, file.caption, answer)
+            backend.sendFile(identity, file.path, file.photo, file.caption, answer, file.sticker === true)
         }
     }
     function sendNext() {
@@ -1653,14 +1685,22 @@ Page {
         }
     }
 
+    // From the tap until the bubble is there, the core encoding, encrypting and storing it takes
+    // a moment (seconds for a long one on a phone): the bar above the input says it is on its
+    // way. Stopping counts while the platform's recorder finishes its file; then each recording
+    // handed to the core counts until its answer. The input stays free meanwhile.
+    property bool voiceStopping: false
+    property int voicesSending: 0
+    readonly property int voicesOnTheirWay: voicesSending + (voiceStopping && recordingHere ? 1 : 0)
     function sendRecording(duration) {
-        backend.sendVoice(page.identity, duration, function(ok, result, kind, message) {
-            if (ok) {
-                page.messageSent(result)
-            } else {
-                Notices.show(Errors.text(kind, message), Notice.Long, Notice.Center)
-            }
-        })
+        voicesSending++
+        // The answer can outlive the page (window.voiceAnswer).
+        backend.sendVoice(page.identity, duration, window.voiceAnswer(page, pageAlive))
+    }
+    function voiceAnswered(ok, result) {
+        voicesSending = Math.max(0, voicesSending - 1)
+        // Nothing to show for one that went while its chat was hidden.
+        if (ok && result.id !== undefined) messageSent(result)
     }
     function sayRecordingDiscarded() {
         recordingDiscarded = false
@@ -1679,6 +1719,9 @@ Page {
     Connections {
         target: voiceRecorder
         onFinished: if (page.recordingHere) page.sendRecording(duration)
+        // Sent, held or discarded: the platform's recorder has stopped either way.
+        onRecordingChanged: if (!voiceRecorder.recording) page.voiceStopping = false
+        onOwnerChanged: if (!page.recordingHere) page.voiceStopping = false
         onHeldChanged: {
             if (voiceRecorder.held && page.recordingHere) {
                 if (page.listenWhenHeld) {
@@ -1750,8 +1793,13 @@ Page {
         if (sendingText || editsRunning > 0) return
         if (recordingHere) {
             recordingRemorse.cancel()
-            if (voiceRecorder.held) sendRecording(voiceRecorder.duration)
-            else voiceRecorder.stop()
+            if (voiceRecorder.held) {
+                sendRecording(voiceRecorder.duration)
+            } else {
+                // Without the platform's recorder it stops, and is sent, within this call.
+                voiceStopping = voiceRecorder.recording
+                voiceRecorder.stop()
+            }
             return
         }
         if (canRecord) {
@@ -1815,16 +1863,7 @@ Page {
             page.groupCall = groupCalls.call(page.identity)
         }
     }
-    // The _Group Call Refresh Steps_ every 10 s while a call runs and the chat shows; the
-    // banner's time every second.
-    Timer {
-        running: page.isGroup && page.groupCallRunning && page.status === PageStatus.Active
-                 && Qt.application.active && groupCalls.supported
-                 && window.appSettings.groupCalls !== false
-        interval: 10000
-        repeat: true
-        onTriggered: groupCalls.refresh(page.identity)
-    }
+    // The core watcher updates the banner. Only its elapsed time is local.
     Timer {
         running: page.groupCallRunning && page.status === PageStatus.Active && Qt.application.active
         interval: 1000
@@ -1906,7 +1945,7 @@ Page {
         if (isGroup && groupCalls.supported) {
             groupCallRunning = groupCalls.running(identity)
             groupCall = groupCalls.call(identity)
-            groupCalls.refresh(identity)
+            if (!groupCallRunning) groupCalls.refresh(identity)
         }
         loadDraft()
     }
@@ -2613,6 +2652,10 @@ Page {
                 page.emojiPanelOpen = false
                 page.sendGif(id)
             }
+            onStickerPicked: {
+                page.emojiPanelOpen = false
+                page.sendFavourite("sendStickerFavourite", id)
+            }
         }
 
         SilicaListView {
@@ -2665,7 +2708,8 @@ Page {
                 // Space between the newest message and the input (the list runs bottom to top).
                 readonly property real gap: Theme.paddingLarge
                 width: listView.width
-                height: gap + editBar.height + attachmentBar.height + quoteBar.height + mentionBar.height
+                height: gap + voiceSendingBar.height + editBar.height + attachmentBar.height + quoteBar.height
+                        + mentionBar.height
                         + Math.max(input.height, sendButton.height + 2 * Theme.paddingMedium) + Theme.paddingSmall
                 // Bars appearing above the input (mentions, quote…) must not push it off the screen.
                 onHeightChanged: if (input.activeFocus) listView.positionViewAtBeginning()
@@ -2674,82 +2718,138 @@ Page {
                 enabled: !page.selecting
                 Behavior on opacity { FadeAnimation { } }
 
-                // The picked file above the input, with a button to drop it; the input's text becomes
-                // its caption.
+                // Voice messages on their way to the core, where their bubbles will be.
                 Item {
-                    id: attachmentBar
+                    id: voiceSendingBar
                     y: parent.gap
                     width: parent.width
-                    height: page.attachment ? Theme.itemSizeMedium : 0
+                    height: page.voicesOnTheirWay > 0
+                            ? Math.max(Theme.itemSizeExtraSmall, voiceSendingBusy.height) : 0
                     visible: height > 0
 
-                    // The picked files' thumbnails (a file's: the attach icon), side by side.
-                    SilicaListView {
-                        id: attachmentPreview
-                        x: Theme.horizontalPageMargin
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: count > 1 ? dropAttachment.x - x - Theme.paddingMedium : Theme.itemSizeSmall
-                        height: Theme.itemSizeSmall
-                        orientation: ListView.Horizontal
-                        spacing: Theme.paddingSmall
-                        clip: true
-                        model: page.attachments
-                        delegate: Image {
-                            width: Theme.itemSizeSmall
-                            height: Theme.itemSizeSmall
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                            sourceSize.width: width
-                            sourceSize.height: height
-                            source: modelData.photo ? Fmt.fileUrl(modelData.path)
-                                  : modelData.video ? "image://nemoThumbnail/" + modelData.path
-                                  : "image://theme/icon-m-attach?" + Theme.highlightColor
-                            // Show the photo the way it will be sent (EXIF rotation applied).
-                            autoTransform: true
-
-                            // A photo is cut and turned before sending by tapping it, as the
-                            // Android app's editor is opened from its preview.
-                            MouseArea {
-                                anchors.fill: parent
-                                enabled: modelData.photo === true && page.editsRunning === 0
-                                onClicked: page.editAttachment(index)
-                            }
-                        }
-                    }
-                    BusyIndicator {
-                        anchors.centerIn: attachmentPreview
-                        size: BusyIndicatorSize.Small
-                        running: page.editsRunning > 0
-                    }
                     Label {
-                        visible: page.attachments.length === 1
                         anchors {
-                            left: attachmentPreview.right
-                            leftMargin: Theme.paddingMedium
-                            right: dropAttachment.left
+                            left: parent.left
+                            leftMargin: Theme.horizontalPageMargin
+                            right: voiceSendingBusy.left
+                            rightMargin: Theme.paddingMedium
                             verticalCenter: parent.verticalCenter
                         }
-                        text: page.attachment ? page.attachment.name : ""
+                        //% "Sending %n voice message(s)"
+                        text: qsTrId("threesea-la-sending-voice", page.voicesOnTheirWay)
                         font.pixelSize: Theme.fontSizeSmall
                         color: Theme.highlightColor
                         truncationMode: TruncationMode.Fade
                     }
-                    IconButton {
-                        id: dropAttachment
+                    BusyIndicator {
+                        id: voiceSendingBusy
                         anchors {
                             right: parent.right
-                            rightMargin: Theme.horizontalPageMargin - Theme.paddingMedium
+                            rightMargin: Theme.horizontalPageMargin
                             verticalCenter: parent.verticalCenter
                         }
-                        icon.source: "image://theme/icon-m-clear"
-                        onClicked: page.dropAttachments()
+                        size: BusyIndicatorSize.Small
+                        running: parent.visible
+                    }
+                }
+
+                // The picked file above the input, with a button to drop it; the input's text becomes
+                // its caption. Under a picture that can be one, "Send as sticker".
+                Item {
+                    id: attachmentBar
+                    y: parent.gap + voiceSendingBar.height
+                    width: parent.width
+                    height: page.attachment ? attachmentRow.height + (stickerSwitch.visible ? stickerSwitch.height : 0) : 0
+                    visible: height > 0
+
+                    Item {
+                        id: attachmentRow
+                        width: parent.width
+                        height: Theme.itemSizeMedium
+
+                        // The picked files' thumbnails (a file's: the attach icon), side by side.
+                        SilicaListView {
+                            id: attachmentPreview
+                            x: Theme.horizontalPageMargin
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: count > 1 ? dropAttachment.x - x - Theme.paddingMedium : Theme.itemSizeSmall
+                            height: Theme.itemSizeSmall
+                            orientation: ListView.Horizontal
+                            spacing: Theme.paddingSmall
+                            clip: true
+                            model: page.attachments
+                            delegate: Image {
+                                width: Theme.itemSizeSmall
+                                height: Theme.itemSizeSmall
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                sourceSize.width: width
+                                sourceSize.height: height
+                                source: modelData.photo ? Fmt.fileUrl(modelData.path)
+                                      : modelData.video ? "image://nemoThumbnail/" + modelData.path
+                                      : "image://theme/icon-m-attach?" + Theme.highlightColor
+                                // Show the photo the way it will be sent (EXIF rotation applied).
+                                autoTransform: true
+
+                                // A photo is cut and turned before sending by tapping it, as the
+                                // Android app's editor is opened from its preview.
+                                MouseArea {
+                                    anchors.fill: parent
+                                    enabled: modelData.photo === true && page.editsRunning === 0
+                                    onClicked: page.editAttachment(index)
+                                }
+                            }
+                        }
+                        BusyIndicator {
+                            anchors.centerIn: attachmentPreview
+                            size: BusyIndicatorSize.Small
+                            running: page.editsRunning > 0
+                        }
+                        Label {
+                            visible: page.attachments.length === 1
+                            anchors {
+                                left: attachmentPreview.right
+                                leftMargin: Theme.paddingMedium
+                                right: dropAttachment.left
+                                verticalCenter: parent.verticalCenter
+                            }
+                            text: page.attachment ? page.attachment.name : ""
+                            font.pixelSize: Theme.fontSizeSmall
+                            color: Theme.highlightColor
+                            truncationMode: TruncationMode.Fade
+                        }
+                        IconButton {
+                            id: dropAttachment
+                            anchors {
+                                right: parent.right
+                                rightMargin: Theme.horizontalPageMargin - Theme.paddingMedium
+                                verticalCenter: parent.verticalCenter
+                            }
+                            icon.source: "image://theme/icon-m-clear"
+                            onClicked: page.dropAttachments()
+                        }
+                    }
+
+                    // Android's stickers: a transparent picture shown without a bubble (issue #38).
+                    TextSwitch {
+                        id: stickerSwitch
+                        y: attachmentRow.height
+                        width: parent.width
+                        visible: page.stickerOffered && page.attachments.length === 1
+                        automaticCheck: false
+                        checked: page.attachment !== null && page.attachment.sticker === true
+                        //% "Send as sticker"
+                        text: qsTrId("threesea-la-send-as-sticker")
+                        //% "Keeps its transparency and arrives as a sticker"
+                        description: qsTrId("threesea-la-send-as-sticker-hint")
+                        onClicked: page.setSticker(!checked)
                     }
                 }
 
                 // "Editing message" with a cancel button above the input while editing.
                 Item {
                     id: editBar
-                    y: parent.gap + attachmentBar.height
+                    y: parent.gap + voiceSendingBar.height + attachmentBar.height
                     width: parent.width
                     // A read-only chat has no input to edit in. What it was stays, for an unblock.
                     height: page.editingMessageId !== "" && !page.readOnly ? cancelEdit.height : 0
@@ -2879,7 +2979,7 @@ Page {
                 // "Quoting <name>" with the beginning of the quoted message and a cancel button.
                 Item {
                     id: quoteBar
-                    y: parent.gap + attachmentBar.height + editBar.height
+                    y: parent.gap + voiceSendingBar.height + attachmentBar.height + editBar.height
                     width: parent.width
                     height: page.quoting && !page.readOnly ? Math.max(cancelQuote.height, quoteColumn.height) : 0
                     visible: height > 0
@@ -2931,7 +3031,7 @@ Page {
                 // Group members matching the "@…" being typed (Android's mention popup).
                 Column {
                     id: mentionBar
-                    y: parent.gap + attachmentBar.height + editBar.height + quoteBar.height
+                    y: parent.gap + voiceSendingBar.height + attachmentBar.height + editBar.height + quoteBar.height
                     width: parent.width
                     Repeater {
                         model: page.mentionCandidates(page.mentionQuery)
@@ -2959,7 +3059,8 @@ Page {
                     inputMethodHints: window.incognitoHints
                     opacity: page.recordingHere || page.readOnly ? 0 : 1
                     enabled: !page.readOnly
-                    y: parent.gap + attachmentBar.height + editBar.height + quoteBar.height + mentionBar.height
+                    y: parent.gap + voiceSendingBar.height + attachmentBar.height + editBar.height + quoteBar.height
+                       + mentionBar.height
                        + Theme.paddingSmall
                     x: emojiButton.x + emojiButton.width
                     textLeftMargin: Theme.paddingSmall
@@ -3148,6 +3249,16 @@ Page {
                     //% "Added to favourite GIFs"
                     Notices.show(ok ? qsTrId("threesea-la-gif-favourite-added") : Errors.text(kind, message),
                                  Notice.Short, Notice.Center)
+                    // The panel may be open on its favourites: they show the new one at once.
+                    if (ok && result.favourites) emojiPanel.setFavourites("gif", result.favourites)
+                })
+                onStickerFavouriteRequested: backend.call("addStickerFavourite", { message: model.id },
+                                                          function(ok, result, kind, message) {
+                    //% "Added to favourite stickers"
+                    Notices.show(ok ? qsTrId("threesea-la-sticker-favourite-added") : Errors.text(kind, message),
+                                 Notice.Short, Notice.Center)
+                    // The panel may be open on its favourites: they show the new one at once.
+                    if (ok && result.favourites) emojiPanel.setFavourites("sticker", result.favourites)
                 })
                 onLocationRequested: page.openLocation(model.body)
                 onStarToggled: backend.call("setStarred", { message: model.id, starred: !model.starred },

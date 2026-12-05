@@ -471,6 +471,45 @@
             <source>Deleting</source>
             <translation>Poistetaan</translation>
         </message>
+        <message id="threesea-la-sending-voice" numerus="yes">
+            <source>Sending %n voice message(s)</source>
+            <translation>
+                <numerusform>Lähetetään ääniviesti</numerusform>
+                <numerusform>Lähetetään %n ääniviestiä</numerusform>
+            </translation>
+        </message>
+        <message id="threesea-la-send-as-sticker">
+            <source>Send as sticker</source>
+            <translation>Lähetä tarrana</translation>
+        </message>
+        <message id="threesea-la-send-as-sticker-hint">
+            <source>Keeps its transparency and arrives as a sticker</source>
+            <translation>Säilyttää läpinäkyvyytensä ja saapuu tarrana</translation>
+        </message>
+        <message id="threesea-he-add-sticker">
+            <source>Add sticker</source>
+            <translation>Lisää tarra</translation>
+        </message>
+        <message id="threesea-la-error-not-sticker">
+            <source>Only a still picture with a transparent background can be a sticker.</source>
+            <translation>Vain liikkumaton kuva, jonka tausta on läpinäkyvä, voi olla tarra.</translation>
+        </message>
+        <message id="threesea-la-no-sticker-favourites">
+            <source>No favourite stickers</source>
+            <translation>Ei tarrasuosikkeja</translation>
+        </message>
+        <message id="threesea-la-no-sticker-favourites-hint">
+            <source>Long press a sticker in a chat to add it, or add a transparent picture from this device.</source>
+            <translation>Lisää tarra painamalla sitä pitkään keskustelussa tai lisää läpinäkyvä kuva tältä laitteelta.</translation>
+        </message>
+        <message id="threesea-la-sticker-favourite-added">
+            <source>Added to favourite stickers</source>
+            <translation>Lisätty tarrasuosikkeihin</translation>
+        </message>
+        <message id="threesea-me-add-sticker-favourite">
+            <source>Add to favourite stickers</source>
+            <translation>Lisää tarrasuosikkeihin</translation>
+        </message>
         <message id="threesea-la-editing-message">
             <source>Editing message</source>
             <translation>Muokataan viestiä</translation>
@@ -3426,6 +3465,10 @@
             <source>This backup holds no Threema ID. Restore the ID from Threema Safe or an ID backup, then import this backup in Settings, Backup, Data backup.</source>
             <translation>Tässä varmuuskopiossa ei ole Threema-tunnusta. Palauta tunnus Threema Safesta tai tunnuksen varmuuskopiosta ja tuo sitten tämä varmuuskopio kohdassa Asetukset, Varmuuskopio, Tietojen varmuuskopio.</translation>
         </message>
+        <message id="threesea-la-backup-restore-limit">
+            <source>This backup exceeds the restore limits. Earlier backups have been kept.</source>
+            <translation>Varmuuskopio ylittää palautuksen rajat. Aiemmat varmuuskopiot on säilytetty.</translation>
+        </message>
         <message id="threesea-la-error-backup-write">
             <source>The backup could not be written. Check the backup folder.</source>
             <translation>Varmuuskopiota ei voitu kirjoittaa. Tarkista varmuuskopiokansio.</translation>
@@ -4540,6 +4583,10 @@
             <source>Remove star</source>
             <translation>Poista tähti</translation>
         </message>
+        <message id="threesea-la-search-submit-short">
+            <source>Press Enter to search messages</source>
+            <translation>Hae viestejä painamalla Enteriä</translation>
+        </message>
         <message id="threesea-la-search-nothing-at-all">
             <source>No chats, contacts or messages found</source>
             <translation>Keskusteluja, yhteystietoja tai viestejä ei löytynyt</translation>
@@ -4655,6 +4702,14 @@
         <message id="threesea-la-notification-preview-who-description">
             <source>Otherwise notifications show who wrote, but not what, e.g. on the lock screen.</source>
             <translation>Muuten ilmoitukset näyttävät, kuka kirjoitti, mutta eivät mitä, esim. lukitusnäytöllä.</translation>
+        </message>
+        <message id="threesea-la-notification-pictures">
+            <source>Pictures for a watch</source>
+            <translation>Kuvat kellolle</translation>
+        </message>
+        <message id="threesea-la-notification-pictures-description">
+            <source>So that a connected watch can show a received picture, it stays unencrypted in the phone's memory while its notification is shown. Never for private chats.</source>
+            <translation>Jotta yhdistetty kello voi näyttää vastaanotetun kuvan, se pysyy salaamattomana puhelimen muistissa niin kauan kuin sen ilmoitus näkyy. Ei koskaan yksityisissä keskusteluissa.</translation>
         </message>
         <message id="threesea-se-notifications-calls">
             <source>Calls</source>
@@ -5117,6 +5172,30 @@
         <message id="threesea-la-cover-waves-description">
             <source>Rising: the water climbs with every chat that has something new. Leveled keeps it low, Always risen keeps it high.</source>
             <translation>Nouseva: vesi nousee jokaisen keskustelun myötä, jossa on uutta. Matala pitää sen alhaalla, Aina korkealla pitää sen ylhäällä.</translation>
+        </message>
+        <message id="threesea-la-credit-lame">
+            <source>LAME by Mark Taylor, Robert Hegemann and others (lame.sourceforge.io; LGPL), through mp3lame-encoder by Douman (LGPL-3.0): voice messages sent as MP3.</source>
+            <translation>LAME, tekijät Mark Taylor, Robert Hegemann ja muut (lame.sourceforge.io; LGPL), mp3lame-encoder-kirjaston kautta, tekijä Douman (LGPL-3.0): MP3-muodossa lähetetyt ääniviestit.</translation>
+        </message>
+        <message id="threesea-se-calls-lock-screen">
+            <source>Lock screen</source>
+            <translation>Lukitusnäyttö</translation>
+        </message>
+        <message id="threesea-la-calls-over-lock">
+            <source>Answer calls on the lock screen</source>
+            <translation>Vastaa puheluihin lukitusnäytöllä</translation>
+        </message>
+        <message id="threesea-la-calls-over-lock-description">
+            <source>A call that rings while the phone is locked shows above the lock screen and can be answered or declined without unlocking. Otherwise the phone has to be unlocked first.</source>
+            <translation>Puhelu, joka soi puhelimen ollessa lukittuna, näkyy lukitusnäytön päällä, ja siihen voi vastata tai sen voi hylätä avaamatta lukitusta. Muuten puhelimen lukitus on avattava ensin.</translation>
+        </message>
+        <message id="threesea-la-caller-over-lock">
+            <source>Show who is calling</source>
+            <translation>Näytä soittaja</translation>
+        </message>
+        <message id="threesea-la-caller-over-lock-description">
+            <source>The caller's name and picture show on the lock screen, except with the app lock on and for private chats. Otherwise it only says that a call is coming in.</source>
+            <translation>Soittajan nimi ja kuva näkyvät lukitusnäytöllä, paitsi kun sovelluslukko on päällä ja yksityisissä keskusteluissa. Muuten näytetään vain, että puhelu on tulossa.</translation>
         </message>
     </context>
 </TS>

@@ -3,8 +3,9 @@ import QtQuick 2.6
 import Sailfish.Silica 1.0
 import "../../components"
 
-// Settings → Calls (Full build, ADR 0012); Android's "Calls" settings. Both are app settings
-// (Threema Safe, linked devices).
+// Settings → Calls (Full build, ADR 0012); Android's "Calls" settings, which are app settings
+// (Threema Safe, linked devices), and ours for a call on a locked phone, which are this
+// device's (ADR 0041).
 Page {
     id: page
     allowedOrientations: Orientation.All
@@ -61,6 +62,35 @@ Page {
                 //% "You can start group calls and join the ones running in your groups."
                 description: qsTrId("threesea-la-group-calls-description")
                 onClicked: page.setSetting("groupCalls", !checked)
+            }
+
+            SectionHeader {
+                //% "Lock screen"
+                text: qsTrId("threesea-se-calls-lock-screen")
+            }
+
+            // Device settings, not the ID's: what this phone shows while it is locked (ADR 0041).
+            TextSwitch {
+                enabled: window.appSettings.threemaCalls !== false
+                automaticCheck: false
+                checked: backend.callsOverLock
+                //% "Answer calls on the lock screen"
+                text: qsTrId("threesea-la-calls-over-lock")
+                //% "A call that rings while the phone is locked shows above the lock screen and can be answered or declined without unlocking. Otherwise the phone has to be unlocked first."
+                description: qsTrId("threesea-la-calls-over-lock-description")
+                onClicked: backend.callsOverLock = !checked
+            }
+
+            TextSwitch {
+                // Also without the switch above: the call's notification is on the lock screen then.
+                enabled: window.appSettings.threemaCalls !== false
+                automaticCheck: false
+                checked: backend.callerOverLock
+                //% "Show who is calling"
+                text: qsTrId("threesea-la-caller-over-lock")
+                //% "The caller's name and picture show on the lock screen, except with the app lock on and for private chats. Otherwise it only says that a call is coming in."
+                description: qsTrId("threesea-la-caller-over-lock-description")
+                onClicked: backend.callerOverLock = !checked
             }
 
             SectionHeader {

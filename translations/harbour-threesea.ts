@@ -471,6 +471,45 @@
             <source>Deleting</source>
             <translation type="unfinished" />
         </message>
+        <message id="threesea-la-sending-voice" numerus="yes">
+            <source>Sending %n voice message(s)</source>
+            <translation>
+                <numerusform>Sending voice message</numerusform>
+                <numerusform>Sending %n voice messages</numerusform>
+            </translation>
+        </message>
+        <message id="threesea-la-send-as-sticker">
+            <source>Send as sticker</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-send-as-sticker-hint">
+            <source>Keeps its transparency and arrives as a sticker</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-he-add-sticker">
+            <source>Add sticker</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-error-not-sticker">
+            <source>Only a still picture with a transparent background can be a sticker.</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-no-sticker-favourites">
+            <source>No favourite stickers</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-no-sticker-favourites-hint">
+            <source>Long press a sticker in a chat to add it, or add a transparent picture from this device.</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-sticker-favourite-added">
+            <source>Added to favourite stickers</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-me-add-sticker-favourite">
+            <source>Add to favourite stickers</source>
+            <translation type="unfinished" />
+        </message>
         <message id="threesea-la-editing-message">
             <source>Editing message</source>
             <translation type="unfinished" />
@@ -3426,6 +3465,10 @@
             <source>This backup holds no Threema ID. Restore the ID from Threema Safe or an ID backup, then import this backup in Settings, Backup, Data backup.</source>
             <translation type="unfinished" />
         </message>
+        <message id="threesea-la-backup-restore-limit">
+            <source>This backup exceeds the restore limits. Earlier backups have been kept.</source>
+            <translation type="unfinished" />
+        </message>
         <message id="threesea-la-error-backup-write">
             <source>The backup could not be written. Check the backup folder.</source>
             <translation type="unfinished" />
@@ -4540,6 +4583,10 @@
             <source>Remove star</source>
             <translation type="unfinished" />
         </message>
+        <message id="threesea-la-search-submit-short">
+            <source>Press Enter to search messages</source>
+            <translation type="unfinished" />
+        </message>
         <message id="threesea-la-search-nothing-at-all">
             <source>No chats, contacts or messages found</source>
             <translation type="unfinished" />
@@ -4654,6 +4701,14 @@
         </message>
         <message id="threesea-la-notification-preview-who-description">
             <source>Otherwise notifications show who wrote, but not what, e.g. on the lock screen.</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-notification-pictures">
+            <source>Pictures for a watch</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-notification-pictures-description">
+            <source>So that a connected watch can show a received picture, it stays unencrypted in the phone's memory while its notification is shown. Never for private chats.</source>
             <translation type="unfinished" />
         </message>
         <message id="threesea-se-notifications-calls">
@@ -5116,6 +5171,30 @@
         </message>
         <message id="threesea-la-cover-waves-description">
             <source>Rising: the water climbs with every chat that has something new. Leveled keeps it low, Always risen keeps it high.</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-credit-lame">
+            <source>LAME by Mark Taylor, Robert Hegemann and others (lame.sourceforge.io; LGPL), through mp3lame-encoder by Douman (LGPL-3.0): voice messages sent as MP3.</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-se-calls-lock-screen">
+            <source>Lock screen</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-calls-over-lock">
+            <source>Answer calls on the lock screen</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-calls-over-lock-description">
+            <source>A call that rings while the phone is locked shows above the lock screen and can be answered or declined without unlocking. Otherwise the phone has to be unlocked first.</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-caller-over-lock">
+            <source>Show who is calling</source>
+            <translation type="unfinished" />
+        </message>
+        <message id="threesea-la-caller-over-lock-description">
+            <source>The caller's name and picture show on the lock screen, except with the app lock on and for private chats. Otherwise it only says that a call is coming in.</source>
             <translation type="unfinished" />
         </message>
     </context>

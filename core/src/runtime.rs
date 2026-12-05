@@ -74,6 +74,7 @@ impl CoreHandle {
         // Left by a process that ended without its clean-up (a crash, a kill), before anything
         // else, the store included, can fail.
         crate::app_media::remove_shared_files();
+        crate::app_notification_pictures::remove_all_notification_pictures();
         let media = std::fs::create_dir_all(&config.data_dir)
             .and_then(|()| MediaStore::open(&config.data_dir, &db_key));
         let media = match media {
@@ -264,6 +265,8 @@ async fn run_until_quit(
     app.shares_closed
         .store(true, std::sync::atomic::Ordering::SeqCst);
     crate::app_media::remove_shared_files();
+    // The notifications go with the process (lipstick keeps them, but nothing of ours answers).
+    app.remove_notification_pictures();
 }
 
 /// What the user did just before the end, behind the command that was cut off: its words would
@@ -622,14 +625,17 @@ fn start_maintenance(app: &mut App) {
     if std::mem::replace(&mut app.detached.maintenance_running, true) {
         return;
     }
+    let online = !app.network_offline;
     app.detached_quietly(
         Lane::InTurn,
-        |app| async move { app.maintenance_away().await },
+        move |app| async move { app.maintenance_away(online).await },
         |app, round| {
             app.detached.maintenance_running = false;
             let events = app.finish_maintenance(round);
             app.note_ui_events(&events);
-            app.start_update_check(false);
+            if !app.network_offline {
+                app.start_update_check(false);
+            }
         },
     );
 }
@@ -1147,7 +1153,8 @@ mod tests {
 
         let now = std::time::SystemTime::now();
         app.maintenance_ran_at = now - crate::app::MAINTENANCE_INTERVAL;
-        app.wake_connection();
+        app.network_offline = true;
+        assert_eq!(app.wake_connection()["waiting"], true);
         assert!(app.maintenance_overdue);
 
         // The clock set back says nothing: the tick is still there.

@@ -59,6 +59,19 @@ ApplicationWindow {
     // ask for the PIN again.
     property bool lockChecked: false
     property double leftAt: 0
+    // A call's own window is up above the phone's lock screen (Full, ADR 0041). The window
+    // system then says the app is in front, but only that window is: nothing of the app is in
+    // view, and the app lock's time away goes on.
+    readonly property bool overLock: !!callWindow && callWindow.shown
+    onOverLockChanged: if (!overLock && Qt.application.state === Qt.ApplicationActive) cameBack()
+    // The app is in view again: was it away for longer than the app lock's grace time?
+    function cameBack() {
+        if ((backend.state !== "ready" && backend.state !== "needsLicense") || !lockInfo || !lockInfo.lock) return
+        graceTimer.stop()
+        var away = leftAt > 0 ? Date.now() - leftAt : 0
+        leftAt = 0
+        if (away > lockInfo.lock.graceSecs * 1000) lockNow()
+    }
     // A call in progress: its page stays on top, and is the only way to see the video, the
     // camera switch and the running time.
     readonly property bool callRunning: calls.state !== "idle" && calls.state !== "ended"
@@ -391,6 +404,7 @@ ApplicationWindow {
             }
             // Timers stood still while the device slept: "connected" may be an old story by now.
             if (Qt.application.state === Qt.ApplicationActive && backend.state === "ready") {
+                backend.reportNetwork()
                 backend.call("wake")
             }
             window.lockedNotification()
@@ -421,11 +435,8 @@ ApplicationWindow {
                     graceTimer.interval = grace
                     graceTimer.restart()
                 }
-            } else {
-                graceTimer.stop()
-                var away = window.leftAt > 0 ? Date.now() - window.leftAt : 0
-                window.leftAt = 0
-                if (away > grace) window.lockNow()
+            } else if (!window.overLock) {
+                window.cameBack()
             }
         }
         onAboutToQuit: {
@@ -462,7 +473,8 @@ ApplicationWindow {
         if (locked) {
             hideNotifications()
             // It named the caller a moment ago.
-            if (callNotificationWanted) showCallNotification()
+            if (callNotificationWanted) showCallNotification(false)
+            showCallFace()
         } else {
             clearNotification("appLocked")
             appLockedNews = false
@@ -606,6 +618,15 @@ ApplicationWindow {
             } else {
                 Notices.show(Errors.text(kind, message), Notice.Long, Notice.Center)
             }
+        }
+    }
+
+    // A voice message's (sendVoice): its chat counts it off while it is there; a refused one is
+    // said even when the chat has gone meanwhile.
+    function voiceAnswer(chat, alive) {
+        return function(ok, result, kind, message) {
+            if (alive.yes) chat.voiceAnswered(ok, result)
+            if (!ok) Notices.show(Errors.text(kind, message), Notice.Long, Notice.Center)
         }
     }
 
@@ -804,14 +825,22 @@ ApplicationWindow {
         })
     }
     Timer {
-        // After start-up or a page transition.
-        running: !window.stackHeld && (window.pendingLink.length > 0 || window.pendingChat.length > 0
-                                       || window.pendingUpdate || window.pendingWebSessions
-                                       || window.pendingSafe || window.pendingDataImport !== null
-                                       || window.pendingShare !== null)
-        interval: 300
-        repeat: true
+        id: pendingNavigation
+        property bool hasPending: window.pendingLink.length > 0 || window.pendingChat.length > 0
+                                  || window.pendingShare !== null
+                                  || ((backend.state === "ready" || backend.state === "error")
+                                      && (window.pendingUpdate || window.pendingWebSessions || window.pendingSafe
+                                          || window.pendingDataImport !== null))
+        property bool dispatchable: hasPending && !window.stackHeld && !pageStack.busy
+                                    && (backend.state === "error" || (shownState === backend.state
+                                        && backend.state !== "locked" && backend.state !== "starting"
+                                        && backend.state !== "removing"))
+        property string currentState: backend.state
+        onCurrentStateChanged: if (dispatchable) restart()
+        onDispatchableChanged: if (dispatchable) restart()
+        interval: 0
         onTriggered: {
+            if (!dispatchable) return
             // The core won't come back, so nothing waiting here will ever go through. StartupPage
             // says what happened; shownState may never catch up with this state (showStatePage).
             if (backend.state === "error") {
@@ -831,6 +860,7 @@ ApplicationWindow {
                 var restored = window.pendingDataImport
                 window.pendingDataImport = null
                 pageStack.push(Qt.resolvedUrl("pages/DataBackupImportPage.qml"), restored)
+                if (dispatchable) restart()
                 return
             }
             if (window.pendingLink.length > 0) window.openLink(window.pendingLink, window.pendingLinkFromMessage)
@@ -869,10 +899,11 @@ ApplicationWindow {
     BackgroundJob {
         id: wakeJob
         enabled: backend.state === "ready" && backend.keepRunning
-        frequency: BackgroundJob.FiveMinutes
+        frequency: backend.networkOffline ? BackgroundJob.OneHour : BackgroundJob.FiveMinutes
         onTriggered: {
             window.checkGrace()
             lifecycle.checkInstallation()
+            if (backend.networkOffline) backend.reportNetwork()
             wakeLimit.restart()
             backend.call("wake", {}, function(ok, result) {
                 if (!ok || !result.waiting) window.endWake()
@@ -950,6 +981,8 @@ ApplicationWindow {
             // chat's token, which lipstick still holds (bridge/dbusinterface.h).
             property bool renewToken: true
             property string token
+            // The file of its picture for a watch (ADR 0037), "" for none.
+            property string picture
             // Once both are set (a binding would run before them and renew too early).
             Component.onCompleted: token = dbus.actionToken(identity, renewToken)
             onClosed: {
@@ -1276,6 +1309,35 @@ ApplicationWindow {
     function setCategory(n, sound) {
         n.category = sound ? "x-nemo.messaging.im" : "im.received"
         backend.keepOnLockScreen(n)
+        if (n.picture) backend.setNotificationPicture(n, n.picture)
+    }
+
+    // Pictures for a watch (Settings → Notifications; ADR 0037): only with the previews. The core
+    // decides which message gets one and writes it; this passes the path on.
+    readonly property bool notificationPicturesWanted: backend.notificationsEnabled
+                                                       && backend.notificationPreview
+                                                       && backend.notificationPictures
+    // Turned off: the core has removed the files, so the hints name nothing any more.
+    onNotificationPicturesWantedChanged: {
+        if (notificationPicturesWanted) return
+        Object.keys(notifications).forEach(function(key) {
+            if (notifications[key].picture) setNotificationPicture(notifications[key], "")
+        })
+    }
+    function setNotificationPicture(n, path) {
+        n.picture = path
+        backend.setNotificationPicture(n, path)
+    }
+    // Asks the core for the picture of `message`, for `n`, which shows it; `then(changed)` once
+    // `n` has the answer, unless a newer message, the lock or a close came meanwhile.
+    function askNotificationPicture(identity, n, message, then) {
+        backend.call("notificationPicture", { message: message.id }, function(ok, result) {
+            if (notifications[identity] !== n || n.messageId !== message.id || lockActive()) return
+            var path = ok && result.path ? result.path : ""
+            var changed = path !== n.picture
+            if (changed) setNotificationPicture(n, path)
+            then(changed)
+        })
     }
 
     function alertNow(n, identity, group, title, text) {
@@ -1307,13 +1369,61 @@ ApplicationWindow {
 
     // A call rings with the app out of sight, as on a locked phone: who calls, with Answer and
     // Decline, for as long as it rings. Its own category gives it priority and turns the display
-    // on (notifications/, Full only; only there can a call ring). The ring itself is CallManager's.
+    // on (notifications/, Full only; only there can a call ring). The ring itself is CallManager's,
+    // which also keeps the display on. Not on a locked phone, where the call has its own window
+    // above the lock screen (`overLock`); if the phone doesn't show that one, this is what is
+    // left: lipstick shows a notification's banner, the only place with the two buttons on a lock
+    // screen, for five seconds and never again by itself, so it is published again while it
+    // rings, which brings the banner back (docs/decisions/0041).
     // Expires a little after the ring time in case this process dies with it on the screen.
-    readonly property bool callNotificationWanted: calls.state === "incoming"
+    readonly property bool callNotificationWanted: calls.state === "incoming" && !overLock
                                                    && Qt.application.state !== Qt.ApplicationActive
+    // Who the call's window above the lock screen may name, and the call's notification: nobody
+    // behind the app lock or for a private chat, and nobody if the user wants it so (Settings →
+    // Calls, "Show who is calling"); then no picture either. The notification is only there with
+    // the app out of sight, which for a ringing call means a locked phone (anywhere else the
+    // app's window comes up): so the setting holds for it wherever it shows, without asking
+    // whether the phone is locked.
+    function showCallFace() {
+        if (!callWindow) return
+        callWindow.name = ""
+        callWindow.picture = ""
+        var identity = calls.identity
+        if (!callRunning || identity.length === 0 || !callFaceAllowed()) return
+        backend.call("contact", { identity: identity }, function(ok, contact) {
+            if (!ok || calls.identity !== identity || !callRunning || !callFaceAllowed()) return
+            callWindow.name = contact.displayName
+            callWindow.picture = contact.pictureVersion > 0
+                    ? "image://threesea/contact/" + identity + "?" + contact.pictureVersion : ""
+        })
+    }
+    function callFaceAllowed() {
+        return backend.callerOverLock && !calls.privateChat && !lockActive()
+    }
+    Connections {
+        target: calls
+        onStateChanged: if (calls.state === "incoming" || !window.callRunning) window.showCallFace()
+        // Which window shows a ringing call (Settings → Calls; Lite has neither the window nor
+        // the setting, there main raises the app's).
+        onIncoming: {
+            if (!callWindow) return
+            if (backend.callsOverLock) {
+                callWindow.ring()
+            } else {
+                callWindow.useAppWindow()
+            }
+        }
+    }
+    Connections {
+        target: backend
+        onNotificationSettingsChanged: {
+            if (window.overLock) window.showCallFace()
+            if (window.callNotificationWanted) window.showCallNotification(true)
+        }
+    }
     onCallNotificationWantedChanged: {
         if (callNotificationWanted) {
-            showCallNotification()
+            showCallNotification(false)
         } else {
             callNotification.close()
             // Only its grace starts: on a locked phone lipstick runs the action after the unlock,
@@ -1321,15 +1431,24 @@ ApplicationWindow {
             dbus.releaseToken("call")
         }
     }
-    function showCallNotification() {
+    Timer {
+        // Longer than the banner's five seconds and its way out: lipstick takes no update of a
+        // notification whose banner it is showing.
+        interval: 6500
+        repeat: true
+        running: window.callNotificationWanted
+        onTriggered: window.showCallNotification(true)
+    }
+    function showCallNotification(again) {
         var identity = calls.identity
         backend.call("contact", { identity: identity }, function(ok, contact) {
             if (!callNotificationWanted || calls.identity !== identity) return
             var kind = qsTrId("threesea-la-call-incoming")
             // As in the other notifications: neither who nor which chat behind a lock or for a
             // private chat.
-            var named = ok && !calls.privateChat && !lockActive()
-            var token = dbus.actionToken("call", true)
+            var named = ok && callFaceAllowed()
+            // The banner coming back keeps its token: a tap may be on its way.
+            var token = dbus.actionToken("call", !again)
             callNotification.remoteActions = [
                 dbusAction("default", "", "activate", ""),
                 //% "Decline"
@@ -1349,6 +1468,8 @@ ApplicationWindow {
         action.arguments = [token]
         return action
     }
+    // For the tests, which look at what it says.
+    readonly property var callNotice: callNotification
     Notification {
         id: callNotification
         appName: "Threesea"
@@ -1436,6 +1557,7 @@ ApplicationWindow {
     // has taken its place.
     function notificationClosed(identity, n) {
         if (notifications[identity] === n) {
+            if (n.picture) backend.call("dropNotificationPicture", { identity: identity })
             delete notifications[identity]
             delete reactionNews[identity]
             dbus.releaseToken(identity)
@@ -1485,7 +1607,15 @@ ApplicationWindow {
         n.timestamp = new Date(message.createdAt)
         // A missed call isn't one more of a chat's messages.
         if (message.kind === "status") n.alertedAt = 0
-        alert(n, identity, identity.indexOf("g:") === 0, title, notificationText(sender, message))
+        var text = notificationText(sender, message)
+        // Also to take the previous message's picture away.
+        if (notificationPicturesWanted || n.picture) {
+            askNotificationPicture(identity, n, message, function() {
+                window.alert(n, identity, identity.indexOf("g:") === 0, title, text)
+            })
+            return
+        }
+        alert(n, identity, identity.indexOf("g:") === 0, title, text)
     }
 
     // Quietly, as this isn't news: no sound or vibration (this category only has the light), and
@@ -1528,6 +1658,15 @@ ApplicationWindow {
                 if (message.kind !== "deleted" && !message.editedAt) return
                 text = qsTrId("threesea-la-new-message")
                 n = ownNotification(message.conversation, n)
+            }
+            // Its thumbnail may have come only now; a deleted one takes its picture along.
+            if (n.messageId === message.id
+                    && (n.picture || (notificationPicturesWanted && message.kind === "file"))) {
+                var shown = n
+                askNotificationPicture(message.conversation, shown, message, function(changed) {
+                    if (changed || shown.body !== text) window.publishQuietly(shown, shown.summary, text, false)
+                })
+                return
             }
             if (n.body !== text) publishQuietly(n, n.summary, text, false)
         })
@@ -1581,7 +1720,7 @@ ApplicationWindow {
         if (!backend.notificationsEnabled || data.notify === false
                 || !(group ? backend.reactionsGroups : backend.reactionsChats)) return
         // Not for the chat being read either: the reaction is right there.
-        if (lockActive() || (Qt.application.state === Qt.ApplicationActive && openChat === chat)) return
+        if (lockActive() || (Qt.application.state === Qt.ApplicationActive && !overLock && openChat === chat)) return
         news.push({ conversation: chat, message: message, sender: data.sender, emoji: data.emoji, at: data.at })
         showReactions(key, news, true)
     }
@@ -1701,7 +1840,7 @@ ApplicationWindow {
 
     // The chat on the screen shows its reactions itself: back in front with it open.
     function reactionsSeen() {
-        if (openChat && Qt.application.state === Qt.ApplicationActive && !lockActive()) dropReactions(openChat)
+        if (openChat && Qt.application.state === Qt.ApplicationActive && !overLock && !lockActive()) dropReactions(openChat)
     }
 
     // A message of ours was edited or deleted: what a reactions' notification quotes of it follows.
@@ -1928,7 +2067,8 @@ ApplicationWindow {
         if (!backend.notificationsEnabled
                 || (message.kind === "status" && statusLine.indexOf("call|missed|") !== 0
                     && statusLine.split("|")[0] !== "groupCallStarted")) return
-        if (!lockActive() && Qt.application.state === Qt.ApplicationActive && openChat === message.conversation) {
+        if (!lockActive() && Qt.application.state === Qt.ApplicationActive && !overLock
+                && openChat === message.conversation) {
             // The message is right there, so no notification — only Android's quiet in-app
             // feedback, and none for one that has been standing there or a whole backlog.
             if (!held && !receivingBacklog) window.inAppFeedback()
@@ -1962,6 +2102,7 @@ ApplicationWindow {
         delete reactionNews[identity]
         var n = notifications[identity]
         if (!n) return false
+        if (n.picture) backend.call("dropNotificationPicture", { identity: identity })
         n.close()
         delete notifications[identity]
         // A taken-over one belongs to the JavaScript engine, which collects it from here.
@@ -2564,6 +2705,7 @@ ApplicationWindow {
             //% "The ID was not removed: %1"
             Notices.show(qsTrId("threesea-la-delete-data-failed").arg(Errors.text(kind, message)), Notice.Long, Notice.Center)
         }
+        onNetworkOfflineChanged: if (backend.networkOffline) window.endWake()
         onNetworkChangedSettled: window.wakeOnNetworkChange()
         onCoreEvent: {
             // Held back for now (notify: false) or not, the backlog is still coming.

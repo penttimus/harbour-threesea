@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 TARGET = harbour-threesea
 
-VERSION = 0.4.0
+VERSION = 0.5.0
 DEFINES += APP_VERSION=\\\"$$VERSION\\\"
 
 # i18n: id-based (qsTrId) like Jolla's apps. The base .ts carries the engineering English
@@ -151,11 +151,16 @@ full {
     # of the resource policy, on every device.
     PKGCONFIG += libresourceqt5
     SOURCES += bridge/callclass.cpp bridge/callvolume.cpp
-    HEADERS += bridge/callclass.h bridge/callvolume.h
+    HEADERS += bridge/callclass.h bridge/callvolume.h bridge/headsetvolume.h bridge/systemkeys.h
+    # A call's window above the lock screen (ADR 0041): the window's category goes to the
+    # compositor through Qt's platform interface, whose header is among QtGui's private ones.
+    QT += gui-private
+    SOURCES += bridge/callwindow.cpp
+    HEADERS += bridge/callwindow.h
     SOURCES += bridge/callengine.cpp bridge/dtlscertificate.cpp bridge/groupcallengine.cpp \
-        bridge/earpieceplayer.cpp bridge/videotranscoder.cpp
+        bridge/earpieceplayer.cpp bridge/videotranscoder.cpp bridge/voicetranscoder.cpp
     HEADERS += bridge/callengine.h bridge/dtlscertificate.h bridge/groupcallengine.h bridge/vp8filter.h bridge/camerabranch.h bridge/aec/echocanceller.h \
-        bridge/earpieceplayer.h bridge/videotranscoder.h
+        bridge/earpieceplayer.h bridge/videotranscoder.h bridge/voicetranscoder.h
     # Echo cancellation: the bundled webrtc-audio-processing, built statically by the spec file
     # into WAP_PREFIX (meson, third_party/webrtc-audio-processing). Our wrapper is the only file
     # that sees its headers and needs C++17 like the library (abseil); the app stays C++14.
@@ -171,10 +176,11 @@ full {
     QMAKE_EXTRA_COMPILERS += aec
     LIBS += $$system($$WAP_PC --static --libs webrtc-audio-processing-2)
 }
-DISTFILES += bridge/callengine.cpp bridge/callengine.h bridge/dtlscertificate.cpp bridge/dtlscertificate.h \
+DISTFILES += bridge/callwindow.cpp bridge/callwindow.h bridge/callengine.cpp bridge/callengine.h bridge/dtlscertificate.cpp bridge/dtlscertificate.h \
     bridge/groupcallengine.cpp bridge/groupcallengine.h bridge/vp8filter.h bridge/camerabranch.h bridge/aec/echocanceller.cpp bridge/aec/echocanceller.h \
     bridge/earpieceplayer.cpp bridge/earpieceplayer.h bridge/videotranscoder.cpp bridge/videotranscoder.h \
-    bridge/callclass.cpp bridge/callclass.h bridge/callvolume.cpp bridge/callvolume.h
+    bridge/voicetranscoder.cpp bridge/voicetranscoder.h \
+    bridge/callclass.cpp bridge/callclass.h bridge/callvolume.cpp bridge/callvolume.h bridge/headsetvolume.h bridge/systemkeys.h
 DISTFILES += systemd/harbour-threesea.service
 
 TRANSLATIONS += translations/harbour-threesea.ts \

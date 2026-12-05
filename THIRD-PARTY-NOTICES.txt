@@ -18,7 +18,7 @@ aes 0.8.4: MIT OR Apache-2.0; https://github.com/RustCrypto/block-ciphers
 aes 0.9.4: MIT OR Apache-2.0; https://github.com/RustCrypto/block-ciphers
 aes-gcm 0.10.3: Apache-2.0 OR MIT; https://github.com/RustCrypto/AEADs
 aho-corasick 1.1.5: Unlicense OR MIT; https://github.com/BurntSushi/aho-corasick
-anyhow 1.0.104: MIT OR Apache-2.0; https://github.com/dtolnay/anyhow
+anyhow 1.0.105: MIT OR Apache-2.0; https://github.com/dtolnay/anyhow
 argon2 0.5.3: MIT OR Apache-2.0; https://github.com/RustCrypto/password-hashes/tree/master/argon2
 atomic-waker 1.1.2: Apache-2.0 OR MIT; https://github.com/smol-rs/atomic-waker
 autocfg 1.5.1: Apache-2.0 OR MIT; https://github.com/cuviper/autocfg
@@ -32,7 +32,7 @@ block-padding 0.3.3: MIT OR Apache-2.0; https://github.com/RustCrypto/utils
 bytemuck 1.25.2: Zlib OR Apache-2.0 OR MIT; https://github.com/Lokathor/bytemuck
 byteorder-lite 0.1.0: Unlicense OR MIT; https://github.com/image-rs/byteorder-lite
 bytes 1.12.2: MIT; https://github.com/tokio-rs/bytes
-cc 1.11.2: MIT OR Apache-2.0; https://github.com/rust-lang/cc-rs
+cc 1.12.0: MIT OR Apache-2.0; https://github.com/rust-lang/cc-rs
 cfg-if 1.0.5: MIT OR Apache-2.0; https://github.com/rust-lang/cfg-if
 chacha20 0.9.1: Apache-2.0 OR MIT; https://github.com/RustCrypto/stream-ciphers
 chacha20poly1305 0.10.1: Apache-2.0 OR MIT; https://github.com/RustCrypto/AEADs/tree/master/chacha20poly1305
@@ -42,12 +42,12 @@ cmov 0.5.4: Apache-2.0 OR MIT; https://github.com/RustCrypto/utils
 const-oid 0.10.3: Apache-2.0 OR MIT; https://github.com/RustCrypto/formats
 const_format 0.2.37: Zlib; https://github.com/rodrimati1992/const_format_crates/
 const_format_proc_macros 0.2.37: Zlib; https://github.com/rodrimati1992/const_format_crates/
-constant_time_eq 0.6.1: CC0-1.0 OR MIT-0 OR Apache-2.0; https://codeberg.org/cesarb/constant_time_eq
+constant_time_eq 0.6.2: CC0-1.0 OR MIT-0 OR Apache-2.0; https://codeberg.org/cesarb/constant_time_eq
 convert_case 0.11.0: MIT; https://github.com/rutrum/convert-case
 cpubits 0.1.1: MIT OR Apache-2.0; https://github.com/RustCrypto/utils
 cpufeatures 0.2.17: MIT OR Apache-2.0; https://github.com/RustCrypto/utils
 cpufeatures 0.3.1: MIT OR Apache-2.0; https://github.com/RustCrypto/utils
-crc32fast 1.5.5: MIT OR Apache-2.0; https://github.com/srijs/rust-crc32fast
+crc32fast 1.5.6: MIT OR Apache-2.0; https://github.com/srijs/rust-crc32fast
 crypto-common 0.1.7: MIT OR Apache-2.0; https://github.com/RustCrypto/traits
 crypto-common 0.2.2: MIT OR Apache-2.0; https://github.com/RustCrypto/traits
 crypto_secretbox 0.1.1: Apache-2.0 OR MIT; https://github.com/RustCrypto/nacl-compat/tree/master/crypto_secretbox
@@ -71,13 +71,13 @@ fallible-iterator 0.3.0: MIT/Apache-2.0; https://github.com/sfackler/rust-fallib
 fallible-streaming-iterator 0.1.9: MIT/Apache-2.0; https://github.com/sfackler/fallible-streaming-iterator
 fastrand 2.5.0: Apache-2.0 OR MIT; https://github.com/smol-rs/fastrand
 fdeflate 0.3.7: MIT OR Apache-2.0; https://github.com/image-rs/fdeflate
-find-msvc-tools 0.1.15: MIT OR Apache-2.0; https://github.com/rust-lang/cc-rs
+find-msvc-tools 0.1.16: MIT OR Apache-2.0; https://github.com/rust-lang/cc-rs
 fixedbitset 0.5.9: MIT OR Apache-2.0; https://github.com/petgraph/fixedbitset
 flate2 1.1.11: MIT OR Apache-2.0; https://github.com/rust-lang/flate2-rs
 fnv 1.0.7: Apache-2.0 / MIT; https://github.com/servo/rust-fnv
 foldhash 0.1.5: Zlib; https://github.com/orlp/foldhash
 foldhash 0.2.0: Zlib; https://github.com/orlp/foldhash
-form_urlencoded 1.2.2: MIT OR Apache-2.0; https://github.com/servo/rust-url
+form_urlencoded 1.2.3: MIT OR Apache-2.0; https://github.com/servo/rust-url
 futures-channel 0.3.34: MIT OR Apache-2.0; https://github.com/rust-lang/futures-rs
 futures-core 0.3.34: MIT OR Apache-2.0; https://github.com/rust-lang/futures-rs
 futures-sink 0.3.34: MIT OR Apache-2.0; https://github.com/rust-lang/futures-rs
@@ -91,19 +91,19 @@ getrandom 0.2.17: MIT OR Apache-2.0; https://github.com/rust-random/getrandom
 getrandom 0.3.4: MIT OR Apache-2.0; https://github.com/rust-random/getrandom
 getrandom 0.4.3: MIT OR Apache-2.0; https://github.com/rust-random/getrandom
 ghash 0.5.1: Apache-2.0 OR MIT; https://github.com/RustCrypto/universal-hashes
-h2 0.4.20: MIT; https://github.com/hyperium/h2
+h2 0.4.21: MIT; https://github.com/hyperium/h2
 hashbrown 0.15.5: MIT OR Apache-2.0; https://github.com/rust-lang/hashbrown
-hashbrown 0.17.1: MIT OR Apache-2.0; https://github.com/rust-lang/hashbrown
+hashbrown 0.17.2: MIT OR Apache-2.0; https://github.com/rust-lang/hashbrown
 hashlink 0.12.2: MIT OR Apache-2.0; https://github.com/djc/hashlink
 heck 0.5.0: MIT OR Apache-2.0; https://github.com/withoutboats/heck
 hmac 0.12.1: MIT OR Apache-2.0; https://github.com/RustCrypto/MACs
 hmac 0.13.0: MIT OR Apache-2.0; https://github.com/RustCrypto/MACs
-http 1.5.0: MIT OR Apache-2.0; https://github.com/hyperium/http
+http 1.6.0: MIT OR Apache-2.0; https://github.com/hyperium/http
 http-body 1.1.0: MIT; https://github.com/hyperium/http-body
 http-body-util 0.1.5: MIT; https://github.com/hyperium/http-body
 httparse 1.10.1: MIT OR Apache-2.0; https://github.com/seanmonstar/httparse
 hybrid-array 0.4.15: MIT OR Apache-2.0; https://github.com/RustCrypto/hybrid-array
-hyper 1.12.0: MIT; https://github.com/hyperium/hyper
+hyper 1.13.0: MIT; https://github.com/hyperium/hyper
 hyper-rustls 0.27.10: Apache-2.0 OR ISC OR MIT; https://github.com/rustls/hyper-rustls
 hyper-util 0.1.21: MIT; https://github.com/hyperium/hyper-util
 icu_collections 2.4.0: Unicode-3.0; https://github.com/unicode-org/icu4x
@@ -119,7 +119,7 @@ image 0.25.10: MIT OR Apache-2.0; https://github.com/image-rs/image
 indexmap 2.14.2: Apache-2.0 OR MIT; https://github.com/indexmap-rs/indexmap
 inout 0.1.4: MIT OR Apache-2.0; https://github.com/RustCrypto/utils
 inout 0.2.6: MIT OR Apache-2.0; https://github.com/RustCrypto/utils
-ipnet 2.12.2: MIT OR Apache-2.0; https://github.com/krisprice/ipnet
+ipnet 2.12.3: MIT OR Apache-2.0; https://github.com/krisprice/ipnet
 itertools 0.14.0: MIT OR Apache-2.0; https://github.com/rust-itertools/itertools
 itertools 0.15.0: MIT OR Apache-2.0; https://github.com/rust-itertools/itertools
 itoa 1.0.19: MIT OR Apache-2.0; https://github.com/dtolnay/itoa
@@ -138,18 +138,20 @@ miniz_oxide 0.8.9: MIT OR Zlib OR Apache-2.0; https://github.com/Frommi/miniz_ox
 miniz_oxide 0.9.1: MIT OR Zlib OR Apache-2.0; https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
 mio 1.2.5: MIT; https://github.com/tokio-rs/mio
 moxcms 0.8.1: BSD-3-Clause OR Apache-2.0; https://github.com/awxkee/moxcms.git
+mp3lame-encoder 0.3.0: LGPL-3.0; https://github.com/DoumanAsh/mp3lame-encoder
+mp3lame-sys 0.2.0: LGPL-3.0; https://github.com/DoumanAsh/mp3lame-sys
 multimap 0.10.1: MIT OR Apache-2.0; https://github.com/havarnov/multimap
 num-traits 0.2.19: MIT OR Apache-2.0; https://github.com/rust-num/num-traits
 once_cell 1.21.4: MIT OR Apache-2.0; https://github.com/matklad/once_cell
 opaque-debug 0.3.1: MIT OR Apache-2.0; https://github.com/RustCrypto/utils
 openssl-probe 0.2.2: MIT OR Apache-2.0; https://github.com/rustls/openssl-probe
-opus-pure 0.2.3: BSD-3-Clause; https://github.com/stephenberry/opus-pure
+opus-pure 0.2.5: BSD-3-Clause; https://github.com/stephenberry/opus-pure
 password-hash 0.5.0: MIT OR Apache-2.0; https://github.com/RustCrypto/traits/tree/master/password-hash
 pbkdf2 0.12.2: MIT OR Apache-2.0; https://github.com/RustCrypto/password-hashes/tree/master/pbkdf2
 pbkdf2 0.13.0: MIT OR Apache-2.0; https://github.com/RustCrypto/password-hashes
 percent-encoding 2.3.2: MIT OR Apache-2.0; https://github.com/servo/rust-url/
 petgraph 0.8.3: MIT OR Apache-2.0; https://github.com/petgraph/petgraph
-pin-project-lite 0.2.17: Apache-2.0 OR MIT; https://github.com/taiki-e/pin-project-lite
+pin-project-lite 0.2.19: Apache-2.0 OR MIT; https://github.com/taiki-e/pin-project-lite
 pkg-config 0.3.34: MIT OR Apache-2.0; https://github.com/rust-lang/pkg-config-rs
 png 0.18.1: MIT OR Apache-2.0; https://github.com/image-rs/image-png
 poly1305 0.8.0: Apache-2.0 OR MIT; https://github.com/RustCrypto/universal-hashes
@@ -183,7 +185,7 @@ rqrr 0.11.0: (MIT OR Apache-2.0) AND ISC; https://github.com/WanzenBug/rqrr
 rusqlite 0.42.0: MIT; https://github.com/rusqlite/rusqlite
 rustc_version 0.4.1: MIT OR Apache-2.0; https://github.com/djc/rustc-version-rs
 rustix 1.1.6: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT; https://github.com/bytecodealliance/rustix
-rustls 0.23.46: Apache-2.0 OR ISC OR MIT; https://github.com/rustls/rustls
+rustls 0.23.47: Apache-2.0 OR ISC OR MIT; https://github.com/rustls/rustls
 rustls-native-certs 0.8.5: Apache-2.0 OR ISC OR MIT; https://github.com/rustls/rustls-native-certs
 rustls-pki-types 1.16.0: MIT OR Apache-2.0; https://github.com/rustls/pki-types
 rustls-platform-verifier 0.7.1: MIT OR Apache-2.0; https://github.com/rustls/rustls-platform-verifier
@@ -243,7 +245,7 @@ unicode-segmentation 1.13.3: MIT OR Apache-2.0; https://github.com/unicode-rs/un
 unicode-xid 0.2.6: MIT OR Apache-2.0; https://github.com/unicode-rs/unicode-xid
 universal-hash 0.5.1: MIT OR Apache-2.0; https://github.com/RustCrypto/traits
 untrusted 0.9.0: ISC; https://github.com/briansmith/untrusted
-url 2.5.8: MIT OR Apache-2.0; https://github.com/servo/rust-url
+url 2.5.9: MIT OR Apache-2.0; https://github.com/servo/rust-url
 utf8_iter 1.1.0: Apache-2.0 OR MIT; https://github.com/hsivonen/utf8_iter
 utf_types 1.0.0: Apache-2.0 OR MIT; https://github.com/hsivonen/utf_types
 vcpkg 0.2.15: MIT/Apache-2.0; https://github.com/mcgoo/vcpkg-rs
@@ -254,7 +256,7 @@ writeable 0.6.4: Unicode-3.0; https://github.com/unicode-org/icu4x
 x25519-dalek 2.0.1: BSD-3-Clause; https://github.com/dalek-cryptography/curve25519-dalek/tree/main/x25519-dalek
 yoke 0.8.4: Unicode-3.0; https://github.com/unicode-org/icu4x
 yoke-derive 0.8.4: Unicode-3.0; https://github.com/unicode-org/icu4x
-zerocopy 0.8.63: BSD-2-Clause OR Apache-2.0 OR MIT; https://github.com/google/zerocopy
+zerocopy 0.8.66: BSD-2-Clause OR Apache-2.0 OR MIT; https://github.com/google/zerocopy
 zerofrom 0.1.8: Unicode-3.0; https://github.com/unicode-org/icu4x
 zerofrom-derive 0.1.8: Unicode-3.0; https://github.com/unicode-org/icu4x
 zeroize 1.9.2: Apache-2.0 OR MIT; https://github.com/RustCrypto/utils
@@ -262,9 +264,9 @@ zeroize_derive 1.5.0: Apache-2.0 OR MIT; https://github.com/RustCrypto/utils
 zerotrie 0.2.5: Unicode-3.0; https://github.com/unicode-org/icu4x
 zerovec 0.11.9: Unicode-3.0; https://github.com/unicode-org/icu4x
 zerovec-derive 0.11.7: Unicode-3.0; https://github.com/unicode-org/icu4x
-zip 9.7.0: MIT; https://github.com/zip-rs/zip2
+zip 9.9.0: MIT; https://github.com/zip-rs/zip2
 zmij 1.0.23: MIT; https://github.com/dtolnay/zmij
-zune-core 0.5.3: MIT OR Apache-2.0 OR Zlib; https://github.com/etemesi254/zune-image
+zune-core 0.5.4: MIT OR Apache-2.0 OR Zlib; https://github.com/etemesi254/zune-image
 zune-jpeg 0.5.15: MIT OR Apache-2.0 OR Zlib; https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg
 
 ==============================================================================
@@ -306,6 +308,17 @@ Emoji search terms: from threema-android by Threema AG, AGPL-3.0 (see LICENSE). 
 derived from the emoji annotations of the Unicode Common Locale Data Repository (CLDR),
 https://cldr.unicode.org/, under the Unicode License v3, whose text is below with the crates' licence texts ("Used by: Unicode
 CLDR").
+
+==============================================================================
+LAME (libmp3lame 4.0, the MP3 encoder of voice messages; its encoder only, no decoder),
+https://lame.sourceforge.io, bundled by the crate mp3lame-sys and built into the core.
+LGPL-2.0-or-later (each file: "either version 2 of the License, or (at your option) any later
+version"); the texts are below with mp3lame-sys's (lame-4.0/COPYING, lame-4.0/LICENSE).
+Copyright (c) 1999-2019 Mark Taylor, Takehiro Tominaga, Robert Hegemann, Gabriel Bouvigne,
+Alexander Leidinger, Albert L. Faber, Naoki Shibata, Jonathan Dee, John Dahlstrom, Don Melton,
+David Robinson and Glen Sawyer, and the LAME project.
+FFT/FHT routines: Copyright 1988, 1993 Ron Mayer; Copyright (c) 1999-2000 Takehiro Tominaga.
+Credit asked for by Ron Mayer: Euler, Gauss, Hartley, Buneman and Mayer; with Mather and Takehiro.
 
 ==============================================================================
 webrtc-audio-processing (Full flavour: echo cancellation in calls), from Google's WebRTC,
@@ -2834,7 +2847,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-Used by: adler2 2.0.1 (LICENSE-MIT), anyhow 1.0.104 (LICENSE-MIT), atomic-waker 1.1.2 (LICENSE-MIT), displaydoc 0.2.7 (LICENSE-MIT), fastrand 2.5.0 (LICENSE-MIT), itoa 1.0.19 (LICENSE-MIT), lazy_static 1.5.1 (LICENSE-MIT), linux-raw-sys 0.12.1 (LICENSE-MIT), once_cell 1.21.4 (LICENSE-MIT), pin-project-lite 0.2.17 (LICENSE-MIT), prettyplease 0.2.37 (LICENSE-MIT), proc-macro2 1.0.107 (LICENSE-MIT), quote 1.0.47 (LICENSE-MIT), rustix 1.1.6 (LICENSE-MIT), rustversion 1.0.23 (LICENSE-MIT), semver 1.0.28 (LICENSE-MIT), serde 1.0.229 (LICENSE-MIT), serde_core 1.0.229 (LICENSE-MIT), serde_derive 1.0.229 (LICENSE-MIT), serde_json 1.0.154 (LICENSE-MIT), serde_repr 0.1.21 (LICENSE-MIT), syn 2.0.119 (LICENSE-MIT), syn 3.0.10 (LICENSE-MIT), thiserror 2.0.21 (LICENSE-MIT), thiserror-impl 2.0.21 (LICENSE-MIT), typed-path 0.13.0 (LICENSE-MIT), unicode-ident 1.0.27 (LICENSE-MIT), zmij 1.0.23 (LICENSE-MIT)
+Used by: adler2 2.0.1 (LICENSE-MIT), anyhow 1.0.105 (LICENSE-MIT), atomic-waker 1.1.2 (LICENSE-MIT), displaydoc 0.2.7 (LICENSE-MIT), fastrand 2.5.0 (LICENSE-MIT), itoa 1.0.19 (LICENSE-MIT), lazy_static 1.5.1 (LICENSE-MIT), linux-raw-sys 0.12.1 (LICENSE-MIT), once_cell 1.21.4 (LICENSE-MIT), pin-project-lite 0.2.19 (LICENSE-MIT), prettyplease 0.2.37 (LICENSE-MIT), proc-macro2 1.0.107 (LICENSE-MIT), quote 1.0.47 (LICENSE-MIT), rustix 1.1.6 (LICENSE-MIT), rustversion 1.0.23 (LICENSE-MIT), semver 1.0.28 (LICENSE-MIT), serde 1.0.229 (LICENSE-MIT), serde_core 1.0.229 (LICENSE-MIT), serde_derive 1.0.229 (LICENSE-MIT), serde_json 1.0.154 (LICENSE-MIT), serde_repr 0.1.21 (LICENSE-MIT), syn 2.0.119 (LICENSE-MIT), syn 3.0.10 (LICENSE-MIT), thiserror 2.0.21 (LICENSE-MIT), thiserror-impl 2.0.21 (LICENSE-MIT), typed-path 0.13.0 (LICENSE-MIT), unicode-ident 1.0.27 (LICENSE-MIT), zmij 1.0.23 (LICENSE-MIT)
 ==============================================================================
 
 Permission is hereby granted, free of charge, to any
@@ -3253,7 +3266,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 For more information, please refer to <http://unlicense.org/>
 
 ==============================================================================
-Used by: anyhow 1.0.104 (LICENSE-APACHE), constant_time_eq 0.6.1 (LICENSE-APACHE), itoa 1.0.19 (LICENSE-APACHE), libc 0.2.191 (LICENSE-APACHE), prettyplease 0.2.37 (LICENSE-APACHE), proc-macro2 1.0.107 (LICENSE-APACHE), proc-macro2-diagnostics 0.10.1 (LICENSE-APACHE), quote 1.0.47 (LICENSE-APACHE), rustversion 1.0.23 (LICENSE-APACHE), semver 1.0.28 (LICENSE-APACHE), serde 1.0.229 (LICENSE-APACHE), serde_core 1.0.229 (LICENSE-APACHE), serde_derive 1.0.229 (LICENSE-APACHE), serde_json 1.0.154 (LICENSE-APACHE), serde_repr 0.1.21 (LICENSE-APACHE), syn 2.0.119 (LICENSE-APACHE), syn 3.0.10 (LICENSE-APACHE), thiserror 2.0.21 (LICENSE-APACHE), thiserror-impl 2.0.21 (LICENSE-APACHE), typed-path 0.13.0 (LICENSE-APACHE), unicode-ident 1.0.27 (LICENSE-APACHE)
+Used by: anyhow 1.0.105 (LICENSE-APACHE), constant_time_eq 0.6.2 (LICENSE-APACHE), itoa 1.0.19 (LICENSE-APACHE), libc 0.2.191 (LICENSE-APACHE), prettyplease 0.2.37 (LICENSE-APACHE), proc-macro2 1.0.107 (LICENSE-APACHE), proc-macro2-diagnostics 0.10.1 (LICENSE-APACHE), quote 1.0.47 (LICENSE-APACHE), rustversion 1.0.23 (LICENSE-APACHE), semver 1.0.28 (LICENSE-APACHE), serde 1.0.229 (LICENSE-APACHE), serde_core 1.0.229 (LICENSE-APACHE), serde_derive 1.0.229 (LICENSE-APACHE), serde_json 1.0.154 (LICENSE-APACHE), serde_repr 0.1.21 (LICENSE-APACHE), syn 2.0.119 (LICENSE-APACHE), syn 3.0.10 (LICENSE-APACHE), thiserror 2.0.21 (LICENSE-APACHE), thiserror-impl 2.0.21 (LICENSE-APACHE), typed-path 0.13.0 (LICENSE-APACHE), unicode-ident 1.0.27 (LICENSE-APACHE)
 ==============================================================================
 
 Apache License
@@ -3464,7 +3477,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Used by: atomic-waker 1.1.2 (LICENSE-APACHE), autocfg 1.5.1 (LICENSE-APACHE), base64 0.23.1 (LICENSE-APACHE), bitflags 2.13.2 (LICENSE-APACHE), cc 1.11.2 (LICENSE-APACHE), cfg-if 1.0.5 (LICENSE-APACHE), displaydoc 0.2.7 (LICENSE-APACHE), either 1.19.0 (LICENSE-APACHE), equivalent 1.0.3 (LICENSE-APACHE), errno 0.3.15 (LICENSE-APACHE), fastrand 2.5.0 (LICENSE-APACHE), find-msvc-tools 0.1.15 (LICENSE-APACHE), fixedbitset 0.5.9 (LICENSE-APACHE), flate2 1.1.11 (LICENSE-APACHE), fnv 1.0.7 (LICENSE-APACHE), form_urlencoded 1.2.2 (LICENSE-APACHE), hashbrown 0.15.5 (LICENSE-APACHE), hashbrown 0.17.1 (LICENSE-APACHE), heck 0.5.0 (LICENSE-APACHE), httparse 1.10.1 (LICENSE-APACHE), hyper-rustls 0.27.10 (LICENSE-APACHE), idna 1.1.0 (LICENSE-APACHE), idna_adapter 1.2.2 (LICENSE-APACHE), indexmap 2.14.2 (LICENSE-APACHE), itertools 0.14.0 (LICENSE-APACHE), itertools 0.15.0 (LICENSE-APACHE), lazy_static 1.5.1 (LICENSE-APACHE), linux-raw-sys 0.12.1 (LICENSE-APACHE), log 0.4.35 (LICENSE-APACHE), multimap 0.10.1 (LICENSE-APACHE), num-traits 0.2.19 (LICENSE-APACHE), once_cell 1.21.4 (LICENSE-APACHE), openssl-probe 0.2.2 (LICENSE-APACHE), percent-encoding 2.3.2 (LICENSE-APACHE), petgraph 0.8.3 (LICENSE-APACHE), pkg-config 0.3.34 (LICENSE-APACHE), png 0.18.1 (LICENSE-APACHE), prost 0.14.4 (LICENSE), prost-build 0.14.4 (LICENSE), prost-derive 0.14.6 (LICENSE), prost-types 0.14.4 (LICENSE), regex 1.13.2 (LICENSE-APACHE), regex-automata 0.4.19 (LICENSE-APACHE), regex-syntax 0.8.12 (LICENSE-APACHE), rustc_version 0.4.1 (LICENSE-APACHE), rustix 1.1.6 (LICENSE-APACHE), rustls 0.23.46 (LICENSE-APACHE), rustls-native-certs 0.8.5 (LICENSE-APACHE), smallvec 1.16.6 (LICENSE-APACHE), socket2 0.6.5 (LICENSE-APACHE), stable_deref_trait 1.2.1 (LICENSE-APACHE), tempfile 3.27.0 (LICENSE-APACHE), thread_local 1.1.10 (LICENSE-APACHE), tungstenite 0.29.0 (LICENSE-APACHE), unicode-segmentation 1.13.3 (LICENSE-APACHE), unicode-xid 0.2.6 (LICENSE-APACHE), url 2.5.8 (LICENSE-APACHE), vcpkg 0.2.15 (LICENSE-APACHE), version_check 0.9.5 (LICENSE-APACHE)
+Used by: atomic-waker 1.1.2 (LICENSE-APACHE), autocfg 1.5.1 (LICENSE-APACHE), base64 0.23.1 (LICENSE-APACHE), bitflags 2.13.2 (LICENSE-APACHE), cc 1.12.0 (LICENSE-APACHE), cfg-if 1.0.5 (LICENSE-APACHE), displaydoc 0.2.7 (LICENSE-APACHE), either 1.19.0 (LICENSE-APACHE), equivalent 1.0.3 (LICENSE-APACHE), errno 0.3.15 (LICENSE-APACHE), fastrand 2.5.0 (LICENSE-APACHE), find-msvc-tools 0.1.16 (LICENSE-APACHE), fixedbitset 0.5.9 (LICENSE-APACHE), flate2 1.1.11 (LICENSE-APACHE), fnv 1.0.7 (LICENSE-APACHE), form_urlencoded 1.2.3 (LICENSE-APACHE), hashbrown 0.15.5 (LICENSE-APACHE), hashbrown 0.17.2 (LICENSE-APACHE), heck 0.5.0 (LICENSE-APACHE), httparse 1.10.1 (LICENSE-APACHE), hyper-rustls 0.27.10 (LICENSE-APACHE), idna 1.1.0 (LICENSE-APACHE), idna_adapter 1.2.2 (LICENSE-APACHE), indexmap 2.14.2 (LICENSE-APACHE), itertools 0.14.0 (LICENSE-APACHE), itertools 0.15.0 (LICENSE-APACHE), lazy_static 1.5.1 (LICENSE-APACHE), linux-raw-sys 0.12.1 (LICENSE-APACHE), log 0.4.35 (LICENSE-APACHE), multimap 0.10.1 (LICENSE-APACHE), num-traits 0.2.19 (LICENSE-APACHE), once_cell 1.21.4 (LICENSE-APACHE), openssl-probe 0.2.2 (LICENSE-APACHE), percent-encoding 2.3.2 (LICENSE-APACHE), petgraph 0.8.3 (LICENSE-APACHE), pkg-config 0.3.34 (LICENSE-APACHE), png 0.18.1 (LICENSE-APACHE), prost 0.14.4 (LICENSE), prost-build 0.14.4 (LICENSE), prost-derive 0.14.6 (LICENSE), prost-types 0.14.4 (LICENSE), regex 1.13.2 (LICENSE-APACHE), regex-automata 0.4.19 (LICENSE-APACHE), regex-syntax 0.8.12 (LICENSE-APACHE), rustc_version 0.4.1 (LICENSE-APACHE), rustix 1.1.6 (LICENSE-APACHE), rustls 0.23.47 (LICENSE-APACHE), rustls-native-certs 0.8.5 (LICENSE-APACHE), smallvec 1.16.6 (LICENSE-APACHE), socket2 0.6.5 (LICENSE-APACHE), stable_deref_trait 1.2.1 (LICENSE-APACHE), tempfile 3.27.0 (LICENSE-APACHE), thread_local 1.1.10 (LICENSE-APACHE), tungstenite 0.29.0 (LICENSE-APACHE), unicode-segmentation 1.13.3 (LICENSE-APACHE), unicode-xid 0.2.6 (LICENSE-APACHE), url 2.5.9 (LICENSE-APACHE), vcpkg 0.2.15 (LICENSE-APACHE), version_check 0.9.5 (LICENSE-APACHE)
 ==============================================================================
 
 Apache License
@@ -4054,7 +4067,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Used by: cc 1.11.2 (LICENSE-MIT), cfg-if 1.0.5 (LICENSE-MIT), find-msvc-tools 0.1.15 (LICENSE-MIT), openssl-probe 0.2.2 (LICENSE-MIT), pkg-config 0.3.34 (LICENSE-MIT), socket2 0.6.5 (LICENSE-MIT)
+Used by: cc 1.12.0 (LICENSE-MIT), cfg-if 1.0.5 (LICENSE-MIT), find-msvc-tools 0.1.16 (LICENSE-MIT), openssl-probe 0.2.2 (LICENSE-MIT), pkg-config 0.3.34 (LICENSE-MIT), socket2 0.6.5 (LICENSE-MIT)
 ==============================================================================
 
 Copyright (c) 2014 Alex Crichton
@@ -4174,7 +4187,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Used by: cmov 0.5.4 (LICENSE-APACHE), ctutils 0.4.8 (LICENSE-APACHE), qrcode 0.14.1 (LICENSE-APACHE.txt), rustls-platform-verifier 0.7.1 (LICENSE-APACHE), utf8_iter 1.1.0 (LICENSE-APACHE), utf_types 1.0.0 (LICENSE-APACHE), zeroize 1.9.2 (LICENSE-APACHE), zeroize_derive 1.5.0 (LICENSE-APACHE), zune-core 0.5.3 (LICENSE-APACHE), zune-jpeg 0.5.15 (LICENSE-APACHE)
+Used by: cmov 0.5.4 (LICENSE-APACHE), ctutils 0.4.8 (LICENSE-APACHE), qrcode 0.14.1 (LICENSE-APACHE.txt), rustls-platform-verifier 0.7.1 (LICENSE-APACHE), utf8_iter 1.1.0 (LICENSE-APACHE), utf_types 1.0.0 (LICENSE-APACHE), zeroize 1.9.2 (LICENSE-APACHE), zeroize_derive 1.5.0 (LICENSE-APACHE), zune-core 0.5.4 (LICENSE-APACHE), zune-jpeg 0.5.15 (LICENSE-APACHE)
 ==============================================================================
 
 Apache License
@@ -4462,7 +4475,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 ==============================================================================
-Used by: constant_time_eq 0.6.1 (LICENSE-CC0)
+Used by: constant_time_eq 0.6.2 (LICENSE-CC0)
 ==============================================================================
 
 Creative Commons Legal Code
@@ -4588,7 +4601,7 @@ express Statement of Purpose.
     this CC0 or use of the Work.
 
 ==============================================================================
-Used by: constant_time_eq 0.6.1 (LICENSE-MIT0)
+Used by: constant_time_eq 0.6.2 (LICENSE-MIT0)
 ==============================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a
@@ -4693,7 +4706,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Used by: crc32fast 1.5.5 (LICENSE-APACHE), fallible-iterator 0.3.0 (LICENSE-APACHE), fallible-streaming-iterator 0.1.9 (LICENSE-APACHE)
+Used by: crc32fast 1.5.6 (LICENSE-APACHE), fallible-iterator 0.3.0 (LICENSE-APACHE), fallible-streaming-iterator 0.1.9 (LICENSE-APACHE)
 ==============================================================================
 
 Apache License
@@ -4899,7 +4912,7 @@ Apache License
    limitations under the License.
 
 ==============================================================================
-Used by: crc32fast 1.5.5 (LICENSE-MIT)
+Used by: crc32fast 1.5.6 (LICENSE-MIT)
 ==============================================================================
 
 MIT License
@@ -5873,7 +5886,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-Used by: fdeflate 0.3.7 (LICENSE-APACHE), image 0.25.10 (LICENSE-APACHE), miniz_oxide 0.8.9 (LICENSE-APACHE.md), miniz_oxide 0.9.1 (LICENSE-APACHE.md), pin-project-lite 0.2.17 (LICENSE-APACHE), sync_wrapper 1.0.2 (LICENSE)
+Used by: fdeflate 0.3.7 (LICENSE-APACHE), image 0.25.10 (LICENSE-APACHE), miniz_oxide 0.8.9 (LICENSE-APACHE.md), miniz_oxide 0.9.1 (LICENSE-APACHE.md), pin-project-lite 0.2.19 (LICENSE-APACHE), sync_wrapper 1.0.2 (LICENSE)
 ==============================================================================
 
 Apache License
@@ -6198,7 +6211,7 @@ the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 ==============================================================================
-Used by: form_urlencoded 1.2.2 (LICENSE-MIT)
+Used by: form_urlencoded 1.2.3 (LICENSE-MIT)
 ==============================================================================
 
 Copyright (c) 2013-2016 The rust-url developers
@@ -7058,7 +7071,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Used by: h2 0.4.20 (LICENSE)
+Used by: h2 0.4.21 (LICENSE)
 ==============================================================================
 
 Copyright (c) 2017 h2 authors
@@ -7088,7 +7101,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Used by: hashbrown 0.15.5 (LICENSE-MIT), hashbrown 0.17.1 (LICENSE-MIT)
+Used by: hashbrown 0.15.5 (LICENSE-MIT), hashbrown 0.17.2 (LICENSE-MIT)
 ==============================================================================
 
 Copyright (c) 2016 Amanieu d'Antras
@@ -7385,7 +7398,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Used by: http 1.5.0 (LICENSE-APACHE)
+Used by: http 1.6.0 (LICENSE-APACHE)
 ==============================================================================
 
 Apache License
@@ -7591,7 +7604,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-Used by: http 1.5.0 (LICENSE-MIT)
+Used by: http 1.6.0 (LICENSE-MIT)
 ==============================================================================
 
 Copyright (c) 2017 http-rs authors
@@ -7675,7 +7688,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-Used by: hyper 1.12.0 (LICENSE)
+Used by: hyper 1.13.0 (LICENSE)
 ==============================================================================
 
 Copyright (c) 2014-2026 Sean McArthur
@@ -7699,7 +7712,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-Used by: hyper-rustls 0.27.10 (LICENSE-ISC), rustls 0.23.46 (LICENSE-ISC), rustls-native-certs 0.8.5 (LICENSE-ISC)
+Used by: hyper-rustls 0.27.10 (LICENSE-ISC), rustls 0.23.47 (LICENSE-ISC), rustls-native-certs 0.8.5 (LICENSE-ISC)
 ==============================================================================
 
 ISC License (ISC)
@@ -7719,7 +7732,7 @@ ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
 ==============================================================================
-Used by: hyper-rustls 0.27.10 (LICENSE-MIT), rustls 0.23.46 (LICENSE-MIT), rustls-native-certs 0.8.5 (LICENSE-MIT)
+Used by: hyper-rustls 0.27.10 (LICENSE-MIT), rustls 0.23.47 (LICENSE-MIT), rustls-native-certs 0.8.5 (LICENSE-MIT)
 ==============================================================================
 
 Copyright (c) 2016 Joseph Birr-Pixton <jpixton@gmail.com>
@@ -7824,7 +7837,7 @@ Portions of ICU4X may have been adapted from ICU4C and/or ICU4J.
 ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 
 ==============================================================================
-Used by: idna 1.1.0 (LICENSE-MIT), percent-encoding 2.3.2 (LICENSE-MIT), url 2.5.8 (LICENSE-MIT)
+Used by: idna 1.1.0 (LICENSE-MIT), percent-encoding 2.3.2 (LICENSE-MIT), url 2.5.9 (LICENSE-MIT)
 ==============================================================================
 
 Copyright (c) 2013-2025 The rust-url developers
@@ -7976,7 +7989,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Used by: ipnet 2.12.2 (LICENSE-APACHE)
+Used by: ipnet 2.12.3 (LICENSE-APACHE)
 ==============================================================================
 
 Apache License
@@ -8182,7 +8195,7 @@ Apache License
    limitations under the License.
 
 ==============================================================================
-Used by: ipnet 2.12.2 (LICENSE-MIT)
+Used by: ipnet 2.12.3 (LICENSE-MIT)
 ==============================================================================
 
 Copyright 2017 Juniper Networks, Inc.
@@ -8916,6 +8929,681 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
+Used by: mp3lame-encoder 0.3.0 (LICENSE), mp3lame-sys 0.2.0 (LICENSE)
+==============================================================================
+
+GNU LESSER GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+
+  This version of the GNU Lesser General Public License incorporates
+the terms and conditions of version 3 of the GNU General Public
+License, supplemented by the additional permissions listed below.
+
+  0. Additional Definitions.
+
+  As used herein, "this License" refers to version 3 of the GNU Lesser
+General Public License, and the "GNU GPL" refers to version 3 of the GNU
+General Public License.
+
+  "The Library" refers to a covered work governed by this License,
+other than an Application or a Combined Work as defined below.
+
+  An "Application" is any work that makes use of an interface provided
+by the Library, but which is not otherwise based on the Library.
+Defining a subclass of a class defined by the Library is deemed a mode
+of using an interface provided by the Library.
+
+  A "Combined Work" is a work produced by combining or linking an
+Application with the Library.  The particular version of the Library
+with which the Combined Work was made is also called the "Linked
+Version".
+
+  The "Minimal Corresponding Source" for a Combined Work means the
+Corresponding Source for the Combined Work, excluding any source code
+for portions of the Combined Work that, considered in isolation, are
+based on the Application, and not on the Linked Version.
+
+  The "Corresponding Application Code" for a Combined Work means the
+object code and/or source code for the Application, including any data
+and utility programs needed for reproducing the Combined Work from the
+Application, but excluding the System Libraries of the Combined Work.
+
+  1. Exception to Section 3 of the GNU GPL.
+
+  You may convey a covered work under sections 3 and 4 of this License
+without being bound by section 3 of the GNU GPL.
+
+  2. Conveying Modified Versions.
+
+  If you modify a copy of the Library, and, in your modifications, a
+facility refers to a function or data to be supplied by an Application
+that uses the facility (other than as an argument passed when the
+facility is invoked), then you may convey a copy of the modified
+version:
+
+   a) under this License, provided that you make a good faith effort to
+   ensure that, in the event an Application does not supply the
+   function or data, the facility still operates, and performs
+   whatever part of its purpose remains meaningful, or
+
+   b) under the GNU GPL, with none of the additional permissions of
+   this License applicable to that copy.
+
+  3. Object Code Incorporating Material from Library Header Files.
+
+  The object code form of an Application may incorporate material from
+a header file that is part of the Library.  You may convey such object
+code under terms of your choice, provided that, if the incorporated
+material is not limited to numerical parameters, data structure
+layouts and accessors, or small macros, inline functions and templates
+(ten or fewer lines in length), you do both of the following:
+
+   a) Give prominent notice with each copy of the object code that the
+   Library is used in it and that the Library and its use are
+   covered by this License.
+
+   b) Accompany the object code with a copy of the GNU GPL and this license
+   document.
+
+  4. Combined Works.
+
+  You may convey a Combined Work under terms of your choice that,
+taken together, effectively do not restrict modification of the
+portions of the Library contained in the Combined Work and reverse
+engineering for debugging such modifications, if you also do each of
+the following:
+
+   a) Give prominent notice with each copy of the Combined Work that
+   the Library is used in it and that the Library and its use are
+   covered by this License.
+
+   b) Accompany the Combined Work with a copy of the GNU GPL and this license
+   document.
+
+   c) For a Combined Work that displays copyright notices during
+   execution, include the copyright notice for the Library among
+   these notices, as well as a reference directing the user to the
+   copies of the GNU GPL and this license document.
+
+   d) Do one of the following:
+
+       0) Convey the Minimal Corresponding Source under the terms of this
+       License, and the Corresponding Application Code in a form
+       suitable for, and under terms that permit, the user to
+       recombine or relink the Application with a modified version of
+       the Linked Version to produce a modified Combined Work, in the
+       manner specified by section 6 of the GNU GPL for conveying
+       Corresponding Source.
+
+       1) Use a suitable shared library mechanism for linking with the
+       Library.  A suitable mechanism is one that (a) uses at run time
+       a copy of the Library already present on the user's computer
+       system, and (b) will operate properly with a modified version
+       of the Library that is interface-compatible with the Linked
+       Version.
+
+   e) Provide Installation Information, but only if you would otherwise
+   be required to provide such information under section 6 of the
+   GNU GPL, and only to the extent that such information is
+   necessary to install and execute a modified version of the
+   Combined Work produced by recombining or relinking the
+   Application with a modified version of the Linked Version. (If
+   you use option 4d0, the Installation Information must accompany
+   the Minimal Corresponding Source and Corresponding Application
+   Code. If you use option 4d1, you must provide the Installation
+   Information in the manner specified by section 6 of the GNU GPL
+   for conveying Corresponding Source.)
+
+  5. Combined Libraries.
+
+  You may place library facilities that are a work based on the
+Library side by side in a single library together with other library
+facilities that are not Applications and are not covered by this
+License, and convey such a combined library under terms of your
+choice, if you do both of the following:
+
+   a) Accompany the combined library with a copy of the same work based
+   on the Library, uncombined with any other library facilities,
+   conveyed under the terms of this License.
+
+   b) Give prominent notice with the combined library that part of it
+   is a work based on the Library, and explaining where to find the
+   accompanying uncombined form of the same work.
+
+  6. Revised Versions of the GNU Lesser General Public License.
+
+  The Free Software Foundation may publish revised and/or new versions
+of the GNU Lesser General Public License from time to time. Such new
+versions will be similar in spirit to the present version, but may
+differ in detail to address new problems or concerns.
+
+  Each version is given a distinguishing version number. If the
+Library as you received it specifies that a certain numbered version
+of the GNU Lesser General Public License "or any later version"
+applies to it, you have the option of following the terms and
+conditions either of that published version or of any later version
+published by the Free Software Foundation. If the Library as you
+received it does not specify a version number of the GNU Lesser
+General Public License, you may choose any version of the GNU Lesser
+General Public License ever published by the Free Software Foundation.
+
+  If the Library as you received it specifies that a proxy can decide
+whether future versions of the GNU Lesser General Public License shall
+apply, that proxy's public statement of acceptance of any version is
+permanent authorization for you to choose that version for the
+Library.
+
+==============================================================================
+Used by: mp3lame-sys 0.2.0 (lame-4.0/COPYING)
+==============================================================================
+
+GNU LIBRARY GENERAL PUBLIC LICENSE
+		       Version 2, June 1991
+
+ Copyright (C) 1991 Free Software Foundation, Inc.
+ 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA
+
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+[This is the first released version of the library GPL.  It is
+ numbered 2 because it goes with version 2 of the ordinary GPL.]
+
+			    Preamble
+
+  The licenses for most software are designed to take away your
+freedom to share and change it.  By contrast, the GNU General Public
+Licenses are intended to guarantee your freedom to share and change
+free software--to make sure the software is free for all its users.
+
+  This license, the Library General Public License, applies to some
+specially designated Free Software Foundation software, and to any
+other libraries whose authors decide to use it.  You can use it for
+your libraries, too.
+
+  When we speak of free software, we are referring to freedom, not
+price.  Our General Public Licenses are designed to make sure that you
+have the freedom to distribute copies of free software (and charge for
+this service if you wish), that you receive source code or can get it
+if you want it, that you can change the software or use pieces of it
+in new free programs; and that you know you can do these things.
+
+  To protect your rights, we need to make restrictions that forbid
+anyone to deny you these rights or to ask you to surrender the rights.
+These restrictions translate to certain responsibilities for you if
+you distribute copies of the library, or if you modify it.
+
+  For example, if you distribute copies of the library, whether gratis
+or for a fee, you must give the recipients all the rights that we gave
+you.  You must make sure that they, too, receive or can get the source
+code.  If you link a program with the library, you must provide
+complete object files to the recipients so that they can relink them
+with the library, after making changes to the library and recompiling
+it.  And you must show them these terms so they know their rights.
+
+  Our method of protecting your rights has two steps: (1) copyright
+the library, and (2) offer you this license which gives you legal
+permission to copy, distribute and/or modify the library.
+
+  Also, for each distributor's protection, we want to make certain
+that everyone understands that there is no warranty for this free
+library.  If the library is modified by someone else and passed on, we
+want its recipients to know that what they have is not the original
+version, so that any problems introduced by others will not reflect on
+the original authors' reputations.
+
+  Finally, any free program is threatened constantly by software
+patents.  We wish to avoid the danger that companies distributing free
+software will individually obtain patent licenses, thus in effect
+transforming the program into proprietary software.  To prevent this,
+we have made it clear that any patent must be licensed for everyone's
+free use or not licensed at all.
+
+  Most GNU software, including some libraries, is covered by the ordinary
+GNU General Public License, which was designed for utility programs.  This
+license, the GNU Library General Public License, applies to certain
+designated libraries.  This license is quite different from the ordinary
+one; be sure to read it in full, and don't assume that anything in it is
+the same as in the ordinary license.
+
+  The reason we have a separate public license for some libraries is that
+they blur the distinction we usually make between modifying or adding to a
+program and simply using it.  Linking a program with a library, without
+changing the library, is in some sense simply using the library, and is
+analogous to running a utility program or application program.  However, in
+a textual and legal sense, the linked executable is a combined work, a
+derivative of the original library, and the ordinary General Public License
+treats it as such.
+
+  Because of this blurred distinction, using the ordinary General
+Public License for libraries did not effectively promote software
+sharing, because most developers did not use the libraries.  We
+concluded that weaker conditions might promote sharing better.
+
+  However, unrestricted linking of non-free programs would deprive the
+users of those programs of all benefit from the free status of the
+libraries themselves.  This Library General Public License is intended to
+permit developers of non-free programs to use free libraries, while
+preserving your freedom as a user of such programs to change the free
+libraries that are incorporated in them.  (We have not seen how to achieve
+this as regards changes in header files, but we have achieved it as regards
+changes in the actual functions of the Library.)  The hope is that this
+will lead to faster development of free libraries.
+
+  The precise terms and conditions for copying, distribution and
+modification follow.  Pay close attention to the difference between a
+"work based on the library" and a "work that uses the library".  The
+former contains code derived from the library, while the latter only
+works together with the library.
+
+  Note that it is possible for a library to be covered by the ordinary
+General Public License rather than by this special one.
+
+		  GNU LIBRARY GENERAL PUBLIC LICENSE
+   TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
+
+  0. This License Agreement applies to any software library which
+contains a notice placed by the copyright holder or other authorized
+party saying it may be distributed under the terms of this Library
+General Public License (also called "this License").  Each licensee is
+addressed as "you".
+
+  A "library" means a collection of software functions and/or data
+prepared so as to be conveniently linked with application programs
+(which use some of those functions and data) to form executables.
+
+  The "Library", below, refers to any such software library or work
+which has been distributed under these terms.  A "work based on the
+Library" means either the Library or any derivative work under
+copyright law: that is to say, a work containing the Library or a
+portion of it, either verbatim or with modifications and/or translated
+straightforwardly into another language.  (Hereinafter, translation is
+included without limitation in the term "modification".)
+
+  "Source code" for a work means the preferred form of the work for
+making modifications to it.  For a library, complete source code means
+all the source code for all modules it contains, plus any associated
+interface definition files, plus the scripts used to control compilation
+and installation of the library.
+
+  Activities other than copying, distribution and modification are not
+covered by this License; they are outside its scope.  The act of
+running a program using the Library is not restricted, and output from
+such a program is covered only if its contents constitute a work based
+on the Library (independent of the use of the Library in a tool for
+writing it).  Whether that is true depends on what the Library does
+and what the program that uses the Library does.
+
+  1. You may copy and distribute verbatim copies of the Library's
+complete source code as you receive it, in any medium, provided that
+you conspicuously and appropriately publish on each copy an
+appropriate copyright notice and disclaimer of warranty; keep intact
+all the notices that refer to this License and to the absence of any
+warranty; and distribute a copy of this License along with the
+Library.
+
+  You may charge a fee for the physical act of transferring a copy,
+and you may at your option offer warranty protection in exchange for a
+fee.
+
+  2. You may modify your copy or copies of the Library or any portion
+of it, thus forming a work based on the Library, and copy and
+distribute such modifications or work under the terms of Section 1
+above, provided that you also meet all of these conditions:
+
+    a) The modified work must itself be a software library.
+
+    b) You must cause the files modified to carry prominent notices
+    stating that you changed the files and the date of any change.
+
+    c) You must cause the whole of the work to be licensed at no
+    charge to all third parties under the terms of this License.
+
+    d) If a facility in the modified Library refers to a function or a
+    table of data to be supplied by an application program that uses
+    the facility, other than as an argument passed when the facility
+    is invoked, then you must make a good faith effort to ensure that,
+    in the event an application does not supply such function or
+    table, the facility still operates, and performs whatever part of
+    its purpose remains meaningful.
+
+    (For example, a function in a library to compute square roots has
+    a purpose that is entirely well-defined independent of the
+    application.  Therefore, Subsection 2d requires that any
+    application-supplied function or table used by this function must
+    be optional: if the application does not supply it, the square
+    root function must still compute square roots.)
+
+These requirements apply to the modified work as a whole.  If
+identifiable sections of that work are not derived from the Library,
+and can be reasonably considered independent and separate works in
+themselves, then this License, and its terms, do not apply to those
+sections when you distribute them as separate works.  But when you
+distribute the same sections as part of a whole which is a work based
+on the Library, the distribution of the whole must be on the terms of
+this License, whose permissions for other licensees extend to the
+entire whole, and thus to each and every part regardless of who wrote
+it.
+
+Thus, it is not the intent of this section to claim rights or contest
+your rights to work written entirely by you; rather, the intent is to
+exercise the right to control the distribution of derivative or
+collective works based on the Library.
+
+In addition, mere aggregation of another work not based on the Library
+with the Library (or with a work based on the Library) on a volume of
+a storage or distribution medium does not bring the other work under
+the scope of this License.
+
+  3. You may opt to apply the terms of the ordinary GNU General Public
+License instead of this License to a given copy of the Library.  To do
+this, you must alter all the notices that refer to this License, so
+that they refer to the ordinary GNU General Public License, version 2,
+instead of to this License.  (If a newer version than version 2 of the
+ordinary GNU General Public License has appeared, then you can specify
+that version instead if you wish.)  Do not make any other change in
+these notices.
+
+  Once this change is made in a given copy, it is irreversible for
+that copy, so the ordinary GNU General Public License applies to all
+subsequent copies and derivative works made from that copy.
+
+  This option is useful when you wish to copy part of the code of
+the Library into a program that is not a library.
+
+  4. You may copy and distribute the Library (or a portion or
+derivative of it, under Section 2) in object code or executable form
+under the terms of Sections 1 and 2 above provided that you accompany
+it with the complete corresponding machine-readable source code, which
+must be distributed under the terms of Sections 1 and 2 above on a
+medium customarily used for software interchange.
+
+  If distribution of object code is made by offering access to copy
+from a designated place, then offering equivalent access to copy the
+source code from the same place satisfies the requirement to
+distribute the source code, even though third parties are not
+compelled to copy the source along with the object code.
+
+  5. A program that contains no derivative of any portion of the
+Library, but is designed to work with the Library by being compiled or
+linked with it, is called a "work that uses the Library".  Such a
+work, in isolation, is not a derivative work of the Library, and
+therefore falls outside the scope of this License.
+
+  However, linking a "work that uses the Library" with the Library
+creates an executable that is a derivative of the Library (because it
+contains portions of the Library), rather than a "work that uses the
+library".  The executable is therefore covered by this License.
+Section 6 states terms for distribution of such executables.
+
+  When a "work that uses the Library" uses material from a header file
+that is part of the Library, the object code for the work may be a
+derivative work of the Library even though the source code is not.
+Whether this is true is especially significant if the work can be
+linked without the Library, or if the work is itself a library.  The
+threshold for this to be true is not precisely defined by law.
+
+  If such an object file uses only numerical parameters, data
+structure layouts and accessors, and small macros and small inline
+functions (ten lines or less in length), then the use of the object
+file is unrestricted, regardless of whether it is legally a derivative
+work.  (Executables containing this object code plus portions of the
+Library will still fall under Section 6.)
+
+  Otherwise, if the work is a derivative of the Library, you may
+distribute the object code for the work under the terms of Section 6.
+Any executables containing that work also fall under Section 6,
+whether or not they are linked directly with the Library itself.
+
+  6. As an exception to the Sections above, you may also compile or
+link a "work that uses the Library" with the Library to produce a
+work containing portions of the Library, and distribute that work
+under terms of your choice, provided that the terms permit
+modification of the work for the customer's own use and reverse
+engineering for debugging such modifications.
+
+  You must give prominent notice with each copy of the work that the
+Library is used in it and that the Library and its use are covered by
+this License.  You must supply a copy of this License.  If the work
+during execution displays copyright notices, you must include the
+copyright notice for the Library among them, as well as a reference
+directing the user to the copy of this License.  Also, you must do one
+of these things:
+
+    a) Accompany the work with the complete corresponding
+    machine-readable source code for the Library including whatever
+    changes were used in the work (which must be distributed under
+    Sections 1 and 2 above); and, if the work is an executable linked
+    with the Library, with the complete machine-readable "work that
+    uses the Library", as object code and/or source code, so that the
+    user can modify the Library and then relink to produce a modified
+    executable containing the modified Library.  (It is understood
+    that the user who changes the contents of definitions files in the
+    Library will not necessarily be able to recompile the application
+    to use the modified definitions.)
+
+    b) Accompany the work with a written offer, valid for at
+    least three years, to give the same user the materials
+    specified in Subsection 6a, above, for a charge no more
+    than the cost of performing this distribution.
+
+    c) If distribution of the work is made by offering access to copy
+    from a designated place, offer equivalent access to copy the above
+    specified materials from the same place.
+
+    d) Verify that the user has already received a copy of these
+    materials or that you have already sent this user a copy.
+
+  For an executable, the required form of the "work that uses the
+Library" must include any data and utility programs needed for
+reproducing the executable from it.  However, as a special exception,
+the source code distributed need not include anything that is normally
+distributed (in either source or binary form) with the major
+components (compiler, kernel, and so on) of the operating system on
+which the executable runs, unless that component itself accompanies
+the executable.
+
+  It may happen that this requirement contradicts the license
+restrictions of other proprietary libraries that do not normally
+accompany the operating system.  Such a contradiction means you cannot
+use both them and the Library together in an executable that you
+distribute.
+
+  7. You may place library facilities that are a work based on the
+Library side-by-side in a single library together with other library
+facilities not covered by this License, and distribute such a combined
+library, provided that the separate distribution of the work based on
+the Library and of the other library facilities is otherwise
+permitted, and provided that you do these two things:
+
+    a) Accompany the combined library with a copy of the same work
+    based on the Library, uncombined with any other library
+    facilities.  This must be distributed under the terms of the
+    Sections above.
+
+    b) Give prominent notice with the combined library of the fact
+    that part of it is a work based on the Library, and explaining
+    where to find the accompanying uncombined form of the same work.
+
+  8. You may not copy, modify, sublicense, link with, or distribute
+the Library except as expressly provided under this License.  Any
+attempt otherwise to copy, modify, sublicense, link with, or
+distribute the Library is void, and will automatically terminate your
+rights under this License.  However, parties who have received copies,
+or rights, from you under this License will not have their licenses
+terminated so long as such parties remain in full compliance.
+
+  9. You are not required to accept this License, since you have not
+signed it.  However, nothing else grants you permission to modify or
+distribute the Library or its derivative works.  These actions are
+prohibited by law if you do not accept this License.  Therefore, by
+modifying or distributing the Library (or any work based on the
+Library), you indicate your acceptance of this License to do so, and
+all its terms and conditions for copying, distributing or modifying
+the Library or works based on it.
+
+  10. Each time you redistribute the Library (or any work based on the
+Library), the recipient automatically receives a license from the
+original licensor to copy, distribute, link with or modify the Library
+subject to these terms and conditions.  You may not impose any further
+restrictions on the recipients' exercise of the rights granted herein.
+You are not responsible for enforcing compliance by third parties to
+this License.
+
+  11. If, as a consequence of a court judgment or allegation of patent
+infringement or for any other reason (not limited to patent issues),
+conditions are imposed on you (whether by court order, agreement or
+otherwise) that contradict the conditions of this License, they do not
+excuse you from the conditions of this License.  If you cannot
+distribute so as to satisfy simultaneously your obligations under this
+License and any other pertinent obligations, then as a consequence you
+may not distribute the Library at all.  For example, if a patent
+license would not permit royalty-free redistribution of the Library by
+all those who receive copies directly or indirectly through you, then
+the only way you could satisfy both it and this License would be to
+refrain entirely from distribution of the Library.
+
+If any portion of this section is held invalid or unenforceable under any
+particular circumstance, the balance of the section is intended to apply,
+and the section as a whole is intended to apply in other circumstances.
+
+It is not the purpose of this section to induce you to infringe any
+patents or other property right claims or to contest validity of any
+such claims; this section has the sole purpose of protecting the
+integrity of the free software distribution system which is
+implemented by public license practices.  Many people have made
+generous contributions to the wide range of software distributed
+through that system in reliance on consistent application of that
+system; it is up to the author/donor to decide if he or she is willing
+to distribute software through any other system and a licensee cannot
+impose that choice.
+
+This section is intended to make thoroughly clear what is believed to
+be a consequence of the rest of this License.
+
+  12. If the distribution and/or use of the Library is restricted in
+certain countries either by patents or by copyrighted interfaces, the
+original copyright holder who places the Library under this License may add
+an explicit geographical distribution limitation excluding those countries,
+so that distribution is permitted only in or among countries not thus
+excluded.  In such case, this License incorporates the limitation as if
+written in the body of this License.
+
+  13. The Free Software Foundation may publish revised and/or new
+versions of the Library General Public License from time to time.
+Such new versions will be similar in spirit to the present version,
+but may differ in detail to address new problems or concerns.
+
+Each version is given a distinguishing version number.  If the Library
+specifies a version number of this License which applies to it and
+"any later version", you have the option of following the terms and
+conditions either of that version or of any later version published by
+the Free Software Foundation.  If the Library does not specify a
+license version number, you may choose any version ever published by
+the Free Software Foundation.
+
+  14. If you wish to incorporate parts of the Library into other free
+programs whose distribution conditions are incompatible with these,
+write to the author to ask for permission.  For software which is
+copyrighted by the Free Software Foundation, write to the Free
+Software Foundation; we sometimes make exceptions for this.  Our
+decision will be guided by the two goals of preserving the free status
+of all derivatives of our free software and of promoting the sharing
+and reuse of software generally.
+
+			    NO WARRANTY
+
+  15. BECAUSE THE LIBRARY IS LICENSED FREE OF CHARGE, THERE IS NO
+WARRANTY FOR THE LIBRARY, TO THE EXTENT PERMITTED BY APPLICABLE LAW.
+EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT HOLDERS AND/OR
+OTHER PARTIES PROVIDE THE LIBRARY "AS IS" WITHOUT WARRANTY OF ANY
+KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE
+LIBRARY IS WITH YOU.  SHOULD THE LIBRARY PROVE DEFECTIVE, YOU ASSUME
+THE COST OF ALL NECESSARY SERVICING, REPAIR OR CORRECTION.
+
+  16. IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN
+WRITING WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MAY MODIFY
+AND/OR REDISTRIBUTE THE LIBRARY AS PERMITTED ABOVE, BE LIABLE TO YOU
+FOR DAMAGES, INCLUDING ANY GENERAL, SPECIAL, INCIDENTAL OR
+CONSEQUENTIAL DAMAGES ARISING OUT OF THE USE OR INABILITY TO USE THE
+LIBRARY (INCLUDING BUT NOT LIMITED TO LOSS OF DATA OR DATA BEING
+RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD PARTIES OR A
+FAILURE OF THE LIBRARY TO OPERATE WITH ANY OTHER SOFTWARE), EVEN IF
+SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+DAMAGES.
+
+		     END OF TERMS AND CONDITIONS
+
+           How to Apply These Terms to Your New Libraries
+
+  If you develop a new library, and you want it to be of the greatest
+possible use to the public, we recommend making it free software that
+everyone can redistribute and change.  You can do so by permitting
+redistribution under these terms (or, alternatively, under the terms of the
+ordinary General Public License).
+
+  To apply these terms, attach the following notices to the library.  It is
+safest to attach them to the start of each source file to most effectively
+convey the exclusion of warranty; and each file should have at least the
+"copyright" line and a pointer to where the full notice is found.
+
+    <one line to give the library's name and a brief idea of what it does.>
+    Copyright (C) <year>  <name of author>
+
+    This library is free software; you can redistribute it and/or
+    modify it under the terms of the GNU Library General Public
+    License as published by the Free Software Foundation; either
+    version 2 of the License, or (at your option) any later version.
+
+    This library is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+    Library General Public License for more details.
+
+    You should have received a copy of the GNU Library General Public
+    License along with this library; if not, write to the Free Software
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+Also add information on how to contact you by electronic and paper mail.
+
+You should also get your employer (if you work as a programmer) or your
+school, if any, to sign a "copyright disclaimer" for the library, if
+necessary.  Here is a sample; alter the names:
+
+  Yoyodyne, Inc., hereby disclaims all copyright interest in the
+  library `Frob' (a library for tweaking knobs) written by James Random Hacker.
+
+  <signature of Ty Coon>, 1 April 1990
+  Ty Coon, President of Vice
+
+That's all there is to it!
+
+==============================================================================
+Used by: mp3lame-sys 0.2.0 (lame-4.0/LICENSE)
+==============================================================================
+
+Can I use LAME in my commercial program?
+
+Yes, you can, under the restrictions of the LGPL (see COPYING
+in this folder). The easiest way to do this is to:
+
+1. Link to LAME as separate library (libmp3lame.a on unix or
+   lame_enc.dll or libmp3lame.dll on windows)
+
+2. Fully acknowledge that you are using LAME, and give a link
+   to our web site, https://lame.sourceforge.io/:w
+
+3. If you make modifications to LAME, you *must* release these
+   modifications back to the LAME project, under the LGPL.
+
+==============================================================================
 Used by: multimap 0.10.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -8976,7 +9664,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Used by: opus-pure 0.2.3 (ATTRIBUTION.md)
+Used by: opus-pure 0.2.5 (ATTRIBUTION.md)
 ==============================================================================
 
 # Attribution
@@ -9009,7 +9697,7 @@ public API narrowed, and a long list of defects fixed. The libopus comparisons b
 the larger ones are in [docs/interop-validation.md](docs/interop-validation.md).
 
 ==============================================================================
-Used by: opus-pure 0.2.3 (LICENSE)
+Used by: opus-pure 0.2.5 (LICENSE)
 ==============================================================================
 
 Copyright 2026 Stephen Berry
@@ -12642,7 +13330,7 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-Used by: zerocopy 0.8.63 (LICENSE-APACHE)
+Used by: zerocopy 0.8.66 (LICENSE-APACHE)
 ==============================================================================
 
 Apache License
@@ -12848,7 +13536,7 @@ Apache License
    limitations under the License.
 
 ==============================================================================
-Used by: zerocopy 0.8.63 (LICENSE-BSD)
+Used by: zerocopy 0.8.66 (LICENSE-BSD)
 ==============================================================================
 
 Copyright 2019 The Fuchsia Authors.
@@ -12877,7 +13565,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-Used by: zerocopy 0.8.63 (LICENSE-MIT)
+Used by: zerocopy 0.8.66 (LICENSE-MIT)
 ==============================================================================
 
 Copyright 2023 The Fuchsia Authors
@@ -12967,7 +13655,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Used by: zip 9.7.0 (LICENSE)
+Used by: zip 9.9.0 (LICENSE)
 ==============================================================================
 
 The MIT License (MIT)
@@ -12993,7 +13681,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-Used by: zune-core 0.5.3 (LICENSE-MIT), zune-jpeg 0.5.15 (LICENSE-MIT)
+Used by: zune-core 0.5.4 (LICENSE-MIT), zune-jpeg 0.5.15 (LICENSE-MIT)
 ==============================================================================
 
 MIT License
@@ -13019,7 +13707,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-Used by: zune-core 0.5.3 (LICENSE-ZLIB), zune-jpeg 0.5.15 (LICENSE-ZLIB)
+Used by: zune-core 0.5.4 (LICENSE-ZLIB), zune-jpeg 0.5.15 (LICENSE-ZLIB)
 ==============================================================================
 
 zlib License

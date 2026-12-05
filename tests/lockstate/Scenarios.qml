@@ -1215,6 +1215,169 @@ QtObject {
                 check("locked", window.locked, true)
             }, 0],
         ],
+        // A call ringing with the app out of sight, as on a locked phone: its notification is
+        // published again while it rings, which is what brings lipstick's banner with Answer
+        // and Decline back. The banner keeps its token, the app lock renews it, and nothing
+        // comes after the ringing.
+        callRingsOn: [
+            // With a grace time: leaving the app doesn't lock it yet.
+            [function() { ready(true, 600) }, 100],
+            [function() {
+                harness.setActive(false)
+                backend.results["contact"] = { displayName: "A Contact" }
+                calls.identity = "ABCD1234"
+                calls.state = "incoming"
+            }, 7000],
+            [function() {
+                check("published again", fakes.dbus.tokensAsked.join(", "), "call new, call same")
+                window.lockNow()
+            }, 300],
+            [function() {
+                check("the lock's own", fakes.dbus.tokensAsked.join(", "), "call new, call same, call new")
+                calls.state = "ended"
+                calls.state = "idle"
+            }, 7000],
+            [function() {
+                check("not after the ringing", fakes.dbus.tokensAsked.length, 3)
+                check("its grace started", fakes.dbus.released.indexOf("call") >= 0, true)
+            }, 0],
+        ],
+        // A call on a locked phone has its own window above the lock screen. The window system
+        // then calls the app active, but nothing of the app is in view: no notification beside
+        // the window, the app lock's time away goes on, and the window names the caller only
+        // until the app lock is on.
+        callOverTheLockScreen: [
+            [function() { ready(true, 600) }, 100],
+            [function() {
+                harness.setActive(false)
+                backend.results["contact"] = { displayName: "A Contact", pictureVersion: 2 }
+                calls.identity = "ABCD1234"
+                fakes.callWindow.shown = true
+                calls.state = "incoming"
+                calls.incoming("ABCD1234")
+                harness.setActive(true)
+            }, 300],
+            [function() {
+                check("the window is asked for", fakes.callWindow.asked.join(" "), "ring")
+                check("no notification", fakes.dbus.tokensAsked.length, 0)
+                check("still away", window.leftAt > 0, true)
+                check("named", fakes.callWindow.name, "A Contact")
+                check("pictured", fakes.callWindow.picture, "image://threesea/contact/ABCD1234?2")
+                root.kept = Qt.createComponent(Qt.resolvedUrl("components/CallOverLock.qml")).createObject(root)
+                check("the window names", root.kept.named, true)
+                window.lockNow()
+            }, 300],
+            [function() {
+                check("nobody named behind the app lock", fakes.callWindow.name + fakes.callWindow.picture, "")
+                check("the window names nobody", root.kept.named, false)
+                check("only that it rings", root.kept.stateText(), "threesea-la-call-incoming")
+                calls.state = "active"
+            }, 300],
+            [function() {
+                check("still nobody", fakes.callWindow.name, "")
+                check("locked", window.locked, true)
+                // The phone is unlocked: the window goes, the app is what is in view.
+                fakes.callWindow.shown = false
+            }, 300],
+            [function() {
+                // The call's page from before the app lock, the lock, and the call over it.
+                checkStack("conversations call unlock call")
+                calls.state = "ended"
+                calls.state = "idle"
+            }, 0],
+        ],
+        // From a private chat's contact the window names nobody, app lock or not.
+        callOverTheLockScreenPrivate: [
+            [function() { ready(false) }, 100],
+            [function() {
+                harness.setActive(false)
+                backend.results["contact"] = { displayName: "A Contact", pictureVersion: 2 }
+                calls.identity = "ABCD1234"
+                calls.privateChat = true
+                fakes.callWindow.shown = true
+                calls.state = "incoming"
+            }, 300],
+            [function() {
+                check("nobody named", fakes.callWindow.name + fakes.callWindow.picture, "")
+                calls.state = "idle"
+            }, 0],
+        ],
+        // Settings → Calls, "Answer calls on the lock screen" off: a ringing call asks for the
+        // app's own window, never for the one above the lock screen, and has its notification.
+        callNotOverTheLockScreen: [
+            [function() { ready(false) }, 100],
+            [function() {
+                harness.setActive(false)
+                backend.callsOverLock = false
+                backend.results["contact"] = { displayName: "A Contact" }
+                calls.identity = "ABCD1234"
+                calls.state = "incoming"
+                calls.incoming("ABCD1234")
+            }, 300],
+            [function() {
+                check("the app's window", fakes.callWindow.asked.join(" "), "app")
+                check("the notification", fakes.dbus.tokensAsked.join(", "), "call new")
+                calls.state = "idle"
+            }, 0],
+        ],
+        // Both switches off: no window, and the notification, which is what the lock screen
+        // then has of the call, names nobody: only that a call comes in, in every text of it.
+        // Switched on while it rings, it names the caller.
+        callerNotShownInTheNotification: [
+            [function() { ready(false) }, 100],
+            [function() {
+                harness.setActive(false)
+                backend.callsOverLock = false
+                backend.callerOverLock = false
+                backend.results["contact"] = { displayName: "A Contact", pictureVersion: 2 }
+                calls.identity = "ABCD1234"
+                calls.state = "incoming"
+                calls.incoming("ABCD1234")
+            }, 300],
+            [function() {
+                check("the app's window", fakes.callWindow.asked.join(" "), "app")
+                var n = window.callNotice
+                check("published", fakes.dbus.tokensAsked.join(", "), "call new")
+                check("nobody named", [n.summary, n.body, n.previewSummary, n.previewBody].join("|"),
+                      "threesea-la-call-incoming||threesea-la-call-incoming|")
+                check("no picture of anybody", n.appIcon, "harbour-threesea")
+                backend.callerOverLock = true
+                backend.notificationSettingsChanged()
+            }, 300],
+            [function() {
+                var n = window.callNotice
+                check("named now", [n.summary, n.body, n.previewSummary, n.previewBody].join("|"),
+                      "A Contact|threesea-la-call-incoming|A Contact|threesea-la-call-incoming")
+                check("the same token", fakes.dbus.tokensAsked.join(", "), "call new, call same")
+                calls.state = "idle"
+            }, 0],
+        ],
+        // Settings → Calls, "Show who is calling" off: the window above the lock screen names
+        // nobody; switched on while it rings, it does.
+        callerNotShownOverTheLockScreen: [
+            [function() { ready(false) }, 100],
+            [function() {
+                harness.setActive(false)
+                backend.callerOverLock = false
+                backend.results["contact"] = { displayName: "A Contact", pictureVersion: 2 }
+                calls.identity = "ABCD1234"
+                fakes.callWindow.shown = true
+                calls.state = "incoming"
+                calls.incoming("ABCD1234")
+            }, 300],
+            [function() {
+                check("the window is asked for", fakes.callWindow.asked.join(" "), "ring")
+                check("nobody named", fakes.callWindow.name + fakes.callWindow.picture, "")
+                root.kept = Qt.createComponent(Qt.resolvedUrl("components/CallOverLock.qml")).createObject(root)
+                check("only that it rings", root.kept.named + " " + root.kept.stateText(), "false threesea-la-call-incoming")
+                backend.callerOverLock = true
+                backend.notificationSettingsChanged()
+            }, 300],
+            [function() {
+                check("named now", fakes.callWindow.name, "A Contact")
+                calls.state = "idle"
+            }, 0],
+        ],
         // A tap during a call: the call stays, the chat opens afterwards.
         tapDuringCall: [
             [function() { ready(false) }, 100],
@@ -2552,6 +2715,49 @@ QtObject {
                 changed({ id: "mthe words", kind: "deleted" })
                 check("still generic", n.body, "threesea-la-new-message")
                 check("not published", n.previewBody, "threesea-la-new-message")
+            }, 0],
+        ],
+        // Pictures for a watch (ADR 0037): the core's path as the hint, alerted once it is there;
+        // a text after it takes it away, and so does closing the notification and the setting off.
+        notificationPictures: [
+            [function() {
+                ready(false)
+                backend.notificationPictures = true
+                backend.results["notificationPicture"] = function(args) {
+                    return args.message === "mpicture" ? { path: "/tmp/threesea-picture-x.jpg" } : {}
+                }
+            }, 100],
+            [function() { incoming("picture", { kind: "file" }) }, 50],
+            [function() {
+                var n = window.notifications[chat]
+                check("asked the core", backend.lastArgs["notificationPicture"].message, "mpicture")
+                check("its picture", n.picture, "/tmp/threesea-picture-x.jpg")
+                check("as the hint", backend.pictureHints[chat], "/tmp/threesea-picture-x.jpg")
+                check("alerted with it", n.bannerAt > 0, true)
+                incoming("words")
+            }, 50],
+            [function() {
+                var n = window.notifications[chat]
+                check("a text has none", n.picture, "")
+                check("the hint follows", backend.pictureHints[chat], "")
+                check("shown", n.body, "words")
+                incoming("picture", { kind: "file" })
+            }, 50],
+            [function() {
+                check("again", window.notifications[chat].picture, "/tmp/threesea-picture-x.jpg")
+                window.clearNotification(chat)
+                check("closing lets go of it", backend.lastArgs["dropNotificationPicture"].identity, chat)
+                incoming("picture", { kind: "file" })
+            }, 50],
+            [function() {
+                backend.notificationPreview = false
+                check("previews off: the hint goes", backend.pictureHints[chat], "")
+                kept = countSent("notificationPicture")
+                incoming("more words")
+            }, 50],
+            [function() {
+                check("not asked without it", countSent("notificationPicture"), kept)
+                check("still shown", window.notifications[chat].body, "threesea-la-new-message")
             }, 0],
         ],
         // Taken over after a restart: which message it shows isn't known, so any deletion counts.

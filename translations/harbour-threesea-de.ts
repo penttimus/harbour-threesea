@@ -471,6 +471,45 @@
             <source>Deleting</source>
             <translation>Wird gelöscht</translation>
         </message>
+        <message id="threesea-la-sending-voice" numerus="yes">
+            <source>Sending %n voice message(s)</source>
+            <translation>
+                <numerusform>Sprachnachricht wird gesendet</numerusform>
+                <numerusform>%n Sprachnachrichten werden gesendet</numerusform>
+            </translation>
+        </message>
+        <message id="threesea-la-send-as-sticker">
+            <source>Send as sticker</source>
+            <translation>Als Sticker senden</translation>
+        </message>
+        <message id="threesea-la-send-as-sticker-hint">
+            <source>Keeps its transparency and arrives as a sticker</source>
+            <translation>Behält seine Transparenz und kommt als Sticker an</translation>
+        </message>
+        <message id="threesea-he-add-sticker">
+            <source>Add sticker</source>
+            <translation>Sticker hinzufügen</translation>
+        </message>
+        <message id="threesea-la-error-not-sticker">
+            <source>Only a still picture with a transparent background can be a sticker.</source>
+            <translation>Nur ein unbewegtes Bild mit transparentem Hintergrund kann ein Sticker sein.</translation>
+        </message>
+        <message id="threesea-la-no-sticker-favourites">
+            <source>No favourite stickers</source>
+            <translation>Keine Lieblingssticker</translation>
+        </message>
+        <message id="threesea-la-no-sticker-favourites-hint">
+            <source>Long press a sticker in a chat to add it, or add a transparent picture from this device.</source>
+            <translation>Halte einen Sticker in einem Chat gedrückt, um ihn hinzuzufügen, oder füge ein transparentes Bild von diesem Gerät hinzu.</translation>
+        </message>
+        <message id="threesea-la-sticker-favourite-added">
+            <source>Added to favourite stickers</source>
+            <translation>Zu den Lieblingsstickern hinzugefügt</translation>
+        </message>
+        <message id="threesea-me-add-sticker-favourite">
+            <source>Add to favourite stickers</source>
+            <translation>Zu den Lieblingsstickern</translation>
+        </message>
         <message id="threesea-la-editing-message">
             <source>Editing message</source>
             <translation>Nachricht bearbeiten</translation>
@@ -3426,6 +3465,10 @@
             <source>This backup holds no Threema ID. Restore the ID from Threema Safe or an ID backup, then import this backup in Settings, Backup, Data backup.</source>
             <translation>Dieses Backup enthält keine Threema-ID. Stelle die ID aus Threema Safe oder einem ID-Backup wieder her und importiere dieses Backup dann unter Einstellungen, Backup, Daten-Backup.</translation>
         </message>
+        <message id="threesea-la-backup-restore-limit">
+            <source>This backup exceeds the restore limits. Earlier backups have been kept.</source>
+            <translation>Dieses Backup überschreitet die Grenzen für die Wiederherstellung. Frühere Backups wurden beibehalten.</translation>
+        </message>
         <message id="threesea-la-error-backup-write">
             <source>The backup could not be written. Check the backup folder.</source>
             <translation>Das Backup konnte nicht geschrieben werden. Prüfe den Backup-Ordner.</translation>
@@ -4540,6 +4583,10 @@
             <source>Remove star</source>
             <translation>Stern entfernen</translation>
         </message>
+        <message id="threesea-la-search-submit-short">
+            <source>Press Enter to search messages</source>
+            <translation>Drücke die Eingabetaste, um Nachrichten zu durchsuchen</translation>
+        </message>
         <message id="threesea-la-search-nothing-at-all">
             <source>No chats, contacts or messages found</source>
             <translation>Keine Chats, Kontakte oder Nachrichten gefunden</translation>
@@ -4655,6 +4702,14 @@
         <message id="threesea-la-notification-preview-who-description">
             <source>Otherwise notifications show who wrote, but not what, e.g. on the lock screen.</source>
             <translation>Sonst zeigen Benachrichtigungen, wer geschrieben hat, aber nicht was, z. B. auf dem Sperrbildschirm.</translation>
+        </message>
+        <message id="threesea-la-notification-pictures">
+            <source>Pictures for a watch</source>
+            <translation>Bilder für die Uhr</translation>
+        </message>
+        <message id="threesea-la-notification-pictures-description">
+            <source>So that a connected watch can show a received picture, it stays unencrypted in the phone's memory while its notification is shown. Never for private chats.</source>
+            <translation>Damit eine verbundene Uhr ein empfangenes Bild zeigen kann, bleibt es unverschlüsselt im Arbeitsspeicher des Telefons, solange seine Benachrichtigung angezeigt wird. Nie für private Chats.</translation>
         </message>
         <message id="threesea-se-notifications-calls">
             <source>Calls</source>
@@ -5117,6 +5172,30 @@
         <message id="threesea-la-cover-waves-description">
             <source>Rising: the water climbs with every chat that has something new. Leveled keeps it low, Always risen keeps it high.</source>
             <translation>Steigend: Das Wasser steigt mit jedem Chat, in dem es Neues gibt. Flach hält es niedrig, Immer hoch hält es oben.</translation>
+        </message>
+        <message id="threesea-la-credit-lame">
+            <source>LAME by Mark Taylor, Robert Hegemann and others (lame.sourceforge.io; LGPL), through mp3lame-encoder by Douman (LGPL-3.0): voice messages sent as MP3.</source>
+            <translation>LAME von Mark Taylor, Robert Hegemann und anderen (lame.sourceforge.io; LGPL), über mp3lame-encoder von Douman (LGPL-3.0): als MP3 gesendete Sprachnachrichten.</translation>
+        </message>
+        <message id="threesea-se-calls-lock-screen">
+            <source>Lock screen</source>
+            <translation>Sperrbildschirm</translation>
+        </message>
+        <message id="threesea-la-calls-over-lock">
+            <source>Answer calls on the lock screen</source>
+            <translation>Anrufe auf dem Sperrbildschirm annehmen</translation>
+        </message>
+        <message id="threesea-la-calls-over-lock-description">
+            <source>A call that rings while the phone is locked shows above the lock screen and can be answered or declined without unlocking. Otherwise the phone has to be unlocked first.</source>
+            <translation>Ein Anruf, der bei gesperrtem Gerät klingelt, erscheint über dem Sperrbildschirm und lässt sich ohne Entsperren annehmen oder ablehnen. Sonst muss das Gerät zuerst entsperrt werden.</translation>
+        </message>
+        <message id="threesea-la-caller-over-lock">
+            <source>Show who is calling</source>
+            <translation>Anrufer anzeigen</translation>
+        </message>
+        <message id="threesea-la-caller-over-lock-description">
+            <source>The caller's name and picture show on the lock screen, except with the app lock on and for private chats. Otherwise it only says that a call is coming in.</source>
+            <translation>Name und Bild des Anrufers erscheinen auf dem Sperrbildschirm, außer bei aktiver App-Sperre und bei privaten Chats. Sonst steht dort nur, dass ein Anruf eingeht.</translation>
         </message>
     </context>
 </TS>

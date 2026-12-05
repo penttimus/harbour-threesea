@@ -42,6 +42,9 @@
 #include "photoedit.h"
 #include "voicerecorder.h"
 #include "secretstore.h"
+#ifdef THREESEA_FULL
+#include "voicetranscoder.h"
+#endif
 
 namespace {
 
@@ -161,6 +164,10 @@ ThreeseBackend::ThreeseBackend(QJSEngine *engine)
 void ThreeseBackend::prepareToEnd()
 {
     m_ending = true;
+#ifdef THREESEA_FULL
+    // A voice message being made AAC goes as MP3 at once: the core encodes it, and it gets there.
+    VoiceTranscoder::giveUp();
+#endif
 }
 
 bool ThreeseBackend::shutdown()
@@ -388,16 +395,23 @@ void ThreeseBackend::reportNetwork()
     // A socket on the old network hangs without a word, and a wait for the next attempt goes on
     // although the network is back. Only what is in use counts: a Wi-Fi scan's findings are
     // changes too. Together with the core's echo this tells within seconds.
+    const bool offline = active.isEmpty() && !m_network->isOnline();
+    if (offline != m_networkOffline) {
+        m_networkOffline = offline;
+        emit networkOfflineChanged();
+    }
     active.sort();
     if (active != m_activeNetworks) {
         m_activeNetworks = active;
-        m_networkWakeTimer.start();
+        if (!offline) m_networkWakeTimer.start();
+        else m_networkWakeTimer.stop();
     }
     if (m_state != QLatin1String("ready")) {
         return;
     }
     QVariantMap args;
     args.insert(QStringLiteral("wifi"), unmetered);
+    args.insert(QStringLiteral("online"), !offline);
     call(QStringLiteral("setNetwork"), args);
 }
 
@@ -640,6 +654,7 @@ void ThreeseBackend::startCore(QByteArray key)
     }
     QJSValue none;
     call(QStringLiteral("setImageSize"), QVariantMap{{QStringLiteral("side"), imageSize()}}, none);
+    tellNotificationPictures();
 }
 
 void ThreeseBackend::fail(const QString &kind, const QString &detail)
@@ -722,7 +737,7 @@ void ThreeseBackend::onCoreMessage(void *userData, const char *json)
 }
 
 void ThreeseBackend::sendFile(const QString &identity, const QString &path, bool asPhoto, const QString &caption,
-                              const QJSValue &callback)
+                              const QJSValue &callback, bool asSticker)
 {
     const quint64 id = m_nextId++;
     if (m_core || m_ending) {
@@ -743,13 +758,30 @@ void ThreeseBackend::sendFile(const QString &identity, const QString &path, bool
     request.insert(QStringLiteral("cmd"), QStringLiteral("sendFile"));
     request.insert(QStringLiteral("identity"), identity);
     request.insert(QStringLiteral("caption"), caption);
-    request.insert(QStringLiteral("rendering"), asPhoto ? QStringLiteral("media") : QStringLiteral("file"));
+    request.insert(QStringLiteral("rendering"), !asPhoto ? QStringLiteral("file")
+                                                : asSticker ? QStringLiteral("sticker")
+                                                            : QStringLiteral("media"));
     m_filesPreparing.insert(id, identity);
     auto *preparer = new FilePreparer(localPath, request);
     connect(preparer, &FilePreparer::prepared, this, &ThreeseBackend::filePrepared, Qt::QueuedConnection);
     QThreadPool::globalInstance()->start(preparer);
 }
 
+void ThreeseBackend::checkSticker(const QString &path, const QJSValue &callback)
+{
+    const QString localPath = path.startsWith(QLatin1String("file://")) ? QUrl(path).toLocalFile() : path;
+    const quint64 id = m_nextId++;
+    m_keyWork.insert(id, [callback](const QByteArray &result) {
+        if (callback.isCallable()) {
+            QJSValue(callback).call(QJSValueList() << QJSValue(result == QByteArrayLiteral("1")));
+        }
+    });
+    // It reads and decodes the picture: not on the GUI thread.
+    QThreadPool::globalInstance()->start(new Task([this, id, localPath]() {
+        const bool sticker = threesea_sticker_candidate(QFile::encodeName(localPath).constData());
+        emit keyWorkDone(id, sticker ? QByteArrayLiteral("1") : QByteArrayLiteral("0"));
+    }));
+}
 
 QString ThreeseBackend::sharedFileKind(const QString &path) const
 {
@@ -996,6 +1028,20 @@ void ThreeseBackend::importOldChatTones()
 
 void ThreeseBackend::addGifFavourite(const QString &path, const QJSValue &callback)
 {
+    // Prepared like a GIF sent as media: size and first-frame thumbnail; the core checks it is one.
+    addFavourite(QStringLiteral("addGifFavourite"), QStringLiteral("media"), path, callback);
+}
+
+void ThreeseBackend::addStickerFavourite(const QString &path, const QJSValue &callback)
+{
+    // Prepared as "Send as sticker" prepares it (a PNG and a PNG thumbnail), so a favourite
+    // leaves as that would; the core checks it is one.
+    addFavourite(QStringLiteral("addStickerFavourite"), QStringLiteral("sticker"), path, callback);
+}
+
+void ThreeseBackend::addFavourite(const QString &command, const QString &rendering, const QString &path,
+                                  const QJSValue &callback)
+{
     if (!m_core) {
         answerNoCore(callback);
         return;
@@ -1006,9 +1052,8 @@ void ThreeseBackend::addGifFavourite(const QString &path, const QJSValue &callba
     }
     QVariantMap request;
     request.insert(QStringLiteral("id"), static_cast<double>(id));
-    request.insert(QStringLiteral("cmd"), QStringLiteral("addGifFavourite"));
-    // Prepared like a GIF sent as media: size and first-frame thumbnail; the core checks it is one.
-    request.insert(QStringLiteral("rendering"), QStringLiteral("media"));
+    request.insert(QStringLiteral("cmd"), command);
+    request.insert(QStringLiteral("rendering"), rendering);
     const QString localPath = path.startsWith(QLatin1String("file://")) ? QUrl(path).toLocalFile() : path;
     auto *preparer = new FilePreparer(localPath, request);
     connect(preparer, &FilePreparer::prepared, this, &ThreeseBackend::filePrepared, Qt::QueuedConnection);
@@ -1095,45 +1140,17 @@ void ThreeseBackend::sendSquarePicture(const QString &path, QVariantMap request,
                                        bool safeCopy)
 {
     const QString localPath = path.startsWith(QLatin1String("file://")) ? QUrl(path).toLocalFile() : path;
-    QImageReader reader(localPath);
-    reader.setAutoTransform(true);
-    const QSize full = reader.size();
-    // Decode close to the target size (camera photos are large), then crop the centre square.
-    if (full.isValid() && qMin(full.width(), full.height()) > 1024) {
-        reader.setScaledSize(full.scaled(1024, 1024, Qt::KeepAspectRatioByExpanding));
-    }
-    QImage image = reader.read();
-    if (image.isNull()) {
-        if (callback.isCallable()) {
-            QJSValue(callback).call(QJSValueList() << false << QJSValue() << QStringLiteral("internal")
-                                                   << reader.errorString());
-        }
-        return;
-    }
-    const int side = qMin(image.width(), image.height());
-    image = image.copy((image.width() - side) / 2, (image.height() - side) / 2, side, side)
-                .scaled(512, 512, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
-                .convertToFormat(QImage::Format_RGB32);
-    image = PhotoEdit::withoutMetadata(image);
-    QByteArray jpeg;
-    QBuffer buffer(&jpeg);
-    buffer.open(QIODevice::WriteOnly);
-    image.save(&buffer, "JPEG", 85);
-    // Threema Safe's format (safe-backup.schema.yml): JPEG, q=60, at most 400×400, no metadata
-    // (Qt writes what the image still carries: none, since withoutMetadata above).
-    QByteArray safeJpeg;
-    if (safeCopy) {
-        QBuffer safeBuffer(&safeJpeg);
-        safeBuffer.open(QIODevice::WriteOnly);
-        image.scaled(400, 400, Qt::IgnoreAspectRatio, Qt::SmoothTransformation).save(&safeBuffer, "JPEG", 60);
-    }
-
     const quint64 id = m_nextId++;
     if (callback.isCallable()) {
         m_callbacks.insert(id, callback);
     }
     request.insert(QStringLiteral("id"), static_cast<double>(id));
-    filePrepared(request, jpeg, safeJpeg, QString());
+    QThreadPool::globalInstance()->start(new Task([this, localPath, request, safeCopy]() {
+        QByteArray jpeg, safeJpeg;
+        const QString error = PhotoEdit::squarePicture(localPath, jpeg, safeCopy ? &safeJpeg : nullptr);
+        QMetaObject::invokeMethod(this, "filePrepared", Qt::QueuedConnection, Q_ARG(QVariantMap, request),
+                                  Q_ARG(QByteArray, jpeg), Q_ARG(QByteArray, safeJpeg), Q_ARG(QString, error));
+    }));
 }
 
 namespace {
@@ -1218,9 +1235,23 @@ void ThreeseBackend::sendVoice(const QString &identity, int durationMs, const QJ
                    QStringLiteral("voice-%1.aac").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"))));
     request.insert(QStringLiteral("duration"), durationMs / 1000.0);
     if (pcm) {
-        // The core makes Ogg Opus of it (and sets type, name and exact duration).
-        request.insert(QStringLiteral("encode"), QStringLiteral("opus"));
+        // The core makes MP3 of it (and sets type, name and exact duration; ADR 0039).
+        request.insert(QStringLiteral("encode"), QStringLiteral("mp3"));
     }
+#ifdef THREESEA_FULL
+    // Qt offers no AAC, but the phone's GStreamer may (droidaenc): AAC in MP4 like Threema Android,
+    // which Threema iOS shows as a voice message. MP3 if that fails. On a worker thread, counted
+    // among the files on their way (lock, end of the process) until it is handed to the core.
+    if (pcm && !data.isEmpty()) {
+        m_filesPreparing.insert(id, identity);
+        // filePrepared wipes what it gets, which the worker shares.
+        m_wipeWhenPrepared.insert(id);
+        auto *encoder = new VoiceEncoder(std::move(data), request);
+        connect(encoder, &VoiceEncoder::prepared, this, &ThreeseBackend::filePrepared, Qt::QueuedConnection);
+        QThreadPool::globalInstance()->start(encoder);
+        return;
+    }
+#endif
     filePrepared(request, data, QByteArray(), data.isEmpty() ? QStringLiteral("empty recording") : QString());
     data.fill('\0');
 }
@@ -1450,6 +1481,14 @@ void ThreeseBackend::keepOnLockScreen(QObject *notification)
     }
 }
 
+void ThreeseBackend::setNotificationPicture(QObject *notification, const QString &path)
+{
+    // Never an invalid QVariant: the hints go over D-Bus, where it would fail the whole call.
+    if (auto *n = qobject_cast<Notification *>(notification)) {
+        n->setHintValue(QStringLiteral("image-path"), path);
+    }
+}
+
 void ThreeseBackend::purgeImageCache()
 {
     for (QWindow *window : QGuiApplication::topLevelWindows()) {
@@ -1473,6 +1512,7 @@ void ThreeseBackend::setNotificationsEnabled(bool enabled)
 {
     if (enabled != notificationsEnabled()) {
         QSettings().setValue(QStringLiteral("notifications"), enabled);
+        tellNotificationPictures();
         emit notificationSettingsChanged();
     }
 }
@@ -1486,8 +1526,34 @@ void ThreeseBackend::setNotificationPreview(bool preview)
 {
     if (preview != notificationPreview()) {
         QSettings().setValue(QStringLiteral("notificationPreview"), preview);
+        tellNotificationPictures();
         emit notificationSettingsChanged();
     }
+}
+
+bool ThreeseBackend::notificationPictures() const
+{
+    return QSettings().value(QStringLiteral("notificationPictures"), false).toBool();
+}
+
+void ThreeseBackend::setNotificationPictures(bool pictures)
+{
+    if (pictures != notificationPictures()) {
+        QSettings().setValue(QStringLiteral("notificationPictures"), pictures);
+        tellNotificationPictures();
+        emit notificationSettingsChanged();
+    }
+}
+
+// Wanted only with the notifications and their previews on; off, the core removes every picture.
+void ThreeseBackend::tellNotificationPictures()
+{
+    if (!m_core) {
+        return;
+    }
+    const bool on = notificationsEnabled() && notificationPreview() && notificationPictures();
+    QJSValue none;
+    call(QStringLiteral("setNotificationPictures"), QVariantMap{{QStringLiteral("on"), on}}, none);
 }
 
 bool ThreeseBackend::coverPreviews() const

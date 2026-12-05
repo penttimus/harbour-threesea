@@ -2,10 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # The app lock and the page stack (tests/lockstate): the real window on the real Silica, without
 # a window system, in the Sailfish SDK (i486, sb2; no device needed). One scenario per process.
+# ONLY="name …": just those scenarios.
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SFOS=${SFOS_VERSION:-5.1.0.11}
-docker run --rm -i -v "$ROOT:/src:ro" "harbour-threesea-sdk:$SFOS" sh -euc '
+docker run --rm -i -e ONLY="${ONLY:-}" -v "$ROOT:/src:ro" "harbour-threesea-sdk:$SFOS" sh -euc '
     T=SailfishOS-'"$SFOS"'-i486
     B=$HOME/lockstate
     mkdir -p $B/app/pages $B/app/imports
@@ -26,7 +27,7 @@ docker run --rm -i -v "$ROOT:/src:ro" "harbour-threesea-sdk:$SFOS" sh -euc '
         QT_QPA_PLATFORM=minimal QT_LOGGING_TO_CONSOLE=1 sb2 -t $T ./lockstate-test $B/app "$1" 2>&1
     }
     failed=0
-    for scenario in $(run --list | sed -n "s/.*SCENARIOS //p"); do
+    for scenario in ${ONLY:-$(run --list | sed -n "s/.*SCENARIOS //p")}; do
         if output=$(run "$scenario"); then
             echo "ok   $scenario"
         else

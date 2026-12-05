@@ -29,6 +29,9 @@
 #ifdef THREESEA_FULL
 #include "callclass.h"
 #include "callvolume.h"
+#ifdef THREESEA_FULL
+#include "callwindow.h"
+#endif
 #endif
 #include "callvideo.h"
 #include "groupcallmanager.h"
@@ -271,6 +274,8 @@ int main(int argc, char *argv[])
     // Here, on this thread and before anything holds the call class: it listens for that and for
     // the keys, and the engines first reach it from a streaming thread.
     view->rootContext()->setContextProperty(QStringLiteral("callVolume"), CallVolume::instance());
+    // A call on a Bluetooth headset is not left silent by a volume nobody chose (issue 26).
+    QObject::connect(callRoute, &CallRoute::handsFree, CallVolume::instance(), &CallVolume::onHeadset);
 #else
     view->rootContext()->setContextProperty(QStringLiteral("callVolume"), static_cast<QObject *>(nullptr));
 #endif
@@ -310,12 +315,24 @@ int main(int argc, char *argv[])
         groupCalls->forget();
         stopPlayers();
     });
-    // An incoming call brings the window up (also when it was closed, the Full flavour's background run).
-    QObject::connect(calls, &CallManager::incoming, view.data(), [&view]() {
+    // An incoming call brings the window up (also when it was closed, the Full flavour's background
+    // run). Not on a locked phone, unless the user wants it so (Settings → Calls): there the call
+    // has a window of its own above the lock screen (ADR 0041), and the app's window, which the
+    // lock screen would answer with its code entry, comes once the phone is unlocked or if that
+    // window doesn't come up. The app's QML says which it is when a call rings.
+    const auto raiseForCall = [&view]() {
         view->showFullScreen();
         view->raise();
         view->requestActivate();
-    });
+    };
+#ifdef THREESEA_FULL
+    CallWindow *callWindow = new CallWindow(view->engine(), calls, view->engine());
+    view->rootContext()->setContextProperty(QStringLiteral("callWindow"), callWindow);
+    QObject::connect(callWindow, &CallWindow::appWindowWanted, view.data(), raiseForCall);
+#else
+    view->rootContext()->setContextProperty(QStringLiteral("callWindow"), static_cast<QObject *>(nullptr));
+    QObject::connect(calls, &CallManager::incoming, view.data(), raiseForCall);
+#endif
 
     DBusInterface *dbus = new DBusInterface(view->engine());
     view->rootContext()->setContextProperty(QStringLiteral("dbus"), dbus);
@@ -347,6 +364,8 @@ int main(int argc, char *argv[])
             }
         });
     });
+    // A call that rings without anybody calling: for what the phone does with one while locked.
+    QObject::connect(dbus, &DBusInterface::demoCallRequested, calls, &CallManager::demoIncoming);
 #endif
 
     // Every launch comes through D-Bus activation (the .desktop's X-Maemo-Service, notification

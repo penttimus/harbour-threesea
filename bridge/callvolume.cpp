@@ -55,6 +55,7 @@ CallVolume *CallVolume::instance()
 CallVolume::CallVolume(QObject *parent)
     : QObject(parent)
 {
+    m_clock.start();
     connect(CallClass::instance(), &CallClass::held, this, &CallVolume::onHeld);
     connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, &CallVolume::updateKeys);
     qGuiApp->installEventFilter(this);
@@ -73,6 +74,37 @@ double CallVolume::gainFor(uint stepCount, uint currentStep)
     }
     const double position = (qMin(currentStep, stepCount - 1) - 1) / double(stepCount - 2);
     return std::pow(10.0, -RangeDb * (1.0 - position) / 20.0);
+}
+
+void CallVolume::onHeadset(bool on)
+{
+    m_headset.route(on);
+    if (on) {
+        sayStep("the call is on the headset's hands-free route");
+        raiseFromZero();
+    }
+}
+
+// For the log: what the system says the volume is (counts, nothing else).
+void CallVolume::sayStep(const char *when)
+{
+    qInfo("threesea: %s, volume step %u of %u%s", when, m_step, m_stepCount > 0 ? m_stepCount - 1 : 0,
+          m_listening ? "" : " (not known: no connection to the system's volume)");
+}
+
+// The step as it is now, on the headset's route: at zero it goes up, unless it is the user's.
+void CallVolume::raiseFromZero()
+{
+    if (!m_listening || !m_held) {
+        return;
+    }
+    const int wanted = m_headset.decide(m_stepCount, m_step, m_safeStep, m_clock.elapsed());
+    if (wanted < 0) {
+        return;
+    }
+    qInfo("threesea: the call's volume on the headset was at zero, raised to step %d of %u", wanted,
+          m_stepCount - 1);
+    setStep(static_cast<uint>(wanted));
 }
 
 void CallVolume::follow(GstElement *volume)
@@ -114,6 +146,7 @@ void CallVolume::onHeld(bool held)
     listen(held);
     updateKeys();
     if (!held) {
+        m_headset.callEnded();
         {
             std::lock_guard<std::mutex> guard(m_lock);
             for (GstElement *element : m_elements) {
@@ -136,6 +169,7 @@ void CallVolume::listen(bool on)
     if (!on) {
         QDBusConnection::disconnectFromPeer(QLatin1String(Connection));
         m_listening = false;
+        m_system.forget();
         return;
     }
     QDBusConnection bus = QDBusConnection::connectToPeer(busAddress(), QLatin1String(Connection));
@@ -151,10 +185,18 @@ void CallVolume::listen(bool on)
     QDBusMessage ask = QDBusMessage::createMethodCall(QString(), QLatin1String(CorePath),
                                                       QLatin1String(CoreInterface),
                                                       QStringLiteral("ListenForSignal"));
-    ask << QStringLiteral("com.Meego.MainVolume2.StepsUpdated") << QVariant::fromValue(QList<QDBusObjectPath>());
-    bus.asyncCall(ask);
+    for (const char *name : {"StepsUpdated", "MediaStateChanged", "CallStateChanged"}) {
+        QDBusMessage one = ask;
+        one << (QString::fromLatin1(VolumeInterface) + QLatin1Char('.') + QLatin1String(name))
+            << QVariant::fromValue(QList<QDBusObjectPath>());
+        bus.asyncCall(one);
+    }
     bus.connect(QString(), QLatin1String(VolumePath), QLatin1String(VolumeInterface),
                 QStringLiteral("StepsUpdated"), this, SLOT(onSteps(uint,uint)));
+    bus.connect(QString(), QLatin1String(VolumePath), QLatin1String(VolumeInterface),
+                QStringLiteral("MediaStateChanged"), this, SLOT(onMediaState(QString)));
+    bus.connect(QString(), QLatin1String(VolumePath), QLatin1String(VolumeInterface),
+                QStringLiteral("CallStateChanged"), this, SLOT(onCallState(QString)));
 
     QDBusMessage all = QDBusMessage::createMethodCall(QString(), QLatin1String(VolumePath),
                                                       QLatin1String(Properties), QStringLiteral("GetAll"));
@@ -171,6 +213,9 @@ void CallVolume::listen(bool on)
     }
     const QVariantMap values = reply.value();
     m_safeStep = values.value(QStringLiteral("HighVolumeStep")).toUInt();
+    // Not the call state from here: module-meego-mainvolume's GetAll answers it with the media
+    // state's value (its mainvolume_get_all); the signal has the right one.
+    onMediaState(values.value(QStringLiteral("MediaState")).toString());
     onSteps(values.value(QStringLiteral("StepCount")).toUInt(), values.value(QStringLiteral("CurrentStep")).toUInt());
 }
 
@@ -180,7 +225,41 @@ void CallVolume::onSteps(uint stepCount, uint currentStep)
         m_stepCount = stepCount;
         m_step = currentStep;
         apply();
+        // On a headset's hands-free route a zero is the route's leftover, until the user has
+        // had a hand in it (HeadsetVolume).
+        if (m_headset.onRoute()) {
+            sayStep("the system reports for the headset");
+            raiseFromZero();
+        }
     }
+}
+
+// What the system would do with the keys has changed: they are ours only while it would change
+// the ringtone's volume with them.
+void CallVolume::onMediaState(const QString &state)
+{
+    if (!m_listening || state == m_system.media()) {
+        return;
+    }
+    m_system.mediaState(state);
+    // The state is one of the policy's four words; said as a flag, not as text from outside.
+    qInfo("threesea: the system's volume keys %s (media state %s)",
+          m_system.systemHandles() ? "change the volume the call follows: left to the system"
+                                   : "would change the ringtone: taken while the call is in front",
+          state == QLatin1String("active") ? "active"
+          : state == QLatin1String("background") ? "background"
+          : state == QLatin1String("foreground") ? "foreground"
+          : state == QLatin1String("inactive") ? "inactive" : "unknown");
+    updateKeys();
+}
+
+void CallVolume::onCallState(const QString &state)
+{
+    if (!m_listening) {
+        return;
+    }
+    m_system.callState(state);
+    updateKeys();
 }
 
 // One step of the media volume, heard at once; the system's signal confirms it.
@@ -194,9 +273,16 @@ void CallVolume::step(int by)
         top = m_safeStep;
     }
     const uint wanted = by > 0 ? qMin(m_step + 1, qMax(top, m_step)) : (m_step > 0 ? m_step - 1 : 0);
+    // The keys are the user's word: what the step is from here on is not ours to change.
+    m_headset.userKey();
     if (wanted == m_step) {
         return;
     }
+    setStep(wanted);
+}
+
+void CallVolume::setStep(uint wanted)
+{
     m_step = wanted;
     apply();
     QDBusMessage set = QDBusMessage::createMethodCall(QString(), QLatin1String(VolumePath),
@@ -206,11 +292,12 @@ void CallVolume::step(int by)
     QDBusConnection(QLatin1String(Connection)).asyncCall(set);
 }
 
-// The keys are ours only while the call or the message is in front: behind another app they
-// stay the system's.
+// The keys are ours only while the call or the message is in front (behind another app they
+// stay the system's), and only while the system would not move the media volume with them
+// (SystemKeys): left to it, its volume bar shows and its screenshot shortcut works.
 void CallVolume::updateKeys()
 {
-    const bool want = m_held && QGuiApplication::applicationState() == Qt::ApplicationActive;
+    const bool want = m_system.takeKeys(m_held, QGuiApplication::applicationState() == Qt::ApplicationActive);
     if (want == m_keysAsked) {
         return;
     }

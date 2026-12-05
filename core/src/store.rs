@@ -168,7 +168,7 @@ const MIGRATIONS: &[&str] = &[
     // 20: emptied chats
     crate::messages::MIGRATION_EMPTIED,
     // 21: favourite GIFs
-    crate::gifs::MIGRATION,
+    crate::favourites::MIGRATION,
     // 22: D2D nonces (multi-device)
     crate::multidevice::MIGRATION,
     // 23: queued sync envelopes (multi-device)
@@ -223,6 +223,12 @@ const MIGRATIONS: &[&str] = &[
     crate::multidevice::MIGRATION_REFLECTED_WAITING,
     // 46: the names the user gave Threema Web sessions
     crate::web::MIGRATION_LABEL,
+    crate::export_file::MIGRATION,
+    "CREATE INDEX messages_download_retry ON messages(id)
+        WHERE kind='file' AND json_valid(body) AND
+        (json_extract(body,'$.thumbnailRetry.at') IS NOT NULL OR json_extract(body,'$.fileRetry.at') IS NOT NULL);",
+    // 49: favourite stickers beside the favourite GIFs
+    crate::favourites::MIGRATION_KINDS,
 ];
 
 /// Setting keys.

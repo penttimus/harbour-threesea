@@ -80,7 +80,7 @@ harbour-threesea/
     voice-video-device-checklist.md  everything only a phone can show, collected for the end
     android-backup-design.md, android-backup-device-checklist.md  the Android data backup format
     *audit*.md (+ dirs)     the AI-run reviews with what has been fixed since
-    research/               notes on group calls and Threema Web
+    research/               notes on group calls, Threema Web and the system's call and volume handling
     assets/                 the "AI generated" label
     screenshots/            pictures for the README; its README.md says which version each is from
                             and how to retake them without showing real data
@@ -106,7 +106,8 @@ harbour-threesea/
   translations/             id-based .ts files
   tests/                    tests run in the SDK/emulator, each by a scripts/test-*.sh:
                             callengine (calls; CI only builds it), models, gifdecoder,
-                            secretstore, notificationtokens, lifecycle, voicerecorder, callroute,
+                            secretstore, notificationtokens, lifecycle, voicerecorder,
+                            voicetranscoder (the AAC step, Full), callroute,
                             mediaroute, pageload (every page opened; any
                             QML warning fails), lockstate (the window's QML on
                             real Silica, no window system)
@@ -194,7 +195,12 @@ Rules:
   (Sailfish.Share) in QML; address book matching through `AddressBookReader.qml` (opt-in,
   hashed in Rust); voice recording, players, camera and calls in their own C++ classes; the
   earpiece comes with the audio policy's call class, held while a call or a voice message at the
-  ear runs (Full, ADR 0034). The
+  ear runs (Full, ADR 0034). A call on a locked phone has a window of its own above the lock
+  screen (`CallWindow`, lipstick's window category `call`; Full, ADR 0041), by two settings
+  (Settings → Calls, both on by default): whether there is that window at all, with answer and
+  decline, the running call's mute, loudspeaker and hang up, and nothing else; and whether
+  that window and the call's notification say who calls (never with the app lock on or for a
+  private chat). The app's window comes once the phone is unlocked. The
   Full flavour adds a systemd user unit (ADR 0010).
 - `SecretStore`: the database key lives in Sailfish Secrets (required by the RPM; without it
   the app fails closed, no plaintext fallback). Optionally it is wrapped with a passphrase
@@ -237,16 +243,33 @@ Rules:
    key in memory to start the core and to (un)wrap it; the Full call engines generate a per-call
    DTLS key in C++ for WebRTC: the engine's own copy is wiped when the call ends, GStreamer's
    copies of it are freed but not cleared; decrypted media pass through the UI's readers in
-   memory only (wiped buffers). Share (ADR 0031; user decision 2026-11-06: what is
+   memory only (wiped buffers). A voice message on its way out (Full, ADR 0038; user decision
+   2026-11-29): the recording passes, in memory only, through GStreamer and the phone's Android
+   AAC encoder to become the file that is sent. Our own copies and the in-memory file are wiped;
+   GStreamer's buffers and the codec's are freed but not cleared, and an encoder that hangs can
+   keep its part of the recording in the process's memory until the process ends. Share (ADR 0031; user decision 2026-11-06: what is
    shared goes unencrypted to the other app anyway): on the user's word, the core writes a
-   decrypted copy of the chosen files into a tmpfs folder (the system's temporary folder or
-   `/dev/shm`, never the flash), owner only, private chats' files as `file.<ext>`, all copies
+   decrypted copy of the chosen files into a tmpfs folder (`/dev/shm`, the system's temporary
+   folder only without it; never the flash), owner only, private chats' files as `file.<ext>`, all copies
    within one maximum-size file; it goes 10 minutes later by the wall clock (sleep counted;
    checked every 30 s awake, on wake-up and when the app comes to the front), and at once when a
    chat is marked private (here or on a linked device), at "Delete ID and data", at the end of the
    process and when the app starts again, not at the lock. Its limits: until that deadline the
-   user's other apps can read it, since Sailjail gives no private `/tmp`; after a crash or kill
-   it stays until the app starts again or the device restarts.
+   user's other apps can read it: `/dev/shm` is the same inside Sailjail and outside (the
+   sandbox's `/tmp` is the system's on Sailfish OS 5.1 and its own on 5.2, where nothing outside
+   found a file there; issue #39, 2026-11-29); after a crash or kill it stays until the app
+   starts again or the device restarts.
+   Pictures for a watch (Settings → Notifications, off by default; ADR 0037; user decision
+   2026-11-29, issue #39): with it and the notification previews on, the core writes the
+   thumbnail of a received image message, decrypted, into the same tmpfs folder as Share,
+   owner only, under a random name, one per chat, for the chat notification's `image-path` hint
+   (a watch's companion app, e.g. Amazfish, reads it by its path); never for a private chat, nor
+   while the app lock is on. It goes when the notification closes or shows another message, when
+   the chat is read, deleted or marked private (here or on a linked device), when its message is
+   deleted, at the app lock, when the setting, the previews or the notifications go off, at
+   "Delete ID and data", at the end of the process and when the app starts again. Its limits:
+   while it is there the user's other apps can read it; after a crash or kill it stays until
+   the app starts again or the device restarts.
    Keep pictures in memory (Settings → Media and storage, off by default, the user's choice):
    Qt's image cache may keep decoded pictures of non-private chats, unwiped, while the app
    runs; a private chat's bubbles never ask for it. `purgeImageCache` empties it of every
@@ -274,7 +297,14 @@ Rules:
 7. Dependencies: pin versions; run `cargo audit` in CI; prefer well-known crates; justify every
    new dependency in the commit message.
 8. The app lock PIN/passphrase is stored only as a slow hash (scrypt) inside the encrypted
-   store; private chats are hidden by the core, not only the UI (ADR 0009).
+   store; private chats are hidden by the core, not only the UI (ADR 0009). Above the phone's
+   lock screen only a call shows, in its own window, by two settings that are both on by
+   default (Full, ADR 0041; user decision 2026-12-05: answering without unlocking, as
+   settings): "Answer calls on the lock screen", with which a call can be answered, declined,
+   muted and hung up there without the phone's code, and "Show who is calling", with which that
+   window and the call's notification name the caller, never with the app lock on or for a
+   private chat; off, nothing on the lock screen names who calls (user decision 2026-12-05).
+   Nothing else of the app is reachable before the phone is unlocked.
 9. Treat the Android source as a reference, not a template: port behaviour and invariants, not
    Activity/Service structure.
 
@@ -307,10 +337,12 @@ Work phase by phase. Each phase ends with: it builds in the SDK, tests pass, `RE
 `docs/` updated, a short status note in `docs/STATUS.md`. Do not start the next phase while the
 current one has known-broken core functionality.
 
-Status 2026-11-18: Phases 0–4.5 done (phone tests collected for the end), Phase 5 in progress:
-0.3.1 is out (the earpiece, the volume keys and video calls after the first tries on a phone),
-and 0.4.0 is prepared for 2026-11-19 (a new icon, the cover as a sea listing who waits,
-notifications for reactions, spam groups as in Android 6.6.0/6.6.1); details in `docs/STATUS.md`.
+Status 2026-12-05: Phases 0–4.5 done (phone tests collected for the end), Phase 5 in progress:
+0.5.0 is prepared (2026-12-05: the fixes of the audit of 2026-11-20, voice messages as AAC
+through the phone's encoder (Full) or else as MP3 (LAME, both flavours; ADR 0039), stickers,
+pictures for a watch, calls on Bluetooth headsets, the system's volume keys in calls, and a
+call answered on a locked phone, ADR 0041); what is known to be open is in its CHANGELOG
+section under "Known"; details in `docs/STATUS.md`.
 
 ### Phase 0 — Toolchain and skeleton (highest risk, do first)
 - Add upstream as submodule; pin `libthreema`.
@@ -418,7 +450,9 @@ notifications for reactions, spam groups as in Android 6.6.0/6.6.1); details in 
   - Own emoji picker like Android (user 2026-10-26): a smiley left of the input swaps
     the keyboard for a panel: recently used, Threema's categories, skin tones on long press,
     backspace, and a GIF tab with the favourite GIFs (add from the device, long press to
-    remove; replaces the chat pulley's "Send GIF" page). Styled like the keyboard (tint, top
+    remove; replaces the chat pulley's "Send GIF" page), and beside it a sticker tab with the
+    favourite stickers, the same in every way (user 2026-11-29; a tap sends it as a sticker,
+    "Add to favourite stickers" on a sticker message). Styled like the keyboard (tint, top
     line, tabs as keys); tab icons from the theme where one fits (history, contact, game
     controller, car, the keyboard's backspace), else ours in the theme's style with its dimmed
     element (`scripts/make-ui-icons.py`); skin tones in a context menu like a bubble's (user); swipe down closes it like the
@@ -575,9 +609,8 @@ Facts:
   open (BSD). Whisperfish (AGPL, Rust) is the closest reference app.
 - Phase 0 RPMs pass `mb2 check` (Harbour validator) on all three architectures; CI runs Jolla's
   validator on the Lite RPMs on every push (`scripts/validate-rpm.sh`).
-- Released: 0.1.0 (2026-10-27), 0.2.0 (2026-11-03), 0.3.0 (2026-11-08) and 0.3.1 (2026-11-11), on
-  GitHub. 0.4.0 is prepared on `main` (2026-11-18) for 2026-11-19 and goes out with its merge into
-  `release`.
+- Released: 0.1.0 (2026-10-27), 0.2.0 (2026-11-03), 0.3.0 (2026-11-08), 0.3.1 (2026-11-11),
+  0.4.0 (2026-11-19) and 0.5.0 (2026-12-05), on GitHub.
 - Our only hosts outside Threema's are GitHub for the opt-in update check and self-hosted
   Threema Web servers the user allows (§7.6); places come from Threema's `poi.threema.ch`
   (ADR 0030), the map from `map.threema.ch`, drawn by a bundled MapLibre held to that origin
