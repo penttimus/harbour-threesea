@@ -31,6 +31,8 @@ const int DISPLAY_HOLD_MS = 30000;
 const int DISPLAY_HOLD_AGAIN_MS = 20000;
 // By how much a touch extends it, as lipstick asks for its own.
 const int DISPLAY_RENEW_MS = 2000;
+// How long it stays on after the call was answered (MCE's most).
+const int DISPLAY_LINGER_MS = 10000;
 
 } // namespace
 
@@ -56,7 +58,7 @@ CallManager::CallManager(ThreeseBackend *backend, QObject *parent)
     m_peerLeftTimer.setInterval(PEER_LEFT_MS);
     connect(&m_peerLeftTimer, &QTimer::timeout, this, [this] { fail(QStringLiteral("other")); });
     m_displayTimer.setInterval(DISPLAY_HOLD_AGAIN_MS);
-    connect(&m_displayTimer, &QTimer::timeout, this, [this] { holdDisplay(true); });
+    connect(&m_displayTimer, &QTimer::timeout, this, [this] { holdDisplay(true, false); });
     // The end screen stays a moment ("Call ended"), like Jolla's phone app.
     m_endedTimer.setSingleShot(true);
     connect(&m_endedTimer, &QTimer::timeout, this, [this] { setState(QStringLiteral("idle")); });
@@ -158,7 +160,7 @@ void CallManager::stopTone()
 // few seconds: MCE's notification state, which wakes a blanked display unless the proximity
 // sensor is covered and puts it back as it was at the end. Any client may ask for it, and it
 // ends with our bus connection (docs/decisions/0041). Full only: nothing rings in Lite.
-void CallManager::holdDisplay(bool hold)
+void CallManager::holdDisplay(bool hold, bool answered)
 {
 #ifdef THREESEA_FULL
     if (!hold && !m_displayTimer.isActive()) {
@@ -177,24 +179,28 @@ void CallManager::holdDisplay(bool hold)
         request << DISPLAY_HOLD_MS << DISPLAY_RENEW_MS;
     } else {
         m_displayTimer.stop();
-        request << 0;
+        // Answered: on for a moment longer, for the call's buttons; else dark again at once.
+        request << (answered ? DISPLAY_LINGER_MS : 0);
     }
     QDBusConnection::systemBus().send(request);
 #else
     Q_UNUSED(hold)
+    Q_UNUSED(answered)
 #endif
 }
 
 #ifdef THREESEA_DEMO
-void CallManager::demoIncoming(const QString &identity)
+void CallManager::demoIncoming(const QString &identity, bool privateChat)
 {
     QVariantMap data;
     data.insert(QStringLiteral("callId"), 1);
     data.insert(QStringLiteral("identity"), identity);
+    data.insert(QStringLiteral("private"), privateChat);
     onCoreEvent(QStringLiteral("callIncoming"), data);
+    m_demo = true;
     // The core knows of no such call and so never ends it: it stops ringing by itself.
     QTimer::singleShot(m_ringTimer.interval(), this, [this] {
-        if (m_callId == 1 && m_state == QLatin1String("incoming")) {
+        if (m_demo && m_state == QLatin1String("incoming")) {
             forget();
         }
     });
@@ -207,7 +213,8 @@ void CallManager::setState(const QString &state)
         return;
     }
     m_state = state;
-    holdDisplay(state == QLatin1String("incoming"));
+    holdDisplay(state == QLatin1String("incoming"),
+                state == QLatin1String("connecting") || state == QLatin1String("active"));
     setTone(state == QLatin1String("incoming") ? Tone::Ringtone
             : state == QLatin1String("ringing")  ? Tone::Ringback
                                                  : Tone::None);
@@ -231,6 +238,9 @@ void CallManager::resetCall()
     m_activeSince = 0;
     m_callId = -1;
     m_privateChat = false;
+#ifdef THREESEA_DEMO
+    m_demo = false;
+#endif
     setInterrupted(false);
     // Not through the setters: nobody is to be told, the call they would tell is over.
     if (m_muted) {
@@ -360,6 +370,14 @@ void CallManager::accept()
     if (m_state != QLatin1String("incoming")) {
         return;
     }
+#ifdef THREESEA_DEMO
+    if (m_demo) {
+        m_ringTimer.stop();
+        m_activeSince = static_cast<double>(QDateTime::currentMSecsSinceEpoch());
+        setState(QStringLiteral("active"));
+        return;
+    }
+#endif
     emit aboutToTakeMicrophone();
     m_ringTimer.stop();
     setState(QStringLiteral("connecting"));
@@ -374,6 +392,12 @@ void CallManager::accept()
 
 void CallManager::reject()
 {
+#ifdef THREESEA_DEMO
+    if (m_demo) {
+        forget();
+        return;
+    }
+#endif
     if (m_state == QLatin1String("incoming")) {
         m_backend->request(QStringLiteral("callReject"), callArgs());
     }
@@ -387,6 +411,12 @@ void CallManager::hangUp()
     if (m_state == QLatin1String("idle") || m_state == QLatin1String("ended")) {
         return;
     }
+#ifdef THREESEA_DEMO
+    if (m_demo) {
+        forget();
+        return;
+    }
+#endif
     if (m_state == QLatin1String("starting")) {
         // Nothing was sent yet, or the offer is on its way to the core: the reply to it says
         // which call to end (onLocalDescription), so the peer is told right after.

@@ -403,10 +403,10 @@ void DBusInterface::demoData(bool remove)
     emit demoDataRequested(remove);
 }
 
-void DBusInterface::demoCall(const QString &identity)
+void DBusInterface::demoCall(const QString &identity, bool privateChat)
 {
     emit called();
-    emit demoCallRequested(identity);
+    emit demoCallRequested(identity, privateChat);
 }
 #endif
 

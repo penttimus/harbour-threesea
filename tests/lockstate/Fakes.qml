@@ -150,9 +150,16 @@ QtObject {
         property bool changed: false
         function packageChanged() { return changed }
     }
+    // The call's own window above the phone's lock screen.
+    property QtObject callWindow: QtObject {
+        property bool shown
+        property string name
+        property string picture
+    }
     property QtObject calls: QtObject {
         property string state: "idle"
         property string identity
+        property bool privateChat
         property string result
         property bool outgoing
         property bool video

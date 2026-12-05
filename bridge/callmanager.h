@@ -79,7 +79,8 @@ public:
     void forget();
 #ifdef THREESEA_DEMO
     // Emulator builds only: a call that rings without anybody calling (scripts/emulator-demo.sh).
-    void demoIncoming(const QString &identity);
+    // `privateChat`: as from a private chat's contact. Answering it only shows a running call.
+    void demoIncoming(const QString &identity, bool privateChat);
 #endif
 
 signals:
@@ -116,7 +117,7 @@ private:
     void setTone(Tone tone);
     void stopTone();
     // The display stays on for as long as a call rings (docs/decisions/0041).
-    void holdDisplay(bool hold);
+    void holdDisplay(bool hold, bool answered);
     void end(const QString &result);
     // The call can't go on (`failure`: see the property): the core tells the peer if it knows of
     // the call, and we go to the end screen at once.
@@ -165,6 +166,9 @@ private:
     bool m_descriptionSent = false;
     QTimer m_candidateTimer;
     QTimer m_displayTimer;
+#ifdef THREESEA_DEMO
+    bool m_demo = false;
+#endif
     // Unanswered calls end after a minute (Android's ring time), both directions.
     QTimer m_ringTimer;
     // No media in time (Android: a minute): the call failed, it doesn't wait forever.

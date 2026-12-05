@@ -1242,6 +1242,64 @@ QtObject {
                 check("its grace started", fakes.dbus.released.indexOf("call") >= 0, true)
             }, 0],
         ],
+        // A call on a locked phone has its own window above the lock screen. The window system
+        // then calls the app active, but nothing of the app is in view: no notification beside
+        // the window, the app lock's time away goes on, and the window names the caller only
+        // until the app lock is on.
+        callOverTheLockScreen: [
+            [function() { ready(true, 600) }, 100],
+            [function() {
+                harness.setActive(false)
+                backend.results["contact"] = { displayName: "A Contact", pictureVersion: 2 }
+                calls.identity = "ABCD1234"
+                fakes.callWindow.shown = true
+                calls.state = "incoming"
+                harness.setActive(true)
+            }, 300],
+            [function() {
+                check("no notification", fakes.dbus.tokensAsked.length, 0)
+                check("still away", window.leftAt > 0, true)
+                check("named", fakes.callWindow.name, "A Contact")
+                check("pictured", fakes.callWindow.picture, "image://threesea/contact/ABCD1234?2")
+                root.kept = Qt.createComponent(Qt.resolvedUrl("components/CallOverLock.qml")).createObject(root)
+                check("the window names", root.kept.named, true)
+                window.lockNow()
+            }, 300],
+            [function() {
+                check("nobody named behind the app lock", fakes.callWindow.name + fakes.callWindow.picture, "")
+                check("the window names nobody", root.kept.named, false)
+                check("only that it rings", root.kept.stateText(), "threesea-la-call-incoming")
+                calls.state = "active"
+            }, 300],
+            [function() {
+                check("still nobody", fakes.callWindow.name, "")
+                check("locked", window.locked, true)
+                // The phone is unlocked: the window goes, the app is what is in view.
+                fakes.callWindow.shown = false
+            }, 300],
+            [function() {
+                // The call's page from before the app lock, the lock, and the call over it.
+                checkStack("conversations call unlock call")
+                calls.state = "ended"
+                calls.state = "idle"
+            }, 0],
+        ],
+        // From a private chat's contact the window names nobody, app lock or not.
+        callOverTheLockScreenPrivate: [
+            [function() { ready(false) }, 100],
+            [function() {
+                harness.setActive(false)
+                backend.results["contact"] = { displayName: "A Contact", pictureVersion: 2 }
+                calls.identity = "ABCD1234"
+                calls.privateChat = true
+                fakes.callWindow.shown = true
+                calls.state = "incoming"
+            }, 300],
+            [function() {
+                check("nobody named", fakes.callWindow.name + fakes.callWindow.picture, "")
+                calls.state = "idle"
+            }, 0],
+        ],
         // A tap during a call: the call stays, the chat opens afterwards.
         tapDuringCall: [
             [function() { ready(false) }, 100],

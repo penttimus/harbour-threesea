@@ -98,7 +98,7 @@ public slots:
     // the method does not even exist on the bus there.
     Q_SCRIPTABLE void demoData(bool remove);
     // A call from this contact rings, without anybody calling.
-    Q_SCRIPTABLE void demoCall(const QString &identity);
+    Q_SCRIPTABLE void demoCall(const QString &identity, bool privateChat);
 #endif
 
 signals:
@@ -124,7 +124,7 @@ signals:
     void openUrlRequested(const QString &url);
 #ifdef THREESEA_DEMO
     void demoDataRequested(bool remove);
-    void demoCallRequested(const QString &identity);
+    void demoCallRequested(const QString &identity, bool privateChat);
 #endif
 };
 
