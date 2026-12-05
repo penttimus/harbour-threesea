@@ -38,7 +38,20 @@ Why, from lipstick's source and the 5.1 emulator:
 
 ## Decision
 The maintainer's, after that try (2026-12-05): a call is answered and declined on a locked phone
-without unlocking, as in Jolla's phone app and Threema for Android.
+without unlocking, as in Jolla's phone app and Threema for Android, and how far that goes is
+the user's choice in two settings (Settings → Calls → Lock screen, this device's, in the
+bridge's QSettings):
+
+- **Answer calls on the lock screen** (`callsOverLock`). On: the window of (1). Off: no window
+  above the lock; the display still comes on and it rings, the app's window is raised as
+  before, which a locked phone answers with its code entry, and the notification of (6) is
+  there.
+- **Show who is calling** (`callerOverLock`; only with the first on). Off: the window says
+  "Incoming call" and no more, for every call.
+
+Both are **on by default. The defaults are our proposal and await the maintainer's
+confirmation**: he asked for answering without unlocking and for the settings, not for what
+they start as.
 
 1. **A window of the call's own above the lock screen** (`bridge/callwindow.cpp`, Full): while a
    call rings on a locked phone (MCE's `get_tklock_mode` says `locked`), a second window with
@@ -52,9 +65,10 @@ without unlocking, as in Jolla's phone app and Threema for Android.
    the app; the app's window is not shown at all while the phone is locked (which is also what
    keeps the code entry away) and comes with the call's page once the phone is unlocked
    (MCE's `tklock_mode_ind`), or at once where the phone is not locked.
-4. **Who calls** is decided where the notification's name is, by the same rule: nobody behind
-   the app lock or for a private chat, then "Incoming call" alone and no picture; the app lock
-   coming on during the call takes the name away. The window system calls the app active while
+4. **Who calls** is decided where the notification's name is, by the same rule and the second
+   setting: nobody behind the app lock or for a private chat, whatever the setting says, then
+   "Incoming call" alone and no picture; the app lock coming on during the call takes the name
+   away, and so does the setting switched off. The window system calls the app active while
    this window is in front; the app does not (`overLock`): the app lock's time away goes on,
    and a chat that was open does not count as being read.
 5. The window can be swiped aside like any of the phone's (the lock screen and its code entry
@@ -73,10 +87,11 @@ without unlocking, as in Jolla's phone app and Threema for Android.
    blanked display unless the proximity sensor is covered or the lid is closed, and drops the
    hold when our connection goes.
 
-What this changes in what a lock keeps closed: on a locked phone, without the code, anyone
-holding it can answer or decline a call, talk, mute, switch the loudspeaker and hang up, and
-sees the caller's name and picture unless the app lock is on or the chat private, whatever the
-device lock's setting for notifications says. Nothing else of the app.
+What this changes in what a lock keeps closed, with both settings on: on a locked phone,
+without the code, anyone holding it can answer or decline a call, talk, mute, switch the
+loudspeaker and hang up, and sees the caller's name and picture unless the app lock is on or
+the chat private, whatever the device lock's setting for notifications says. Nothing else of
+the app. With the first setting off none of it: the lock keeps what it kept before.
 
 Group calls don't ring (a notification says one has started), so there is nothing to show for
 them.
@@ -97,5 +112,7 @@ does itself, and other parts of the system listen to it).
 - In a pocket the display stays dark (proximity); the window is there when it comes on.
 - The display goes dark ten seconds after Answer, as it would without a touch; the power key
   brings the call back.
+- Which window shows a ringing call is asked by the app's QML (`callWindow.ring()` or
+  `useAppWindow()`), where the setting is read and the lockstate test can see it.
 - Verified in the 5.1 emulator with a made-up ringing call (`scripts/emulator-demo.sh call`)
   and a device lock code (docs/emulator.md); the phone and 5.2 are on the checklist.

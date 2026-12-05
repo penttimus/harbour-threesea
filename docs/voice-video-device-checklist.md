@@ -631,6 +631,12 @@ Full, unless it says otherwise. With a second phone calling.
      Answered, it shows the time alone. Nothing of the app is reachable from it; after the
      phone's unlock the app asks for its PIN, with the call's page over it.
    - The app lock's grace time ending during the call: the name and picture go.
+   - Settings → Calls → Lock screen, "Show who is calling" off.
+     Expect: the window says only "Incoming call" for every caller.
+   - "Answer calls on the lock screen" off ("Show who is calling" is greyed out).
+     Expect: the display comes on and it rings; the lock screen's code entry, and a banner with
+     the name, Decline and Answer that returns every few seconds; Answer there asks for the
+     code. After unlocking, the app's call page.
 4. Close the app's process while it rings (`kill` over SSH).
    - Expect: the notification goes by itself after about a minute, and at the next start at once.
 5. A group member starts a call with the phone in your pocket.

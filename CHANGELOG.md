@@ -60,7 +60,9 @@ Fixed:
   comes on and the call shows above the lock screen, as a phone call does: who calls, decline
   and answer, without the phone's code. The answered call stays there with mute, loudspeaker
   and hang up; the app itself opens only once the phone is unlocked. Behind the app lock and for
-  a private chat it says "Incoming call" and names nobody. Reported by
+  a private chat it says "Incoming call" and names nobody. Two switches under Settings → Calls →
+  Lock screen, both on: "Answer calls on the lock screen" (off: the phone has to be unlocked
+  first, as before) and "Show who is calling". Reported by
   [jmpx448](https://github.com/jmpx448)
   ([#49](https://github.com/penttimus/harbour-threesea/issues/49)), by
   [penttimus](https://github.com/penttimus).
