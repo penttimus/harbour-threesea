@@ -1670,6 +1670,21 @@ FR = {
     "threesea-la-threema-calls-description":
         ("Contacts can call you, and you can call them from the chat's pull-down menu.",
          "Vos contacts peuvent vous appeler, et vous pouvez les appeler depuis le menu déroulant de la discussion."),
+    "threesea-se-calls-lock-screen":
+        ("Lock screen",
+         "Écran de verrouillage"),
+    "threesea-la-calls-over-lock":
+        ("Answer calls on the lock screen",
+         "Répondre aux appels sur l’écran de verrouillage"),
+    "threesea-la-calls-over-lock-description":
+        ("A call that rings while the phone is locked shows above the lock screen and can be answered or declined without unlocking. Otherwise the phone has to be unlocked first.",
+         "Un appel qui sonne quand le téléphone est verrouillé s’affiche par-dessus l’écran de verrouillage et peut être accepté ou refusé sans déverrouiller. Sinon, il faut d’abord déverrouiller le téléphone."),
+    "threesea-la-caller-over-lock":
+        ("Show who is calling",
+         "Afficher qui appelle"),
+    "threesea-la-caller-over-lock-description":
+        ("The caller's name and picture show on the lock screen, except with the app lock on and for private chats. Otherwise it only says that a call is coming in.",
+         "Le nom et la photo de l’appelant s’affichent sur l’écran de verrouillage, sauf si le verrouillage de l’application est actif et pour les discussions privées. Sinon, il est seulement indiqué qu’un appel arrive."),
     "threesea-la-relay-calls":
         ("Always relay calls",
          "Toujours relayer les appels"),

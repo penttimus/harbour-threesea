@@ -27,6 +27,9 @@ QtObject {
         property bool addressBookSync: false
         property double addressBookSyncedAt: 0
         property bool notificationsEnabled: true
+        property bool callsOverLock: true
+        property bool callerOverLock: true
+        signal notificationSettingsChanged()
         property bool notificationPreview: true
         property bool notificationPictures: false
         property bool reactionsChats: true
@@ -155,11 +158,16 @@ QtObject {
         property bool shown
         property string name
         property string picture
+        // What a ringing call asked of it: "ring" (the window, if the phone is locked) or "app".
+        property var asked: []
+        function ring() { asked.push("ring") }
+        function useAppWindow() { asked.push("app") }
     }
     property QtObject calls: QtObject {
         property string state: "idle"
         property string identity
         property bool privateChat
+        signal incoming(string identity)
         property string result
         property bool outgoing
         property bool video

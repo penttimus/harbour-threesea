@@ -1254,9 +1254,11 @@ QtObject {
                 calls.identity = "ABCD1234"
                 fakes.callWindow.shown = true
                 calls.state = "incoming"
+                calls.incoming("ABCD1234")
                 harness.setActive(true)
             }, 300],
             [function() {
+                check("the window is asked for", fakes.callWindow.asked.join(" "), "ring")
                 check("no notification", fakes.dbus.tokensAsked.length, 0)
                 check("still away", window.leftAt > 0, true)
                 check("named", fakes.callWindow.name, "A Contact")
@@ -1297,6 +1299,50 @@ QtObject {
             }, 300],
             [function() {
                 check("nobody named", fakes.callWindow.name + fakes.callWindow.picture, "")
+                calls.state = "idle"
+            }, 0],
+        ],
+        // Settings → Calls, "Answer calls on the lock screen" off: a ringing call asks for the
+        // app's own window, never for the one above the lock screen, and has its notification.
+        callNotOverTheLockScreen: [
+            [function() { ready(false) }, 100],
+            [function() {
+                harness.setActive(false)
+                backend.callsOverLock = false
+                backend.results["contact"] = { displayName: "A Contact" }
+                calls.identity = "ABCD1234"
+                calls.state = "incoming"
+                calls.incoming("ABCD1234")
+            }, 300],
+            [function() {
+                check("the app's window", fakes.callWindow.asked.join(" "), "app")
+                check("the notification", fakes.dbus.tokensAsked.join(", "), "call new")
+                calls.state = "idle"
+            }, 0],
+        ],
+        // Settings → Calls, "Show who is calling" off: the window above the lock screen names
+        // nobody; switched on while it rings, it does.
+        callerNotShownOverTheLockScreen: [
+            [function() { ready(false) }, 100],
+            [function() {
+                harness.setActive(false)
+                backend.callerOverLock = false
+                backend.results["contact"] = { displayName: "A Contact", pictureVersion: 2 }
+                calls.identity = "ABCD1234"
+                fakes.callWindow.shown = true
+                calls.state = "incoming"
+                calls.incoming("ABCD1234")
+            }, 300],
+            [function() {
+                check("the window is asked for", fakes.callWindow.asked.join(" "), "ring")
+                check("nobody named", fakes.callWindow.name + fakes.callWindow.picture, "")
+                root.kept = Qt.createComponent(Qt.resolvedUrl("components/CallOverLock.qml")).createObject(root)
+                check("only that it rings", root.kept.named + " " + root.kept.stateText(), "false threesea-la-call-incoming")
+                backend.callerOverLock = true
+                backend.notificationSettingsChanged()
+            }, 300],
+            [function() {
+                check("named now", fakes.callWindow.name, "A Contact")
                 calls.state = "idle"
             }, 0],
         ],

@@ -1379,23 +1379,41 @@ ApplicationWindow {
     readonly property bool callNotificationWanted: calls.state === "incoming" && !overLock
                                                    && Qt.application.state !== Qt.ApplicationActive
     // Who the call's window above the lock screen may name: as the notification, nobody behind
-    // the app lock or for a private chat, and then no picture either.
+    // the app lock or for a private chat, and nobody if the user wants it so (Settings → Calls);
+    // then no picture either.
     function showCallFace() {
         if (!callWindow) return
         callWindow.name = ""
         callWindow.picture = ""
         var identity = calls.identity
-        if (!callRunning || identity.length === 0 || calls.privateChat || lockActive()) return
+        if (!callRunning || identity.length === 0 || !callFaceAllowed()) return
         backend.call("contact", { identity: identity }, function(ok, contact) {
-            if (!ok || calls.identity !== identity || !callRunning || calls.privateChat || lockActive()) return
+            if (!ok || calls.identity !== identity || !callRunning || !callFaceAllowed()) return
             callWindow.name = contact.displayName
             callWindow.picture = contact.pictureVersion > 0
                     ? "image://threesea/contact/" + identity + "?" + contact.pictureVersion : ""
         })
     }
+    function callFaceAllowed() {
+        return backend.callerOverLock && !calls.privateChat && !lockActive()
+    }
     Connections {
         target: calls
         onStateChanged: if (calls.state === "incoming" || !window.callRunning) window.showCallFace()
+        // Which window shows a ringing call (Settings → Calls; Lite has neither the window nor
+        // the setting, there main raises the app's).
+        onIncoming: {
+            if (!callWindow) return
+            if (backend.callsOverLock) {
+                callWindow.ring()
+            } else {
+                callWindow.useAppWindow()
+            }
+        }
+    }
+    Connections {
+        target: backend
+        onNotificationSettingsChanged: if (window.overLock) window.showCallFace()
     }
     onCallNotificationWantedChanged: {
         if (callNotificationWanted) {

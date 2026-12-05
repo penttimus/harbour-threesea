@@ -40,6 +40,12 @@ public:
     void setPicture(const QString &picture);
     bool eventFilter(QObject *object, QEvent *event) override;
 
+    // A call rings. The window asks for the one that shows it: this window if the phone is
+    // locked (and then until the call is over or the phone unlocked), else the app's own.
+    Q_INVOKABLE void ring();
+    // A call rings and this window is not wanted (Settings → Calls): the app's own, wherever.
+    Q_INVOKABLE void useAppWindow();
+
 signals:
     void shownChanged();
     void faceChanged();
@@ -48,7 +54,6 @@ signals:
     void appWindowWanted();
 
 private slots:
-    void onIncoming();
     void onCallState();
     void onLockMode(const QString &mode);
     void onDisplay(const QString &state);

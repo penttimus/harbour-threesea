@@ -5177,5 +5177,25 @@
             <source>LAME by Mark Taylor, Robert Hegemann and others (lame.sourceforge.io; LGPL), through mp3lame-encoder by Douman (LGPL-3.0): voice messages sent as MP3.</source>
             <translation>LAME, tekijät Mark Taylor, Robert Hegemann ja muut (lame.sourceforge.io; LGPL), mp3lame-encoder-kirjaston kautta, tekijä Douman (LGPL-3.0): MP3-muodossa lähetetyt ääniviestit.</translation>
         </message>
+        <message id="threesea-se-calls-lock-screen">
+            <source>Lock screen</source>
+            <translation>Lukitusnäyttö</translation>
+        </message>
+        <message id="threesea-la-calls-over-lock">
+            <source>Answer calls on the lock screen</source>
+            <translation>Vastaa puheluihin lukitusnäytöllä</translation>
+        </message>
+        <message id="threesea-la-calls-over-lock-description">
+            <source>A call that rings while the phone is locked shows above the lock screen and can be answered or declined without unlocking. Otherwise the phone has to be unlocked first.</source>
+            <translation>Puhelu, joka soi puhelimen ollessa lukittuna, näkyy lukitusnäytön päällä, ja siihen voi vastata tai sen voi hylätä avaamatta lukitusta. Muuten puhelimen lukitus on avattava ensin.</translation>
+        </message>
+        <message id="threesea-la-caller-over-lock">
+            <source>Show who is calling</source>
+            <translation>Näytä soittaja</translation>
+        </message>
+        <message id="threesea-la-caller-over-lock-description">
+            <source>The caller's name and picture show on the lock screen, except with the app lock on and for private chats. Otherwise it only says that a call is coming in.</source>
+            <translation>Soittajan nimi ja kuva näkyvät lukitusnäytöllä, paitsi kun sovelluslukko on päällä ja yksityisissä keskusteluissa. Muuten näytetään vain, että puhelu on tulossa.</translation>
+        </message>
     </context>
 </TS>

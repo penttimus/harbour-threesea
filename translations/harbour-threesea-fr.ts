@@ -5177,5 +5177,25 @@
             <source>LAME by Mark Taylor, Robert Hegemann and others (lame.sourceforge.io; LGPL), through mp3lame-encoder by Douman (LGPL-3.0): voice messages sent as MP3.</source>
             <translation>LAME de Mark Taylor, Robert Hegemann et d’autres (lame.sourceforge.io ; LGPL), via mp3lame-encoder de Douman (LGPL-3.0) : messages vocaux envoyés en MP3.</translation>
         </message>
+        <message id="threesea-se-calls-lock-screen">
+            <source>Lock screen</source>
+            <translation>Écran de verrouillage</translation>
+        </message>
+        <message id="threesea-la-calls-over-lock">
+            <source>Answer calls on the lock screen</source>
+            <translation>Répondre aux appels sur l’écran de verrouillage</translation>
+        </message>
+        <message id="threesea-la-calls-over-lock-description">
+            <source>A call that rings while the phone is locked shows above the lock screen and can be answered or declined without unlocking. Otherwise the phone has to be unlocked first.</source>
+            <translation>Un appel qui sonne quand le téléphone est verrouillé s’affiche par-dessus l’écran de verrouillage et peut être accepté ou refusé sans déverrouiller. Sinon, il faut d’abord déverrouiller le téléphone.</translation>
+        </message>
+        <message id="threesea-la-caller-over-lock">
+            <source>Show who is calling</source>
+            <translation>Afficher qui appelle</translation>
+        </message>
+        <message id="threesea-la-caller-over-lock-description">
+            <source>The caller's name and picture show on the lock screen, except with the app lock on and for private chats. Otherwise it only says that a call is coming in.</source>
+            <translation>Le nom et la photo de l’appelant s’affichent sur l’écran de verrouillage, sauf si le verrouillage de l’application est actif et pour les discussions privées. Sinon, il est seulement indiqué qu’un appel arrive.</translation>
+        </message>
     </context>
 </TS>

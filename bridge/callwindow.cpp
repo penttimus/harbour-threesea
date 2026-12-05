@@ -35,7 +35,6 @@ CallWindow::CallWindow(QQmlEngine *engine, CallManager *calls, QObject *parent)
     , m_engine(engine)
     , m_calls(calls)
 {
-    connect(calls, &CallManager::incoming, this, &CallWindow::onIncoming);
     connect(calls, &CallManager::stateChanged, this, &CallWindow::onCallState);
     // MCE says when the lock screen goes (Sailjail's Base permission lets its signals through).
     QDBusConnection::systemBus().connect(QStringLiteral("com.nokia.mce"), QStringLiteral("/com/nokia/mce/signal"),
@@ -81,7 +80,7 @@ void CallWindow::setPicture(const QString &picture)
 // Only on a locked phone: anywhere else the app's own window comes up with the call's page.
 // Until MCE has said which it is the window counts as on its way, so that the notification
 // doesn't come first and go again.
-void CallWindow::onIncoming()
+void CallWindow::ring()
 {
     if (!m_shown) {
         m_shown = true;
@@ -103,6 +102,11 @@ void CallWindow::onIncoming()
             }
         }
     });
+}
+
+void CallWindow::useAppWindow()
+{
+    emit appWindowWanted();
 }
 
 void CallWindow::onCallState()

@@ -316,9 +316,10 @@ int main(int argc, char *argv[])
         stopPlayers();
     });
     // An incoming call brings the window up (also when it was closed, the Full flavour's background
-    // run). Not on a locked phone: there the call has a window of its own above the lock screen
-    // (ADR 0041), and the app's window, which the lock screen would answer with its code entry,
-    // comes once the phone is unlocked or if that window doesn't come up.
+    // run). Not on a locked phone, unless the user wants it so (Settings → Calls): there the call
+    // has a window of its own above the lock screen (ADR 0041), and the app's window, which the
+    // lock screen would answer with its code entry, comes once the phone is unlocked or if that
+    // window doesn't come up. The app's QML says which it is when a call rings.
     const auto raiseForCall = [&view]() {
         view->showFullScreen();
         view->raise();
